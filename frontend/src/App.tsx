@@ -17,6 +17,74 @@ import LogTracer from './components/LogTracer'
 import Editor from '@monaco-editor/react'
 import { Sparkles, Lightbulb, BookOpen, Clock, Layers } from 'lucide-react'
 
+const DEFAULT_ALGORITHM_INPUTS: Record<string, any> = {
+  'lcs': { s1: "ABCDGH", s2: "AEDFHR" },
+  '0-1-knapsack': { W: 8, wt: [2, 3, 4, 5], val: [3, 4, 5, 8] },
+  'fractional-knapsack': { W: 8, wt: [2, 3, 4, 5], val: [3, 4, 5, 8] },
+  'dijkstra': {
+    graph: { "A": {"B": 4, "C": 2}, "B": {"C": 5, "D": 10}, "C": {"E": 3}, "D": {"F": 11}, "E": {"D": 4}, "F": {} },
+    start: "A"
+  },
+  'kruskal': {
+    nodes: ["A", "B", "C", "D"],
+    edges: [
+      {"u": "A", "v": "B", "w": 10},
+      {"u": "A", "v": "C", "w": 6},
+      {"u": "A", "v": "D", "w": 5},
+      {"u": "B", "v": "D", "w": 15},
+      {"u": "C", "v": "D", "w": 4}
+    ]
+  },
+  'prim': {
+    graph: {
+      "A": {"B": 10, "C": 6, "D": 5},
+      "B": {"A": 10, "D": 15},
+      "C": {"A": 6, "D": 4},
+      "D": {"A": 5, "B": 15, "C": 4}
+    },
+    start: "A"
+  },
+  'radix-sort': [170, 45, 75, 90, 802, 24, 2, 66],
+  'counting-sort': [1, 4, 1, 2, 7, 5, 2],
+  'n-queens': { board: [[0,0,0,0], [0,0,0,0], [0,0,0,0], [0,0,0,0]], n: 4 },
+  'sudoku': { grid: [[5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],[8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],[0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]] },
+  'huffman': { chars: ["a", "b", "c", "d", "e", "f"], freqs: [5, 9, 12, 13, 16, 45] },
+  'bellman-ford': { graph: { "A": {"B": -1, "C": 4}, "B": {"C": 3, "D": 2, "E": 2}, "C": {}, "D": {"B": 1, "C": 5}, "E": {"D": -3} }, start: "A" },
+  'floyd-warshall': { graph: { "0": {"1": 3, "2": 8, "3": -4}, "1": {"3": 1, "4": 7}, "2": {"1": 4}, "3": {"0": 2, "2": -5}, "4": {"3": 6} } },
+  'linear-search': { arr: [10, 20, 30, 40, 50], target: 30 },
+  'binary-search': { arr: [10, 20, 30, 40, 50], target: 30 },
+  'bfs': { graph: { "A": {"B": 1, "C": 1}, "B": {"D": 1, "E": 1}, "C": {"F": 1}, "D": {}, "E": {"F": 1}, "F": {} }, start: "A" },
+  'dfs': { graph: { "A": {"B": 1, "C": 1}, "B": {"D": 1, "E": 1}, "C": {"F": 1}, "D": {}, "E": {"F": 1}, "F": {} }, start: "A" },
+  'naive-string-matching': { text: "AABAACAADAABAABA", pattern: "AABA" },
+  'topological-sort': { graph: { "5": {"2": 1, "0": 1}, "4": {"0": 1, "1": 1}, "2": {"3": 1}, "3": {"1": 1}, "1": {}, "0": {} } },
+  'coin-change': { coins: [1, 2, 5], amount: 11 },
+  'edit-distance': { word1: "horse", word2: "ros" },
+  'longest-increasing-subsequence': { arr: [10, 9, 2, 5, 3, 7, 101, 18] },
+  'activity-selection': { start: [1, 3, 0, 5, 8, 5], finish: [2, 4, 6, 7, 9, 9] },
+  'kmp-string-matching': { text: "ABABDABACDABABCABAB", pattern: "ABABCABAB" },
+  'subset-sum': { arr: [3, 34, 4, 12, 5, 2], target_sum: 9 },
+  'rabin-karp': { text: "GEEKS FOR GEEKS", pattern: "GEEK" },
+  'disjoint-set': { n: 5, operations: [[0, 1], [1, 2], [3, 4]] },
+  'graph-coloring': { graph: { "0": {"1":1, "2":1, "3":1}, "1": {"0":1, "2":1}, "2": {"0":1, "1":1, "3":1}, "3": {"0":1, "2":1} }, m: 3 },
+  'strongly-connected-components': { graph: { "0": {"2":1, "3":1}, "1": {"0":1}, "2": {"1":1}, "3": {"4":1}, "4": {} } },
+  'bucket-sort': [0.42, 0.32, 0.23, 0.52, 0.25, 0.47, 0.51],
+  'min-max-finding': { arr: [1000, 11, 445, 1, 330, 3000] },
+  'median-finding': { arr: [12, 3, 5, 7, 4, 19, 26], k: 3 },
+  'karatsuba': { x: 1234, y: 5678 },
+  'strassen-matrix': { A: [[1, 2], [3, 4]], B: [[5, 6], [7, 8]] },
+  'quick-hull': { points: [[0, 3], [1, 1], [2, 2], [4, 4], [0, 0], [1, 2], [3, 1], [3, 3]] },
+  'job-sequencing': { jobs: [["a", 2, 100], ["b", 1, 19], ["c", 2, 27], ["d", 1, 25], ["e", 3, 15]] },
+  'unbounded-knapsack': { W: 8, wt: [1, 3, 4, 5], val: [10, 40, 50, 70] },
+  'max-sum-non-adjacent': { arr: [5, 5, 10, 100, 10, 5] },
+  'matrix-chain-multiplication': { p: [10, 20, 30, 40, 30] },
+  'rat-in-a-maze': { grid: [[1, 0, 0, 0], [1, 1, 0, 1], [0, 1, 0, 0], [1, 1, 1, 1]] },
+  'hamiltonian-cycle': { graph: { "0": {"1": 1, "3": 1}, "1": {"0": 1, "2": 1, "3": 1}, "2": {"1": 1, "3": 1}, "3": {"0": 1, "1": 1, "2": 1} } },
+  'branch-and-bound-knapsack': { W: 10, wt: [2, 4, 6, 9], val: [10, 10, 12, 18] },
+  'minimum-cut': { graph: { "0": {"1": 16, "2": 13}, "1": {"2": 10, "3": 12}, "2": {"1": 4, "4": 14}, "3": {"2": 9, "5": 20}, "4": {"3": 7, "5": 4}, "5": {} }, source: "0", sink: "5" },
+  'clique-problem': { graph: { "0": {"1": 1, "2": 1}, "1": {"0": 1, "2": 1, "3": 1}, "2": {"0": 1, "1": 1, "3": 1}, "3": {"1": 1, "2": 1} } },
+  'independent-set': { graph: { "0": {"1": 1, "2": 1}, "1": {"0": 1, "3": 1}, "2": {"0": 1, "3": 1}, "3": {"1": 1, "2": 1} } }
+}
+
 function App() {
   const [algorithms, setAlgorithms] = useState<any[]>(FALLBACK_ALGORITHMS)
   const [selectedAlgos, setSelectedAlgos] = useState<any[]>([FALLBACK_ALGORITHMS[0]]) // up to 2
@@ -176,73 +244,7 @@ function App() {
       setIsPlaying(false)
       setActiveTab('code')
 
-      const defaultInputs: Record<string, any> = {
-        'lcs': { s1: "ABCDGH", s2: "AEDFHR" },
-        '0-1-knapsack': { W: 8, wt: [2, 3, 4, 5], val: [3, 4, 5, 8] },
-        'fractional-knapsack': { W: 8, wt: [2, 3, 4, 5], val: [3, 4, 5, 8] },
-        'dijkstra': {
-          graph: { "A": {"B": 4, "C": 2}, "B": {"C": 5, "D": 10}, "C": {"E": 3}, "D": {"F": 11}, "E": {"D": 4}, "F": {} },
-          start: "A"
-        },
-        'kruskal': {
-          nodes: ["A", "B", "C", "D"],
-          edges: [
-            {"u": "A", "v": "B", "w": 10},
-            {"u": "A", "v": "C", "w": 6},
-            {"u": "A", "v": "D", "w": 5},
-            {"u": "B", "v": "D", "w": 15},
-            {"u": "C", "v": "D", "w": 4}
-          ]
-        },
-        'prim': {
-          graph: {
-            "A": {"B": 10, "C": 6, "D": 5},
-            "B": {"A": 10, "D": 15},
-            "C": {"A": 6, "D": 4},
-            "D": {"A": 5, "B": 15, "C": 4}
-          },
-          start: "A"
-        },
-        'radix-sort': [170, 45, 75, 90, 802, 24, 2, 66],
-        'counting-sort': [1, 4, 1, 2, 7, 5, 2],
-        'n-queens': { board: [[0,0,0,0], [0,0,0,0], [0,0,0,0], [0,0,0,0]], n: 4 },
-        'sudoku': { grid: [[5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],[8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],[0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]] },
-        'huffman': { chars: ["a", "b", "c", "d", "e", "f"], freqs: [5, 9, 12, 13, 16, 45] },
-        'bellman-ford': { graph: { "A": {"B": -1, "C": 4}, "B": {"C": 3, "D": 2, "E": 2}, "C": {}, "D": {"B": 1, "C": 5}, "E": {"D": -3} }, start: "A" },
-        'floyd-warshall': { graph: { "0": {"1": 3, "2": 8, "3": -4}, "1": {"3": 1, "4": 7}, "2": {"1": 4}, "3": {"0": 2, "2": -5}, "4": {"3": 6} } },
-        'linear-search': { arr: [10, 20, 30, 40, 50], target: 30 },
-        'binary-search': { arr: [10, 20, 30, 40, 50], target: 30 },
-        'bfs': { graph: { "A": {"B": 1, "C": 1}, "B": {"D": 1, "E": 1}, "C": {"F": 1}, "D": {}, "E": {"F": 1}, "F": {} }, start: "A" },
-        'dfs': { graph: { "A": {"B": 1, "C": 1}, "B": {"D": 1, "E": 1}, "C": {"F": 1}, "D": {}, "E": {"F": 1}, "F": {} }, start: "A" },
-        'naive-string-matching': { text: "AABAACAADAABAABA", pattern: "AABA" },
-        'topological-sort': { graph: { "5": {"2": 1, "0": 1}, "4": {"0": 1, "1": 1}, "2": {"3": 1}, "3": {"1": 1}, "1": {}, "0": {} } },
-        'coin-change': { coins: [1, 2, 5], amount: 11 },
-        'edit-distance': { word1: "horse", word2: "ros" },
-        'longest-increasing-subsequence': { arr: [10, 9, 2, 5, 3, 7, 101, 18] },
-        'activity-selection': { start: [1, 3, 0, 5, 8, 5], finish: [2, 4, 6, 7, 9, 9] },
-        'kmp-string-matching': { text: "ABABDABACDABABCABAB", pattern: "ABABCABAB" },
-        'subset-sum': { arr: [3, 34, 4, 12, 5, 2], target_sum: 9 },
-        'rabin-karp': { text: "GEEKS FOR GEEKS", pattern: "GEEK" },
-        'disjoint-set': { n: 5, operations: [[0, 1], [1, 2], [3, 4]] },
-        'graph-coloring': { graph: { "0": {"1":1, "2":1, "3":1}, "1": {"0":1, "2":1}, "2": {"0":1, "1":1, "3":1}, "3": {"0":1, "2":1} }, m: 3 },
-        'strongly-connected-components': { graph: { "0": {"2":1, "3":1}, "1": {"0":1}, "2": {"1":1}, "3": {"4":1}, "4": {} } },
-        'bucket-sort': [0.42, 0.32, 0.23, 0.52, 0.25, 0.47, 0.51],
-        'min-max-finding': { arr: [1000, 11, 445, 1, 330, 3000] },
-        'median-finding': { arr: [12, 3, 5, 7, 4, 19, 26], k: 3 },
-        'karatsuba': { x: 1234, y: 5678 },
-        'strassen-matrix': { A: [[1, 2], [3, 4]], B: [[5, 6], [7, 8]] },
-        'quick-hull': { points: [[0, 3], [1, 1], [2, 2], [4, 4], [0, 0], [1, 2], [3, 1], [3, 3]] },
-        'job-sequencing': { jobs: [["a", 2, 100], ["b", 1, 19], ["c", 2, 27], ["d", 1, 25], ["e", 3, 15]] },
-        'unbounded-knapsack': { W: 8, wt: [1, 3, 4, 5], val: [10, 40, 50, 70] },
-        'max-sum-non-adjacent': { arr: [5, 5, 10, 100, 10, 5] },
-        'matrix-chain-multiplication': { p: [10, 20, 30, 40, 30] },
-        'rat-in-a-maze': { grid: [[1, 0, 0, 0], [1, 1, 0, 1], [0, 1, 0, 0], [1, 1, 1, 1]] },
-        'hamiltonian-cycle': { graph: { "0": {"1": 1, "3": 1}, "1": {"0": 1, "2": 1, "3": 1}, "2": {"1": 1, "3": 1}, "3": {"0": 1, "1": 1, "2": 1} } },
-        'branch-and-bound-knapsack': { W: 10, wt: [2, 4, 6, 9], val: [10, 10, 12, 18] },
-        'minimum-cut': { graph: { "0": {"1": 16, "2": 13}, "1": {"2": 10, "3": 12}, "2": {"1": 4, "4": 14}, "3": {"2": 9, "5": 20}, "4": {"3": 7, "5": 4}, "5": {} }, source: "0", sink: "5" },
-        'clique-problem': { graph: { "0": {"1": 1, "2": 1}, "1": {"0": 1, "2": 1, "3": 1}, "2": {"0": 1, "1": 1, "3": 1}, "3": {"1": 1, "2": 1} } },
-        'independent-set': { graph: { "0": {"1": 1, "2": 1}, "1": {"0": 1, "3": 1}, "2": {"0": 1, "3": 1}, "3": {"1": 1, "2": 1} } }
-      }
+      const defaultInputs = DEFAULT_ALGORITHM_INPUTS
 
       Promise.all(newSelection.map(a => {
         const inputData = defaultInputs[a.id] || [5, 2, 9, 1, 5, 6, 8, 3]
@@ -280,7 +282,27 @@ function App() {
 
   // Get primary data for tabs (always use first selected algo)
   const primaryAlgo = selectedAlgos[0]
-  const primaryTrace = primaryAlgo ? traces[primaryAlgo.id] : null
+  const rawTrace = primaryAlgo ? traces[primaryAlgo.id] : null
+
+  // Safe effective trace with fallback for standalone deployment
+  const primaryTrace = (rawTrace && rawTrace.steps && rawTrace.steps.length > 0) ? rawTrace : (primaryAlgo ? {
+    code: primaryAlgo.code || '',
+    cpp_code: primaryAlgo.cpp_code || '',
+    pseudocode: primaryAlgo.pseudocode || '',
+    line_map: {},
+    steps: [{
+      step_index: 0,
+      data_type: (primaryAlgo.category === 'Dynamic Programming' ? '2d_matrix' : (primaryAlgo.category === 'Computational Geometry & String Matching' ? 'points' : '1d_array')),
+      array_state: DEFAULT_ALGORITHM_INPUTS[primaryAlgo.id] || [10, 20, 30, 40, 50],
+      pointers: {},
+      comparisons: 0,
+      swaps: 0,
+      description: `Initial state for ${primaryAlgo.name}.`,
+      line_no: 1,
+      call_stack: []
+    }]
+  } : null)
+
   const step = primaryTrace?.steps?.[Math.min(currentStepIdx, (primaryTrace.steps?.length || 1) - 1)] || null
   const lineMap = primaryTrace?.line_map || {}
 
@@ -428,8 +450,8 @@ function App() {
       id: 'code',
       label: 'Code',
       shortcut: 'C',
-      content: primaryTrace ? (
-        <div className="flex flex-col gap-2 h-full">
+      content: (primaryTrace || primaryAlgo) ? (
+        <div className="flex flex-col h-full min-h-0">
           {/* Language toggle */}
           <div className="flex items-center gap-2 mb-1">
             <button
