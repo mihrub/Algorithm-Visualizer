@@ -125,11 +125,13 @@ function App() {
     fetch(`${API_BASE_URL}/api/trace`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ algorithm_id: initialAlgo.id, input_data: { s1: "ABCDGH", s2: "AEDFHR" } })
+      body: JSON.stringify({ algorithm_id: initialAlgo.id, input_data: [5, 2, 9, 1, 5, 6, 8, 3] })
     })
       .then(r => r.json())
       .then(traceData => {
-        setTraces({ [initialAlgo.id]: traceData })
+        if (traceData && traceData.steps) {
+          setTraces({ [initialAlgo.id]: traceData })
+        }
         setLoadingTraces(false)
       })
       .catch(() => setLoadingTraces(false))
