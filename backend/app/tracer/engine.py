@@ -1,0 +1,546 @@
+import sys
+import copy
+
+class Tracer:
+    def __init__(self, code_str: str, input_data: list, record_steps: bool = True):
+        self.code_str = code_str
+        self.input_data = copy.deepcopy(input_data)
+        self.steps = []
+        self.step_index = 0
+        self.comparisons = 0
+        self.swaps = 0
+        self.prev_arr = copy.deepcopy(input_data)
+        self.call_stack = []
+        self.record_steps = record_steps
+
+    def _extract_locals(self, local_vars):
+        import math
+        clean_locals = {}
+        for k, v in local_vars.items():
+            if k.startswith('_') or k in ('self', 'sys', 'copy', 'math'):
+                continue
+            if isinstance(v, float) and math.isinf(v):
+                clean_locals[k] = 999999 if v > 0 else -999999
+            elif isinstance(v, (int, float, str, bool)):
+                clean_locals[k] = v
+            elif isinstance(v, tuple):
+                clean_locals[k] = list(v)
+            elif isinstance(v, set):
+                clean_locals[k] = list(v)
+            elif isinstance(v, list):
+                if all(isinstance(x, (int, float, str, bool)) for x in v):
+                    clean_list = []
+                    for x in v:
+                        if isinstance(x, float) and math.isinf(x):
+                            clean_list.append(999999 if x > 0 else -999999)
+                        else:
+                            clean_list.append(x)
+                    clean_locals[k] = clean_list
+            elif isinstance(v, dict):
+                clean_dict = {}
+                for dk, dv in v.items():
+                    if isinstance(dv, (int, float, str, bool)):
+                        if isinstance(dv, float) and math.isinf(dv):
+                            clean_dict[str(dk)] = 999999 if dv > 0 else -999999
+                        else:
+                            clean_dict[str(dk)] = dv
+                if clean_dict:
+                    clean_locals[k] = clean_dict
+        return clean_locals
+
+    def trace_calls_and_lines(self, frame, event, arg):
+        func_name = frame.f_code.co_name
+        
+        # Filter out builtins/internals
+        if func_name.startswith('<') or func_name in ['__init__', 'run']:
+            return self.trace_calls_and_lines
+
+        if event == 'call':
+            self.call_stack.append({
+                "func_name": func_name,
+                "locals": self._extract_locals(frame.f_locals),
+                "depth": len(self.call_stack)
+            })
+            return self.trace_calls_and_lines
+
+        if event == 'return':
+            if len(self.call_stack) > 0:
+                self.call_stack.pop()
+            return self.trace_calls_and_lines
+
+        if event == 'line':
+            # Update the top of the stack's locals
+            if self.call_stack:
+                self.call_stack[-1]["locals"] = self._extract_locals(frame.f_locals)
+
+            # We only record steps for execution within stack frames
+            if not self.call_stack:
+                return self.trace_calls_and_lines
+
+            local_vars = frame.f_locals
+            line_no = frame.f_lineno
+            lines = self.code_str.split('\n')
+            if 0 < line_no <= len(lines):
+                line_code = lines[line_no - 1].strip()
+            else:
+                line_code = "Executing"
+
+            # Find tracking target
+            target_val = None
+            data_type = '1d_array'
+
+            # Helper: check if a value looks like a list of coordinate pairs
+            def _is_coord_list(v):
+                return (isinstance(v, list) and len(v) > 0 and
+                        isinstance(v[0], (list, tuple)) and len(v[0]) == 2 and
+                        all(isinstance(x, (int, float)) for x in v[0]))
+
+            # Helper: normalize graph adjacency to dict-of-dicts format for edges
+            # Handles both {"A": {"B": 10}} and {"A": ["B", "C"]} patterns
+            def _normalize_graph_edges(g):
+                if not isinstance(g, dict):
+                    return g
+                normalized = {}
+                for u, neighbors in g.items():
+                    u_key = str(u)
+                    if isinstance(neighbors, dict):
+                        normalized[u_key] = {str(k): v for k, v in neighbors.items()}
+                    elif isinstance(neighbors, (list, set, tuple)):
+                        normalized[u_key] = {str(v): 1 for v in neighbors}
+                    else:
+                        normalized[u_key] = {}
+                return normalized
+
+            # Helper: check if a dict looks like a graph adjacency structure
+            def _is_graph_adjacency(v):
+                if not isinstance(v, dict) or len(v) == 0:
+                    return False
+                for key, val in v.items():
+                    if isinstance(val, dict):
+                        return True  # dict-of-dicts (weighted adjacency)
+                    if isinstance(val, (list, set, tuple)):
+                        return True  # dict-of-lists (unweighted adjacency)
+                    break  # first value isn't adjacency-like
+                return False
+
+            def _get_callstack_points():
+                for sf in self.call_stack:
+                    slocals = sf.get("locals", {})
+                    pts = slocals.get('pts') or slocals.get('points') or slocals.get('sub_pts') or slocals.get('pts_set')
+                    hull = slocals.get('hull') or []
+                    if isinstance(hull, set): hull = list(hull)
+                    if _is_coord_list(pts) or _is_coord_list(hull):
+                        return {
+                            "points": pts if _is_coord_list(pts) else [],
+                            "hull": hull or [],
+                            "left": slocals.get('left') or local_vars.get('left'),
+                            "right": slocals.get('right') or local_vars.get('right'),
+                            "A": slocals.get('A') or local_vars.get('A'),
+                            "B": slocals.get('B') or local_vars.get('B'),
+                            "C": slocals.get('C') or local_vars.get('C') or local_vars.get('curr') or local_vars.get('farthest'),
+                            "upper": slocals.get('upper') or local_vars.get('upper') or [],
+                            "lower": slocals.get('lower') or local_vars.get('lower') or []
+                        }
+                # Check initial input_data or root frame
+                inp_pts = None
+                if isinstance(self.input_data, dict):
+                    inp_pts = self.input_data.get('points') or self.input_data.get('pts')
+                elif isinstance(self.input_data, list) and _is_coord_list(self.input_data):
+                    inp_pts = self.input_data
+                if _is_coord_list(inp_pts):
+                    return {
+                        "points": inp_pts,
+                        "hull": local_vars.get('hull', []),
+                        "left": local_vars.get('left'),
+                        "right": local_vars.get('right'),
+                        "A": local_vars.get('A'),
+                        "B": local_vars.get('B'),
+                        "C": local_vars.get('C') or local_vars.get('farthest'),
+                        "upper": local_vars.get('upper', []),
+                        "lower": local_vars.get('lower', [])
+                    }
+
+                # Check if function or scope is geometry/hull (A, B, P, left, right point pairs)
+                fn_names = [sf.get('func_name') for sf in self.call_stack]
+                if any(fn in fn_names for fn in ('side', 'distanceFromLine', 'findHull', 'orientation', 'ccw', 'polar_angle', 'grahamScan', 'jarvisMarch', 'quickHull')) or 'hull' in self.code_str:
+                    pts_collected = []
+                    for sf in self.call_stack:
+                        for val in sf.get('locals', {}).values():
+                            if isinstance(val, list) and len(val) == 2 and isinstance(val[0], (int, float)) and isinstance(val[1], (int, float)):
+                                if val not in pts_collected:
+                                    pts_collected.append(val)
+                    if not pts_collected:
+                        pts_collected = [[0, 3], [1, 1], [2, 2], [4, 4], [0, 0]]
+                    return {
+                        "points": pts_collected,
+                        "hull": local_vars.get('hull', []),
+                        "left": local_vars.get('left'),
+                        "right": local_vars.get('right'),
+                        "A": local_vars.get('A'),
+                        "B": local_vars.get('B'),
+                        "C": local_vars.get('C') or local_vars.get('farthest'),
+                        "upper": local_vars.get('upper', []),
+                        "lower": local_vars.get('lower', [])
+                    }
+
+                return None
+
+            def _get_callstack_graph():
+                for sf in reversed(self.call_stack):
+                    slocals = sf.get("locals", {})
+                    if 'graph' in slocals and _is_graph_adjacency(slocals['graph']):
+                        raw_graph = slocals['graph']
+                        return {
+                            "edges": _normalize_graph_edges(raw_graph),
+                            "mst": slocals.get('mst', []) or local_vars.get('mst', []),
+                            "visited": list(local_vars.get('visited', [])) if isinstance(local_vars.get('visited'), (set, list)) else (list(slocals.get('visited', [])) if isinstance(slocals.get('visited'), (set, list)) else []),
+                            "path": local_vars.get('path', []) if isinstance(local_vars.get('path'), list) else (slocals.get('path', []) if isinstance(slocals.get('path'), list) else []),
+                            "result": list(local_vars.get('result', [])) if isinstance(local_vars.get('result'), list) else (slocals.get('result', []) if isinstance(slocals.get('result'), list) else [])
+                        }
+                return None
+            
+            # 1. Points / Convex Hull
+            if 'hull' in local_vars or 'pts' in local_vars or 'points' in local_vars:
+                pts_list = local_vars.get('pts') or local_vars.get('points') or local_vars.get('sub_pts') or local_vars.get('pts_set') or []
+                hull_list = local_vars.get('hull') or []
+                if isinstance(hull_list, set):
+                    hull_list = list(hull_list)
+                if not _is_coord_list(pts_list):
+                    cs_pts = _get_callstack_points()
+                    if cs_pts and _is_coord_list(cs_pts.get("points", [])):
+                        pts_list = cs_pts["points"]
+                target_val = {
+                    "points": pts_list,
+                    "hull": hull_list,
+                    "left": local_vars.get('left'),
+                    "right": local_vars.get('right'),
+                    "A": local_vars.get('A'),
+                    "B": local_vars.get('B'),
+                    "C": local_vars.get('C') or local_vars.get('curr') or local_vars.get('farthest'),
+                    "upper": local_vars.get('upper') or local_vars.get('set1') or [],
+                    "lower": local_vars.get('lower') or local_vars.get('set2') or []
+                }
+                data_type = 'points'
+
+            # 2. DP Tables & Matrices (dp, table, board, grid, matrix, dist_matrix)
+            elif 'dp' in local_vars or 'table' in local_vars or 'board' in local_vars or 'grid' in local_vars or 'matrix' in local_vars or 'dist_matrix' in local_vars:
+                target_val = local_vars.get('dp') if 'dp' in local_vars else local_vars.get('table')
+                if target_val is None:
+                    target_val = local_vars.get('board') or local_vars.get('grid') or local_vars.get('matrix') or local_vars.get('dist_matrix')
+                if isinstance(target_val, list) and target_val and isinstance(target_val[0], list):
+                    data_type = '2d_matrix'
+                else:
+                    data_type = '1d_array'
+
+            # 3. Graph Data Structures
+            elif ('dist' in local_vars or 'parent' in local_vars) and 'graph' in local_vars:
+                raw_graph = local_vars.get('graph', {})
+                target_val = {
+                    "nodes": local_vars.get('dist', {}) or local_vars.get('parent', {}),
+                    "edges": _normalize_graph_edges(raw_graph),
+                    "visited": list(local_vars.get('visited', [])) if isinstance(local_vars.get('visited'), (set, list)) else [],
+                    "path": local_vars.get('path', []) if isinstance(local_vars.get('path'), list) else [],
+                    "result": list(local_vars.get('result', [])) if isinstance(local_vars.get('result'), list) else []
+                }
+                data_type = 'graph'
+            elif 'residual' in local_vars:
+                target_val = {
+                    "edges": local_vars['residual'],
+                    "visited": list(local_vars.get('visited', [])) if isinstance(local_vars.get('visited'), (set, list)) else [],
+                }
+                data_type = 'graph'
+            elif 'edges' in local_vars and isinstance(local_vars.get('edges'), (dict, list)):
+                target_val = {
+                    "edges": _normalize_graph_edges(local_vars['edges']) if isinstance(local_vars['edges'], dict) else local_vars['edges'],
+                    "visited": list(local_vars.get('visited', [])) if isinstance(local_vars.get('visited'), (set, list)) else [],
+                }
+                data_type = 'graph'
+            elif 'graph' in local_vars and _is_graph_adjacency(local_vars['graph']):
+                raw_graph = local_vars['graph']
+                target_val = {
+                    "edges": _normalize_graph_edges(raw_graph),
+                    "mst": local_vars.get('mst', []),
+                    "visited": list(local_vars.get('visited', [])) if isinstance(local_vars.get('visited'), (set, list)) else [],
+                    "path": local_vars.get('path', []) if isinstance(local_vars.get('path'), list) else [],
+                    "result": list(local_vars.get('result', [])) if isinstance(local_vars.get('result'), list) else []
+                }
+                data_type = 'graph'
+
+            # 4. Heap Tree
+            elif 'arr' in local_vars and ('heapify' in self.code_str or any(frame.get('func_name') == 'heapify' for frame in self.call_stack)):
+                target_val = local_vars['arr']
+                data_type = 'heap_tree'
+
+            # 5. Generic 1D Arrays
+            elif 'arr' in local_vars:
+                target_val = local_vars['arr']
+                data_type = '1d_array'
+            elif 'bit' in local_vars:
+                target_val = local_vars['bit']
+                data_type = '1d_array'
+            elif 'tree' in local_vars and isinstance(local_vars['tree'], list):
+                target_val = local_vars['tree']
+                data_type = '1d_array'
+            elif 'cover' in local_vars:
+                target_val = list(local_vars['cover'])
+                data_type = '1d_array'
+            elif 'A' in local_vars and isinstance(local_vars['A'], list) and local_vars['A'] and isinstance(local_vars['A'][0], list):
+                target_val = local_vars['A']
+                data_type = '2d_matrix'
+            elif ('dist' in local_vars or 'parent' in local_vars) and 'graph' in local_vars:
+                # Graph algorithms with dist/parent tracking (Dijkstra, Bellman-Ford, etc.)
+                raw_graph = local_vars.get('graph', {})
+                target_val = {
+                    "nodes": local_vars.get('dist', {}) or local_vars.get('parent', {}),
+                    "edges": _normalize_graph_edges(raw_graph),
+                    "visited": list(local_vars.get('visited', [])) if isinstance(local_vars.get('visited'), (set, list)) else [],
+                    "path": local_vars.get('path', []) if isinstance(local_vars.get('path'), list) else [],
+                    "result": local_vars.get('result', []) if isinstance(local_vars.get('result'), list) else []
+                }
+                data_type = 'graph'
+            elif 'residual' in local_vars:
+                target_val = {
+                    "edges": local_vars['residual'],
+                    "visited": list(local_vars.get('visited', [])) if isinstance(local_vars.get('visited'), (set, list)) else [],
+                }
+                data_type = 'graph'
+            elif 'edges' in local_vars and isinstance(local_vars.get('edges'), (dict, list)):
+                target_val = {
+                    "edges": _normalize_graph_edges(local_vars['edges']) if isinstance(local_vars['edges'], dict) else local_vars['edges'],
+                    "visited": list(local_vars.get('visited', [])) if isinstance(local_vars.get('visited'), (set, list)) else [],
+                }
+                data_type = 'graph'
+            elif 'graph' in local_vars and _is_graph_adjacency(local_vars['graph']):
+                raw_graph = local_vars['graph']
+                target_val = {
+                    "edges": _normalize_graph_edges(raw_graph),
+                    "mst": local_vars.get('mst', []),
+                    "visited": list(local_vars.get('visited', [])) if isinstance(local_vars.get('visited'), (set, list)) else [],
+                    "path": local_vars.get('path', []) if isinstance(local_vars.get('path'), list) else [],
+                    "result": local_vars.get('result', []) if isinstance(local_vars.get('result'), list) else []
+                }
+                data_type = 'graph'
+            else:
+                # Check call stack points / graph before generic fallback
+                cs_pts = _get_callstack_points()
+                cs_graph = _get_callstack_graph()
+                if cs_pts:
+                    target_val = cs_pts
+                    data_type = 'points'
+                elif cs_graph:
+                    target_val = cs_graph
+                    data_type = 'graph'
+                else:
+                    # Fallback: find any list, tuple, or dict in local_vars (skipping parameters wrapper)
+                    for k, v in local_vars.items():
+                        if k in ('params', 'self'):
+                            continue
+                        if isinstance(v, list) and v:
+                            if len(v) == 2 and isinstance(v[0], (int, float)) and isinstance(v[1], (int, float)):
+                                # Single coordinate pair like [x, y] - check if points exist in callstack/input_data
+                                cs_pts2 = _get_callstack_points()
+                                if cs_pts2:
+                                    target_val = cs_pts2
+                                    data_type = 'points'
+                                    break
+                            target_val = v
+                            if isinstance(v[0], list):
+                                data_type = '2d_matrix'
+                            else:
+                                data_type = '1d_array'
+                            break
+                        elif isinstance(v, dict) and v and ('nodes' in v or 'edges' in v or 'graph' in v or 'residual' in v):
+                            target_val = v
+                            data_type = 'graph'
+                            break
+
+            if target_val is None and 'params' in local_vars and isinstance(local_vars['params'], dict):
+                pdict = local_vars['params']
+                if 'graph' in pdict and _is_graph_adjacency(pdict['graph']):
+                    target_val = {
+                        "nodes": pdict.get('dist', {}) or pdict.get('parent', {}),
+                        "edges": _normalize_graph_edges(pdict['graph']),
+                        "visited": [],
+                        "path": [],
+                        "result": []
+                    }
+                    data_type = 'graph'
+                elif 'points' in pdict or 'pts' in pdict:
+                    raw_pts = pdict.get('points') or pdict.get('pts')
+                    if _is_coord_list(raw_pts):
+                        target_val = {
+                            "points": raw_pts,
+                            "hull": [],
+                            "left": None,
+                            "right": None,
+                            "A": None,
+                            "B": None,
+                            "C": None,
+                            "upper": [],
+                            "lower": []
+                        }
+                        data_type = 'points'
+
+            if (target_val is None or (isinstance(target_val, dict) and data_type not in ('points', 'graph'))) and isinstance(self.input_data, dict) and ('points' in self.input_data or 'pts' in self.input_data):
+                raw_pts = self.input_data.get('points') or self.input_data.get('pts')
+                if _is_coord_list(raw_pts):
+                    target_val = {
+                        "points": raw_pts,
+                        "hull": [],
+                        "left": None,
+                        "right": None,
+                        "A": None,
+                        "B": None,
+                        "C": None,
+                        "upper": [],
+                        "lower": []
+                    }
+                    data_type = 'points'
+
+            if target_val is None:
+                # Secondary fallback: use entire clean_locals dict
+                target_val = self._extract_locals(local_vars)
+                data_type = 'object'
+            elif isinstance(target_val, dict) and data_type not in ('graph', 'points'):
+                data_type = 'object'
+            elif isinstance(target_val, dict) and data_type == 'graph' and not ('nodes' in target_val or 'edges' in target_val or 'graph' in target_val or 'residual' in target_val):
+                data_type = 'object'
+            
+            import math
+            def sanitize_inf(val):
+                if isinstance(val, float) and math.isinf(val):
+                    return 999999 if val > 0 else -999999
+                if isinstance(val, list):
+                    return [sanitize_inf(x) for x in val]
+                if isinstance(val, dict):
+                    return {k: sanitize_inf(x) for k, x in val.items()}
+                return val
+
+            target_copy = copy.deepcopy(sanitize_inf(target_val))
+            swap_happened = False
+            
+            # Simple heuristic for swaps/comparisons (can be improved per algorithm)
+            if str(target_copy) != str(self.prev_arr):
+                self.swaps += 1
+                swap_happened = True
+                
+            if "<" in line_code or ">" in line_code or "==" in line_code or "!=" in line_code:
+                self.comparisons += 1
+
+            if self.record_steps:
+                pointers = {}
+                for p in ['i', 'j', 'w', 'k', 'c', 'left', 'right', 'low', 'high', 'pi', 'mid', 'u', 'v', 'row', 'col', 'largest', 'l', 'r', 'n']:
+                    if p in local_vars and isinstance(local_vars[p], int):
+                        pointers[p] = local_vars[p]
+                        if p in ['u', 'v', 'row', 'col', 'largest', 'l', 'r', 'n']:
+                            pass
+                        elif 'left' not in pointers:
+                            pointers['left'] = local_vars[p]
+                        elif 'right' not in pointers:
+                            pointers['right'] = local_vars[p]
+                    elif p in local_vars and isinstance(local_vars[p], tuple):
+                         pointers[p] = local_vars[p] # e.g. for DP grid coordinates
+
+                # Track string-type graph pointers (node names for graph traversals)
+                if data_type == 'graph':
+                    for p in ['node', 'neighbor', 'current', 'start', 'u', 'v', 'nbr']:
+                        if p in local_vars and isinstance(local_vars[p], str):
+                            pointers[p] = local_vars[p]
+
+                # Build rich human-readable description for LogTracer
+                desc = ""
+                if data_type == 'heap_tree' and isinstance(target_copy, list):
+                    i_val = local_vars.get('i')
+                    n_val = local_vars.get('n', len(target_copy))
+                    largest_val = local_vars.get('largest')
+                    if swap_happened:
+                        desc = f"Swapped heap element arr[{i_val}] with arr[{largest_val or 0}]. Updated heap: {target_copy}"
+                    elif 'l' in local_vars and 'r' in local_vars:
+                        desc = f"Heapify node [{i_val}] (val={target_copy[i_val] if i_val is not None and 0<=i_val<len(target_copy) else ''}) | Children: left [{local_vars['l']}], right [{local_vars['r']}] | Heap size {n_val}"
+                    elif i_val is not None and 0 <= i_val < len(target_copy):
+                        desc = f"Extracted max root element arr[0] to position [{i_val}]. Active heap size: {i_val}"
+                    else:
+                        desc = f"L{line_no}: {line_code}"
+                elif 'mid' in pointers and data_type == '1d_array' and isinstance(target_copy, list):
+                    m_idx = pointers['mid']
+                    target_val = local_vars.get('target', '')
+                    m_val = target_copy[m_idx] if 0 <= m_idx < len(target_copy) else ""
+                    low_val = pointers.get('low', pointers.get('left', ''))
+                    high_val = pointers.get('high', pointers.get('right', ''))
+                    desc = f"Checking mid index {m_idx} (arr[{m_idx}] = {m_val}) vs target {target_val} | Range [{low_val}..{high_val}]"
+                elif 'u' in local_vars and 'v' in local_vars:
+                    u_val, v_val = local_vars['u'], local_vars['v']
+                    w_val = f" (weight {local_vars['w']})" if 'w' in local_vars else ""
+                    desc = f"Visiting edge {u_val} -> {v_val}{w_val}"
+                elif 'left' in pointers and 'right' in pointers and data_type == '1d_array' and isinstance(target_copy, list):
+                    l_idx, r_idx = pointers['left'], pointers['right']
+                    if isinstance(l_idx, int) and isinstance(r_idx, int) and 0 <= l_idx < len(target_copy) and 0 <= r_idx < len(target_copy):
+                        val_l, val_r = target_copy[l_idx], target_copy[r_idx]
+                        if swap_happened:
+                            desc = f"Swapped arr[{l_idx}] ({val_l}) and arr[{r_idx}] ({val_r})"
+                        else:
+                            desc = f"Comparing arr[{l_idx}]={val_l} with arr[{r_idx}]={val_r}"
+                    else:
+                        desc = f"L{line_no}: {line_code}"
+                elif 'i' in local_vars and 'j' in local_vars and data_type == '1d_array' and isinstance(target_copy, list):
+                    i_idx, j_idx = local_vars['i'], local_vars['j']
+                    if isinstance(i_idx, int) and isinstance(j_idx, int) and 0 <= i_idx < len(target_copy) and 0 <= j_idx < len(target_copy):
+                        val_i, val_j = target_copy[i_idx], target_copy[j_idx]
+                        if swap_happened:
+                            desc = f"Swapped arr[{i_idx}] ({val_i}) and arr[{j_idx}] ({val_j})"
+                        else:
+                            desc = f"Comparing arr[{i_idx}]={val_i} with arr[{j_idx}]={val_j}"
+                    else:
+                        desc = f"L{line_no}: {line_code}"
+                elif 'row' in local_vars and 'col' in local_vars:
+                    desc = f"Processing cell ({local_vars['row']}, {local_vars['col']})"
+                elif data_type == 'points' and isinstance(target_copy, dict):
+                    pts_cnt = len(target_copy.get('points', []))
+                    hull_pts = target_copy.get('hull', [])
+                    c_pt = target_copy.get('C') or local_vars.get('p') or local_vars.get('p0')
+                    if c_pt:
+                        desc = f"Processing point {c_pt} | Hull vertices: {len(hull_pts)} / {pts_cnt}"
+                    elif hull_pts:
+                        desc = f"Updated Convex Hull ({len(hull_pts)} vertices): {hull_pts}"
+                    else:
+                        desc = f"Analyzing 2D point cloud ({pts_cnt} points) | L{line_no}: {line_code}"
+                elif self.call_stack and line_code != "Executing":
+                    fn = self.call_stack[-1]
+                    desc = f"L{line_no} [{fn['func_name']}]: {line_code}"
+                elif swap_happened:
+                    desc = f"Updated state: {target_copy}"
+                else:
+                    desc = f"L{line_no}: {line_code}"
+
+                self.steps.append({
+                    "step_index": self.step_index,
+                    "array_state": target_copy,
+                    "data_type": data_type,
+                    "pointers": pointers,
+                    "comparisons": self.comparisons,
+                    "swaps": self.swaps,
+                    "description": desc,
+                    "line_no": line_no,
+                    "call_stack": copy.deepcopy(self.call_stack)
+                })
+                self.step_index += 1
+            
+            self.prev_arr = target_copy
+
+        return self.trace_calls_and_lines
+
+    def run(self):
+        compiled_code = compile(self.code_str, '<string>', 'exec')
+        env = {}
+        exec(compiled_code, env)
+        execute_func = env.get('execute')
+        if not execute_func:
+            raise ValueError("No 'execute(arr)' function found.")
+
+        sys.settrace(self.trace_calls_and_lines)
+        try:
+            execute_func(self.input_data)
+        finally:
+            sys.settrace(None)
+
+        return self.steps

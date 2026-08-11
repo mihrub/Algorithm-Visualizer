@@ -1,0 +1,24 @@
+# Environment & Secrets
+.env
+*.env
+backend/.env
+
+# Dependency & Build directories
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Python Virtualenv & Bytecode
+backend/venv/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Logs & OS temp files
+*.log
+.DS_Store
+Thumbs.db
+
+# Scratch directory
+scratch/

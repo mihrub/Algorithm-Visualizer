@@ -1,0 +1,107 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --color-graphite: #10141A;
+  --color-panel: #1B212B;
+  --color-chalk: #E9EDF1;
+  --color-chalk-muted: rgba(233, 237, 241, 0.6);
+  --color-amber: #E8A23D;
+  --color-coral: #E2604F;
+  --color-teal: #4FB286;
+  --color-amber-dim: rgba(232, 162, 61, 0.12);
+  --color-coral-dim: rgba(226, 96, 79, 0.12);
+  --color-teal-dim: rgba(79, 178, 134, 0.12);
+  --color-token-border: rgba(233, 237, 241, 0.10);
+  --color-token-border-hover: rgba(233, 237, 241, 0.18);
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+@layer base {
+  :root {
+    /* AlgoBench Design Tokens */
+    --graphite: #10141A;
+    --panel: #1B212B;
+    --chalk: #E9EDF1;
+    --chalk-muted: rgba(233, 237, 241, 0.6);
+    --signal-amber: #E8A23D;
+    --signal-coral: #E2604F;
+    --signal-teal: #4FB286;
+
+    /* Borders */
+    --border: rgba(233, 237, 241, 0.10);
+    --border-hover: rgba(233, 237, 241, 0.18);
+
+    /* Spacing base = 8px */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 20px;
+    --sp-6: 24px;
+    --sp-8: 32px;
+    --sp-10: 40px;
+    --sp-12: 48px;
+    --sp-16: 64px;
+
+    /* Radius */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: var(--graphite);
+    color: var(--chalk);
+    font-family: 'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    margin: 0;
+    padding: 0;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* Selection */
+  ::selection {
+    background: rgba(232, 162, 61, 0.3);
+    color: var(--chalk);
+  }
+}
+
+@layer utilities {
+  .border-token { border-color: var(--border); }
+  .border-token-hover { border-color: var(--border-hover); }
+
+  /* Scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(233, 237, 241, 0.1);
+    border-radius: 4px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(233, 237, 241, 0.2);
+  }
+
+  /* Tab underline */
+  .tab-active {
+    border-bottom: 2px solid var(--signal-amber);
+    color: var(--chalk);
+  }
+}
