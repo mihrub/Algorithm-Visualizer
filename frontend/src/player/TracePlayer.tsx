@@ -1264,8 +1264,8 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
       {/* Stats & View Mode Toolbar inside canvas */}
       <div className="flex items-center justify-between px-3 py-1.5 bg-panel border-b border-token text-[11px] font-mono shrink-0 select-none">
         <div className="flex items-center gap-3">
-          <span className="text-chalk-muted">Comparisons: <strong className="text-chalk">{step.comparisons}</strong></span>
-          <span className="text-chalk-muted">Swaps: <strong className="text-chalk">{step.swaps}</strong></span>
+          <span className="text-chalk-muted">Comparisons: <strong className="text-chalk">{step.comparisons || 0}</strong></span>
+          <span className="text-chalk-muted">Swaps: <strong className="text-chalk">{step.swaps || 0}</strong></span>
         </div>
       </div>
 

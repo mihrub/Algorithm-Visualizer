@@ -284,6 +284,33 @@ function App() {
   const primaryAlgo = selectedAlgos[0]
   const rawTrace = primaryAlgo ? traces[primaryAlgo.id] : null
 
+  // Helper to generate proper visualizer initial state for any algorithm
+  const getDefaultArrayState = (algo: any) => {
+    if (!algo) return [10, 20, 30, 40, 50]
+    const rawInput = DEFAULT_ALGORITHM_INPUTS[algo.id]
+    if (algo.category === 'Dynamic Programming') {
+      if (Array.isArray(rawInput) && Array.isArray(rawInput[0])) return rawInput
+      return [
+        [0, 0, 0, 0, 0, 0],
+        [0, 3, 3, 3, 3, 3],
+        [0, 3, 4, 5, 5, 5],
+        [0, 3, 4, 5, 8, 8]
+      ]
+    }
+    if (algo.id === 'kruskal' || algo.id === 'prim' || algo.id === 'dijkstra' || algo.id === 'bellman-ford' || algo.id === 'floyd-warshall') {
+      return {
+        nodes: { "A": [100, 100], "B": [250, 80], "C": [180, 220], "D": [320, 200] },
+        edges: { "A": {"B": 4, "C": 2}, "B": {"C": 5, "D": 10}, "C": {"D": 3}, "D": {} }
+      }
+    }
+    if (algo.id === 'quick-hull' || algo.id === 'graham-scan') {
+      return { points: [[0, 3], [1, 1], [2, 2], [4, 4], [0, 0], [1, 2], [3, 1], [3, 3]] }
+    }
+    if (Array.isArray(rawInput)) return rawInput
+    if (rawInput && typeof rawInput === 'object' && Array.isArray(rawInput.arr)) return rawInput.arr
+    return [5, 2, 9, 1, 5, 6, 8, 3]
+  }
+
   // Safe effective trace with fallback for standalone deployment
   const primaryTrace = (rawTrace && rawTrace.steps && rawTrace.steps.length > 0) ? rawTrace : (primaryAlgo ? {
     code: primaryAlgo.code || '',
@@ -292,8 +319,8 @@ function App() {
     line_map: {},
     steps: [{
       step_index: 0,
-      data_type: (primaryAlgo.category === 'Dynamic Programming' ? '2d_matrix' : (primaryAlgo.category === 'Computational Geometry & String Matching' ? 'points' : '1d_array')),
-      array_state: DEFAULT_ALGORITHM_INPUTS[primaryAlgo.id] || [10, 20, 30, 40, 50],
+      data_type: (primaryAlgo.category === 'Dynamic Programming' ? '2d_matrix' : (primaryAlgo.id === 'kruskal' || primaryAlgo.id === 'prim' || primaryAlgo.id === 'dijkstra' ? 'graph' : (primaryAlgo.id === 'quick-hull' ? 'points' : '1d_array'))),
+      array_state: getDefaultArrayState(primaryAlgo),
       pointers: {},
       comparisons: 0,
       swaps: 0,
