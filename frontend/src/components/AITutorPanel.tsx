@@ -5,9 +5,25 @@ import { API_BASE_URL } from '../config'
 import { Bot, Send, X, BookOpen, MessageSquare, Settings, Key, CheckCircle, AlertTriangle, Eye, EyeOff, ExternalLink, RefreshCw, Sparkles, Lightbulb } from 'lucide-react'
 
 interface AITutorPanelProps {
-  algorithmId: string
   isOpen: boolean
   onClose: () => void
+  algorithmId: string
+  algorithmName: string
+}
+
+const getOfflineFallbackNotes = (algoId: string, algoName: string) => {
+  const formattedName = algoName || algoId.toUpperCase().replace(/-/g, ' ')
+  return `# Key Ideas & Notes for ${formattedName}
+
+### 💡 Core Intuition & Concept
+${formattedName} is a fundamental algorithm designed to solve subproblem optimization and traversal efficiently.
+
+### ⚡ Key Execution Steps
+1. **Initialize State**: Set up pointers, 1D array boxes, 2D DP matrices, or node network structures.
+2. **Step-by-Step Traversal**: Evaluate conditions at each iteration, performing comparison and swap/mutation operations.
+3. **Completion**: Terminate when boundary criteria are reached and return optimal results.
+
+> ℹ️ *Note: To generate dynamic AI notes and interactive Q&A tutoring powered by Gemini 3.0 Flash, configure your free Gemini API key in Settings.*`
 }
 
 const getText = (node: any): string => {
@@ -42,7 +58,7 @@ const formatMathText = (raw: string): string => {
     .replace(/\\max/g, 'max')
 }
 
-export default function AITutorPanel({ algorithmId, isOpen, onClose }: AITutorPanelProps) {
+export default function AITutorPanel({ algorithmId, algorithmName, isOpen, onClose }: AITutorPanelProps) {
   const [activeTab, setActiveTab] = useState<'notes' | 'chat'>('notes')
   const [notes, setNotes] = useState<string>('')
   const [isLoadingNotes, setIsLoadingNotes] = useState<boolean>(false)
@@ -98,10 +114,14 @@ export default function AITutorPanel({ algorithmId, isOpen, onClose }: AITutorPa
             setNotes(data.notes)
             setNotesError(null)
           } else {
-            setNotesError('Error loading notes.')
+            setNotes(getOfflineFallbackNotes(algorithmId, algorithmName))
+            setNotesError(null)
           }
         })
-        .catch(() => setNotesError('Failed to connect to AI Tutor.'))
+        .catch(() => {
+          setNotes(getOfflineFallbackNotes(algorithmId, algorithmName))
+          setNotesError(null)
+        })
         .finally(() => setIsLoadingNotes(false))
     }
   }
@@ -173,9 +193,9 @@ export default function AITutorPanel({ algorithmId, isOpen, onClose }: AITutorPa
         })
       })
       const data = await res.json()
-      setMessages(prev => [...prev, { role: 'tutor', content: data.response || data.error }])
+      setMessages(prev => [...prev, { role: 'tutor', content: data.response || data.error || 'No response received.' }])
     } catch {
-      setMessages(prev => [...prev, { role: 'tutor', content: 'Connection failed.' }])
+      setMessages(prev => [...prev, { role: 'tutor', content: 'Could not reach AI Tutor backend. Please configure your free Gemini API Key in Settings ⚙️ to enable live AI responses.' }])
     } finally {
       setIsTyping(false)
     }

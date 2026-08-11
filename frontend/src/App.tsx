@@ -861,6 +861,7 @@ function App() {
       {primaryAlgo && (
         <AITutorPanel
           algorithmId={primaryAlgo.id}
+          algorithmName={primaryAlgo.name}
           isOpen={isTutorOpen}
           onClose={() => setIsTutorOpen(false)}
         />
