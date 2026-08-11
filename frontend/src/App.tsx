@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import './App.css'
 import { API_BASE_URL } from './config'
+import { FALLBACK_ALGORITHMS } from './data/algorithmsCatalog'
 import NavBar from './components/NavBar'
 import Sidebar from './components/Sidebar'
 import TabPanel, { type Tab } from './components/TabPanel'
@@ -17,8 +18,8 @@ import Editor from '@monaco-editor/react'
 import { Sparkles, Lightbulb, BookOpen, Clock, Layers } from 'lucide-react'
 
 function App() {
-  const [algorithms, setAlgorithms] = useState<any[]>([])
-  const [selectedAlgos, setSelectedAlgos] = useState<any[]>([]) // up to 2
+  const [algorithms, setAlgorithms] = useState<any[]>(FALLBACK_ALGORITHMS)
+  const [selectedAlgos, setSelectedAlgos] = useState<any[]>([FALLBACK_ALGORITHMS[0]]) // up to 2
   const [traces, setTraces] = useState<Record<string, any>>({})
   const [loadingTraces, setLoadingTraces] = useState(false)
   const [complexityData, setComplexityData] = useState<any[]>([])
@@ -119,33 +120,33 @@ function App() {
   }
 
   useEffect(() => {
+    const initialAlgo = FALLBACK_ALGORITHMS[0]
+    setLoadingTraces(true)
+    fetch(`${API_BASE_URL}/api/trace`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ algorithm_id: initialAlgo.id, input_data: { s1: "ABCDGH", s2: "AEDFHR" } })
+    })
+      .then(r => r.json())
+      .then(traceData => {
+        setTraces({ [initialAlgo.id]: traceData })
+        setLoadingTraces(false)
+      })
+      .catch(() => setLoadingTraces(false))
+
+    fetch(`${API_BASE_URL}/api/complexity/${initialAlgo.id}`)
+      .then(r => r.json())
+      .then(compData => setComplexityData(compData.data || []))
+      .catch(() => {})
+
     fetch(`${API_BASE_URL}/api/algorithms`)
       .then(res => res.json())
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
           setAlgorithms(data)
-          setSelectedAlgos([data[0]])
-          
-          setLoadingTraces(true)
-          fetch(`${API_BASE_URL}/api/trace`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ algorithm_id: data[0].id, input_data: { s1: "ABCDGH", s2: "AEDFHR" } })
-          })
-            .then(r => r.json())
-            .then(traceData => {
-              setTraces({ [data[0].id]: traceData })
-              setLoadingTraces(false)
-            })
-            .catch(() => setLoadingTraces(false))
-
-          fetch(`${API_BASE_URL}/api/complexity/${data[0].id}`)
-            .then(r => r.json())
-            .then(compData => setComplexityData(compData.data || []))
-            .catch(() => {})
         }
       })
-      .catch(err => console.error("Error fetching algorithms", err))
+      .catch(err => console.error("Error fetching remote algorithms list", err))
   }, [])
 
   const handleSelectAlgo = (algo: any) => {
