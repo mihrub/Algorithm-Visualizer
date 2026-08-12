@@ -76,80 +76,155 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
     const arr = (overrideArr || step.array_state) as number[]
     if (!arr || !Array.isArray(arr)) return null
     const ptrs = step.pointers || {}
-    const hasSearchRange = typeof ptrs.low === 'number' && typeof ptrs.high === 'number'
+
+    // Extract D&C ranges
+    const low = ptrs.low ?? ptrs.l ?? ptrs.left
+    const high = ptrs.high ?? ptrs.r ?? ptrs.right
+    const mid = ptrs.mid ?? ptrs.m
+    const pivot = ptrs.pivot ?? ptrs.pi
+    const kPtr = ptrs.k
+
+    const hasRange = typeof low === 'number' && typeof high === 'number'
+    const hasDivide = hasRange && typeof mid === 'number' && mid >= low && mid < high
+
+    // Callstack depth & active function checks
+    const depth = step.call_stack?.length || 1
+    const activeFn = step.call_stack?.[step.call_stack.length - 1]?.func_name || ''
+    const isMergePhase = activeFn.toLowerCase().includes('merge') || (typeof kPtr === 'number')
 
     return (
-      <div className="flex flex-col items-center justify-center h-full w-full p-4 overflow-auto custom-scrollbar select-none">
-        <div className="flex items-center gap-2.5 flex-wrap justify-center py-6 px-5 bg-graphite/40 border border-token rounded-xl shadow-lg max-w-full">
+      <div className="flex flex-col items-center justify-center h-full w-full p-4 overflow-auto custom-scrollbar select-none gap-4">
+        {/* Divide & Conquer Phase Header Banner */}
+        {hasRange && (
+          <motion.div 
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg border text-xs font-mono font-bold shadow-md ${
+              isMergePhase 
+                ? 'bg-teal-500/20 text-teal-300 border-teal-500/40 shadow-[0_0_12px_rgba(45,212,191,0.2)]'
+                : (hasDivide 
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-[0_0_12px_rgba(245,158,11,0.2)]'
+                    : 'bg-graphite border-token text-chalk-muted')
+            }`}
+          >
+            {isMergePhase ? (
+              <>
+                <span className="text-sm">⚔️</span>
+                <span>CONQUER & MERGE: Sub-arrays [{low}..{mid !== undefined ? mid : ' '}] + [{mid !== undefined ? mid + 1 : ' '}..{high}] ➔ [{low}..{high}]</span>
+                {typeof kPtr === 'number' && (
+                  <span className="px-1.5 py-0.5 bg-teal-500/30 text-teal-200 rounded text-[10px] ml-1">Merging k=[{kPtr}]</span>
+                )}
+              </>
+            ) : hasDivide ? (
+              <>
+                <span className="text-sm">✂️</span>
+                <span>DIVIDE STEP: Partitioning [{low}..{high}] at mid={mid} ➔ Left [{low}..{mid}] & Right [{mid+1}..{high}]</span>
+              </>
+            ) : (
+              <>
+                <span className="text-sm font-semibold">🔍</span>
+                <span>Active Sub-array Scope: [{low}..{high}]</span>
+              </>
+            )}
+
+            {depth > 1 && (
+              <span className="ml-auto text-[10px] font-mono px-2 py-0.5 rounded bg-black/40 text-chalk-muted border border-white/10">
+                Recursion Depth {depth - 1}
+              </span>
+            )}
+          </motion.div>
+        )}
+
+        {/* Array Cards Container */}
+        <div className="flex items-center gap-2.5 flex-wrap justify-center py-6 px-5 bg-graphite/40 border border-token rounded-xl shadow-lg max-w-full relative">
           {arr.map((val, idx) => {
-            const isMid = ptrs.mid === idx || ptrs.pi === idx || ptrs.pivot === idx
-            const isLow = ptrs.low === idx || (ptrs.left === idx && !isMid)
-            const isHigh = ptrs.high === idx || (ptrs.right === idx && !isMid)
-            const isCurrent = ptrs.i === idx || ptrs.j === idx || ptrs.target === idx || ptrs.curr === idx
+            const isMid = mid === idx || pivot === idx
+            const isLow = low === idx
+            const isHigh = high === idx
+            const isCurrent = ptrs.i === idx || ptrs.j === idx || ptrs.target === idx || ptrs.curr === idx || kPtr === idx
             const isSwap = ptrs.swap === true && (isLow || isHigh || isMid || isCurrent)
 
-            const isOutOfRange = hasSearchRange && (idx < ptrs.low || idx > ptrs.high)
+            const isOutOfRange = hasRange && (idx < low || idx > high)
+            const isLeftHalf = hasDivide && idx >= low && idx <= mid
+            const isRightHalf = hasDivide && idx > mid && idx <= high
 
             const labels: string[] = []
-            if (ptrs.low === idx) labels.push('LOW')
-            else if (ptrs.left === idx && !labels.includes('LOW')) labels.push('L')
+            if (low === idx) labels.push('LOW')
+            if (mid === idx) labels.push('MID')
+            else if (pivot === idx) labels.push('PIVOT')
+            if (high === idx) labels.push('HIGH')
 
-            if (ptrs.mid === idx) labels.push('MID')
-            else if ((ptrs.pi === idx || ptrs.pivot === idx) && !labels.includes('MID')) labels.push('PIVOT')
-
-            if (ptrs.high === idx) labels.push('HIGH')
-            else if (ptrs.right === idx && !labels.includes('HIGH')) labels.push('R')
-
-            if (ptrs.i === idx && !labels.includes('LOW') && !labels.includes('L')) labels.push('i')
-            if (ptrs.j === idx && !labels.includes('HIGH') && !labels.includes('R')) labels.push('j')
+            if (ptrs.i === idx && !labels.includes('LOW')) labels.push('i')
+            if (ptrs.j === idx && !labels.includes('HIGH')) labels.push('j')
+            if (kPtr === idx) labels.push('k (MERGE)')
 
             let cellBg = 'bg-graphite border-white/15 text-chalk'
 
-            if (isMid) {
+            if (kPtr === idx && isMergePhase) {
+              cellBg = 'bg-teal-500/35 border-teal-400 text-teal-200 font-bold shadow-[0_0_16px_rgba(45,212,191,0.5)] ring-2 ring-teal-400 animate-pulse scale-110 z-20'
+            } else if (isMid) {
               cellBg = 'bg-teal-500/25 border-teal-400 text-teal-300 font-bold shadow-[0_0_12px_rgba(45,212,191,0.4)] ring-2 ring-teal-400/50 scale-105 z-10'
             } else if (isSwap) {
               cellBg = 'bg-coral-500/25 border-coral-400 text-coral-300 font-bold shadow-[0_0_12px_rgba(226,96,79,0.4)] ring-2 ring-coral-400/50 scale-105 z-10'
+            } else if (isLeftHalf) {
+              cellBg = 'bg-amber-500/20 border-amber-400/80 text-amber-300 font-bold shadow-[0_0_10px_rgba(232,162,61,0.25)]'
+            } else if (isRightHalf) {
+              cellBg = 'bg-purple-500/20 border-purple-400/80 text-purple-300 font-bold shadow-[0_0_10px_rgba(192,132,252,0.25)]'
             } else if (isLow || isCurrent) {
               cellBg = 'bg-amber-500/25 border-amber-400 text-amber-300 font-bold shadow-[0_0_10px_rgba(232,162,61,0.3)]'
             } else if (isHigh) {
               cellBg = 'bg-pink-500/25 border-pink-400 text-pink-300 font-bold'
             }
 
+            // Visual divide separator gap right after mid element
+            const isDivideBoundary = hasDivide && idx === mid
+
             return (
-              <div
-                key={idx}
-                className={`flex flex-col items-center gap-1 transition-all duration-300 ${
-                  isOutOfRange ? 'opacity-30 scale-95' : 'opacity-100'
-                }`}
-              >
-                {/* Pointer Badges above cell */}
-                <div className="h-6 flex items-center justify-center font-mono text-[9px] font-bold gap-0.5 shrink-0">
-                  {labels.map((lbl, i) => (
-                    <span
-                      key={i}
-                      className={`px-1.5 py-0.5 rounded text-[9px] tracking-tight font-bold shadow-xs ${
-                        lbl === 'MID' || lbl === 'PIVOT' ? 'bg-teal/20 text-teal border border-teal/40 animate-pulse' :
-                        lbl === 'LOW' || lbl === 'L' || lbl === 'i' ? 'bg-amber/20 text-amber border border-amber/40' :
-                        'bg-pink-500/20 text-pink-400 border border-pink-500/40'
-                      }`}
-                    >
-                      {lbl}
-                    </span>
-                  ))}
+              <div key={idx} className="flex items-center">
+                <div
+                  className={`flex flex-col items-center gap-1 transition-all duration-300 ${
+                    isOutOfRange ? 'opacity-30 scale-95' : 'opacity-100'
+                  }`}
+                >
+                  {/* Pointer Badges above cell */}
+                  <div className="h-6 flex items-center justify-center font-mono text-[9px] font-bold gap-0.5 shrink-0">
+                    {labels.map((lbl, i) => (
+                      <span
+                        key={i}
+                        className={`px-1.5 py-0.5 rounded text-[9px] tracking-tight font-bold shadow-xs ${
+                          lbl.includes('MERGE') ? 'bg-teal-500/30 text-teal-200 border border-teal-400 animate-pulse' :
+                          lbl === 'MID' || lbl === 'PIVOT' ? 'bg-teal/20 text-teal border border-teal/40 animate-pulse' :
+                          lbl === 'LOW' || lbl === 'L' || lbl === 'i' ? 'bg-amber/20 text-amber border border-amber/40' :
+                          'bg-pink-500/20 text-pink-400 border border-pink-500/40'
+                        }`}
+                      >
+                        {lbl}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Cell Box */}
+                  <motion.div
+                    layout
+                    transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+                    className={`w-12 h-12 rounded-lg border-2 flex items-center justify-center font-mono text-base transition-all duration-200 ${cellBg}`}
+                  >
+                    {val}
+                  </motion.div>
+
+                  {/* Index below cell */}
+                  <span className="font-mono text-[10px] text-chalk-muted/70 font-semibold mt-0.5">
+                    [{idx}]
+                  </span>
                 </div>
 
-                {/* Cell Box */}
-                <motion.div
-                  layout
-                  className={`w-12 h-12 rounded-lg border-2 flex items-center justify-center font-mono text-base transition-all duration-200 ${cellBg}`}
-                >
-                  {val}
-                </motion.div>
-
-                {/* Index below cell */}
-                <span className="font-mono text-[10px] text-chalk-muted/70 font-semibold mt-0.5">
-                  [{idx}]
-                </span>
+                {/* Divide Split Visual Line / Spacer between Left and Right sub-arrays */}
+                {isDivideBoundary && (
+                  <div className="flex flex-col items-center mx-2 h-16 justify-center">
+                    <div className="w-0.5 h-10 bg-gradient-to-b from-amber-400/80 via-teal-400/80 to-purple-400/80 rounded-full shadow-[0_0_8px_rgba(45,212,191,0.6)] animate-pulse" />
+                    <span className="font-mono text-[8px] font-bold text-teal-300 mt-1 uppercase tracking-tighter bg-black/50 px-1 rounded border border-teal-500/30">DIVIDE</span>
+                  </div>
+                )}
               </div>
             )
           })}
@@ -157,6 +232,7 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
       </div>
     )
   }
+
 
 
 

@@ -429,10 +429,16 @@ class Tracer:
 
             if self.record_steps:
                 pointers = {}
-                for p in ['i', 'j', 'w', 'k', 'c', 'left', 'right', 'low', 'high', 'pi', 'mid', 'u', 'v', 'row', 'col', 'largest', 'l', 'r', 'n']:
+                for p in ['i', 'j', 'w', 'k', 'c', 'left', 'right', 'low', 'high', 'pi', 'mid', 'u', 'v', 'row', 'col', 'largest', 'l', 'r', 'm', 'n']:
                     if p in local_vars and isinstance(local_vars[p], int):
                         pointers[p] = local_vars[p]
-                        if p in ['u', 'v', 'row', 'col', 'largest', 'l', 'r', 'n']:
+                        if p == 'l' and 'low' not in pointers:
+                            pointers['low'] = local_vars['l']
+                        elif p == 'r' and 'high' not in pointers:
+                            pointers['high'] = local_vars['r']
+                        elif p == 'm' and 'mid' not in pointers:
+                            pointers['mid'] = local_vars['m']
+                        elif p in ['u', 'v', 'row', 'col', 'largest', 'n']:
                             pass
                         elif 'left' not in pointers:
                             pointers['left'] = local_vars[p]
@@ -440,6 +446,17 @@ class Tracer:
                             pointers['right'] = local_vars[p]
                     elif p in local_vars and isinstance(local_vars[p], tuple):
                          pointers[p] = local_vars[p] # e.g. for DP grid coordinates
+
+                # Ensure l, r, m aliases for D&C
+                if 'l' in local_vars and isinstance(local_vars['l'], int):
+                    pointers['l'] = local_vars['l']
+                    pointers['low'] = local_vars['l']
+                if 'r' in local_vars and isinstance(local_vars['r'], int):
+                    pointers['r'] = local_vars['r']
+                    pointers['high'] = local_vars['r']
+                if 'm' in local_vars and isinstance(local_vars['m'], int):
+                    pointers['m'] = local_vars['m']
+                    pointers['mid'] = local_vars['m']
 
                 # Track string-type graph pointers (node names for graph traversals)
                 if data_type == 'graph':
@@ -449,6 +466,7 @@ class Tracer:
 
                 # Build rich human-readable description for LogTracer
                 desc = ""
+                fn_name = self.call_stack[-1]['func_name'] if self.call_stack else ''
                 if data_type == 'heap_tree' and isinstance(target_copy, list):
                     i_val = local_vars.get('i')
                     n_val = local_vars.get('n', len(target_copy))
@@ -461,13 +479,19 @@ class Tracer:
                         desc = f"Extracted max root element arr[0] to position [{i_val}]. Active heap size: {i_val}"
                     else:
                         desc = f"L{line_no}: {line_code}"
-                elif 'mid' in pointers and data_type == '1d_array' and isinstance(target_copy, list):
-                    m_idx = pointers['mid']
+                elif ('mid' in pointers or 'm' in pointers) and data_type == '1d_array' and isinstance(target_copy, list):
+                    m_idx = pointers.get('mid', pointers.get('m'))
                     target_val = local_vars.get('target', '')
                     m_val = target_copy[m_idx] if 0 <= m_idx < len(target_copy) else ""
-                    low_val = pointers.get('low', pointers.get('left', ''))
-                    high_val = pointers.get('high', pointers.get('right', ''))
-                    desc = f"Checking mid index {m_idx} (arr[{m_idx}] = {m_val}) vs target {target_val} | Range [{low_val}..{high_val}]"
+                    low_val = pointers.get('low', pointers.get('l', pointers.get('left', '')))
+                    high_val = pointers.get('high', pointers.get('r', pointers.get('right', '')))
+                    if 'merge' in fn_name.lower():
+                        desc = f"Conquer & Merge: merging sorted sub-arrays [{low_val}..{m_idx}] and [{m_idx+1}..{high_val}] into [{low_val}..{high_val}]"
+                    elif target_val != '':
+                        desc = f"Checking mid index {m_idx} (arr[{m_idx}] = {m_val}) vs target {target_val} | Range [{low_val}..{high_val}]"
+                    else:
+                        desc = f"Divide & Conquer: split sub-array [{low_val}..{high_val}] at mid index {m_idx} (arr[{m_idx}] = {m_val})"
+
                 elif 'u' in local_vars and 'v' in local_vars:
                     u_val, v_val = local_vars['u'], local_vars['v']
                     w_val = f" (weight {local_vars['w']})" if 'w' in local_vars else ""
