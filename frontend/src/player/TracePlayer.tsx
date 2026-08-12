@@ -698,15 +698,243 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
     )
   }
 
-  // Find primary data structure type in priority order (heap_tree -> points -> 2d_matrix -> graph -> 1d_array)
+  const renderMatrixMultiplication = () => {
+    const data = activeArrayState || step.array_state || {}
+    const matA = (data.matrix_A && Array.isArray(data.matrix_A)) ? data.matrix_A : [[1, 2], [3, 4]]
+    const matB = (data.matrix_B && Array.isArray(data.matrix_B)) ? data.matrix_B : [[5, 6], [7, 8]]
+    const matC = (data.result && Array.isArray(data.result)) ? data.result : [[0, 0], [0, 0]]
+
+    const p1 = data.p1 !== undefined && data.p1 !== null ? data.p1 : '?'
+    const p2 = data.p2 !== undefined && data.p2 !== null ? data.p2 : '?'
+    const p3 = data.p3 !== undefined && data.p3 !== null ? data.p3 : '?'
+    const p4 = data.p4 !== undefined && data.p4 !== null ? data.p4 : '?'
+    const p5 = data.p5 !== undefined && data.p5 !== null ? data.p5 : '?'
+    const p6 = data.p6 !== undefined && data.p6 !== null ? data.p6 : '?'
+    const p7 = data.p7 !== undefined && data.p7 !== null ? data.p7 : '?'
+
+    return (
+      <div className="flex flex-col items-center justify-center h-full w-full p-4 overflow-auto custom-scrollbar select-none gap-6">
+        {/* Title Header */}
+        <div className="flex items-center gap-2 px-4 py-1.5 rounded-lg border border-teal-500/30 bg-teal-500/10 text-teal-300 text-xs font-mono font-bold shadow-md">
+          <span>📐</span>
+          <span>STRASSEN'S MATRIX MULTIPLICATION: Matrix A (2×2) × Matrix B (2×2) ➔ Matrix C (2×2)</span>
+        </div>
+
+        {/* Dual Matrix A x B = C Visual Workspace */}
+        <div className="flex items-center justify-center gap-4 flex-wrap bg-graphite/40 border border-token p-6 rounded-2xl shadow-xl max-w-full">
+          {/* Matrix A */}
+          <div className="flex flex-col items-center gap-2">
+            <span className="font-mono text-xs font-bold text-amber tracking-wider">Matrix A</span>
+            <div className="grid grid-cols-2 gap-1.5 p-2 bg-black/40 border border-amber/30 rounded-xl shadow-inner">
+              {matA.map((row: any[], rIdx: number) =>
+                row.map((val: any, cIdx: number) => (
+                  <motion.div
+                    key={`a-${rIdx}-${cIdx}`}
+                    layout
+                    className="w-12 h-12 rounded-lg border-2 border-amber-400/60 bg-amber-500/20 text-amber-200 font-mono text-base font-bold flex items-center justify-center shadow-md"
+                  >
+                    {val}
+                  </motion.div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Multiplication Symbol */}
+          <div className="text-2xl font-mono font-bold text-teal-400 px-2 animate-pulse">
+            ×
+          </div>
+
+          {/* Matrix B */}
+          <div className="flex flex-col items-center gap-2">
+            <span className="font-mono text-xs font-bold text-pink-400 tracking-wider">Matrix B</span>
+            <div className="grid grid-cols-2 gap-1.5 p-2 bg-black/40 border border-pink-500/30 rounded-xl shadow-inner">
+              {matB.map((row: any[], rIdx: number) =>
+                row.map((val: any, cIdx: number) => (
+                  <motion.div
+                    key={`b-${rIdx}-${cIdx}`}
+                    layout
+                    className="w-12 h-12 rounded-lg border-2 border-pink-400/60 bg-pink-500/20 text-pink-200 font-mono text-base font-bold flex items-center justify-center shadow-md"
+                  >
+                    {val}
+                  </motion.div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Equals Symbol */}
+          <div className="text-2xl font-mono font-bold text-chalk-muted px-2">
+            =
+          </div>
+
+          {/* Result Matrix C */}
+          <div className="flex flex-col items-center gap-2">
+            <span className="font-mono text-xs font-bold text-teal-300 tracking-wider">Result Matrix C</span>
+            <div className="grid grid-cols-2 gap-1.5 p-2 bg-black/40 border border-teal-500/40 rounded-xl shadow-inner">
+              {matC.map((row: any[], rIdx: number) =>
+                row.map((val: any, cIdx: number) => (
+                  <motion.div
+                    key={`c-${rIdx}-${cIdx}`}
+                    layout
+                    transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+                    className="w-12 h-12 rounded-lg border-2 border-teal-400 bg-teal-500/30 text-teal-100 font-mono text-base font-bold flex items-center justify-center shadow-[0_0_12px_rgba(45,212,191,0.3)]"
+                  >
+                    {val}
+                  </motion.div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* 7 Strassen Sub-Products LED Panel */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl w-full">
+          {[
+            { id: 'P1', formula: 'a(f - h)', val: p1, color: 'border-cyan-500/40 text-cyan-300' },
+            { id: 'P2', formula: '(a + b)h', val: p2, color: 'border-blue-500/40 text-blue-300' },
+            { id: 'P3', formula: '(c + d)e', val: p3, color: 'border-purple-500/40 text-purple-300' },
+            { id: 'P4', formula: 'd(g - e)', val: p4, color: 'border-pink-500/40 text-pink-300' },
+            { id: 'P5', formula: '(a + d)(e + h)', val: p5, color: 'border-amber-500/40 text-amber-300' },
+            { id: 'P6', formula: '(b - d)(g + h)', val: p6, color: 'border-coral-500/40 text-coral-300' },
+            { id: 'P7', formula: '(a - c)(e + f)', val: p7, color: 'border-emerald-500/40 text-emerald-300' },
+          ].map(p => (
+            <div key={p.id} className={`p-2.5 rounded-xl border bg-black/40 flex flex-col gap-0.5 ${p.color}`}>
+              <div className="flex justify-between items-center font-mono text-[10px] font-bold opacity-80">
+                <span>{p.id}</span>
+                <span className="text-[9px] opacity-70">{p.formula}</span>
+              </div>
+              <div className="font-mono text-sm font-bold mt-0.5">{p.val}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  const renderKaratsubaMultiplication = () => {
+    const data = activeArrayState || step.array_state || {}
+    const num1 = data.num1 !== undefined && data.num1 !== null ? data.num1 : 1234
+    const num2 = data.num2 !== undefined && data.num2 !== null ? data.num2 : 5678
+
+    const high1 = data.high1 !== undefined && data.high1 !== null ? data.high1 : '?'
+    const low1 = data.low1 !== undefined && data.low1 !== null ? data.low1 : '?'
+    const high2 = data.high2 !== undefined && data.high2 !== null ? data.high2 : '?'
+    const low2 = data.low2 !== undefined && data.low2 !== null ? data.low2 : '?'
+
+    const z0 = data.z0 !== undefined && data.z0 !== null ? data.z0 : '?'
+    const z1 = data.z1 !== undefined && data.z1 !== null ? data.z1 : '?'
+    const z2 = data.z2 !== undefined && data.z2 !== null ? data.z2 : '?'
+    const res = data.res !== undefined && data.res !== null ? data.res : (typeof num1 === 'number' && typeof num2 === 'number' ? num1 * num2 : '?')
+
+    return (
+      <div className="flex flex-col items-center justify-center h-full w-full p-4 overflow-auto custom-scrollbar select-none gap-6">
+        {/* Title Header */}
+        <div className="flex items-center gap-2 px-4 py-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs font-mono font-bold shadow-md">
+          <span>⚡</span>
+          <span>KARATSUBA FAST MULTIPLICATION: Number X ({num1}) × Number Y ({num2})</span>
+        </div>
+
+        {/* Dual Input Matrices/Blocks View */}
+        <div className="flex items-center justify-center gap-6 flex-wrap bg-graphite/40 border border-token p-6 rounded-2xl shadow-xl max-w-full">
+          {/* Number 1 Block */}
+          <div className="flex flex-col items-center gap-2">
+            <span className="font-mono text-xs font-bold text-amber tracking-wider">Number X = {num1}</span>
+            <div className="flex gap-2 p-2 bg-black/40 border border-amber/30 rounded-xl">
+              <div className="flex flex-col items-center">
+                <span className="text-[9px] font-mono text-amber-400/80 mb-0.5">High1 (X₁)</span>
+                <div className="w-14 h-12 rounded-lg border-2 border-amber-400 bg-amber-500/20 text-amber-200 font-mono text-base font-bold flex items-center justify-center">
+                  {high1}
+                </div>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-[9px] font-mono text-amber-400/80 mb-0.5">Low1 (X₀)</span>
+                <div className="w-14 h-12 rounded-lg border-2 border-amber-400/60 bg-amber-500/10 text-amber-300 font-mono text-base font-bold flex items-center justify-center">
+                  {low1}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Multiplication Sign */}
+          <div className="text-3xl font-mono font-bold text-teal-400 px-2 animate-pulse">
+            ×
+          </div>
+
+          {/* Number 2 Block */}
+          <div className="flex flex-col items-center gap-2">
+            <span className="font-mono text-xs font-bold text-pink-400 tracking-wider">Number Y = {num2}</span>
+            <div className="flex gap-2 p-2 bg-black/40 border border-pink-500/30 rounded-xl">
+              <div className="flex flex-col items-center">
+                <span className="text-[9px] font-mono text-pink-400/80 mb-0.5">High2 (Y₁)</span>
+                <div className="w-14 h-12 rounded-lg border-2 border-pink-400 bg-pink-500/20 text-pink-200 font-mono text-base font-bold flex items-center justify-center">
+                  {high2}
+                </div>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-[9px] font-mono text-pink-400/80 mb-0.5">Low2 (Y₀)</span>
+                <div className="w-14 h-12 rounded-lg border-2 border-pink-400/60 bg-pink-500/10 text-pink-300 font-mono text-base font-bold flex items-center justify-center">
+                  {low2}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 3 Karatsuba Sub-Products Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl w-full">
+          <div className="p-3.5 rounded-xl border border-cyan-500/40 bg-black/40 flex flex-col gap-1 shadow-md">
+            <div className="font-mono text-xs font-bold text-cyan-300 flex justify-between">
+              <span>z₀ (Low Product)</span>
+              <span className="text-[10px] text-chalk-muted">X₀ × Y₀</span>
+            </div>
+            <div className="font-mono text-lg font-bold text-cyan-200 mt-1">{z0}</div>
+          </div>
+
+          <div className="p-3.5 rounded-xl border border-purple-500/40 bg-black/40 flex flex-col gap-1 shadow-md">
+            <div className="font-mono text-xs font-bold text-purple-300 flex justify-between">
+              <span>z₁ (Cross Product)</span>
+              <span className="text-[10px] text-chalk-muted">(X₀+X₁)(Y₀+Y₁)</span>
+            </div>
+            <div className="font-mono text-lg font-bold text-purple-200 mt-1">{z1}</div>
+          </div>
+
+          <div className="p-3.5 rounded-xl border border-amber-500/40 bg-black/40 flex flex-col gap-1 shadow-md">
+            <div className="font-mono text-xs font-bold text-amber-300 flex justify-between">
+              <span>z₂ (High Product)</span>
+              <span className="text-[10px] text-chalk-muted">X₁ × Y₁</span>
+            </div>
+            <div className="font-mono text-lg font-bold text-amber-200 mt-1">{z2}</div>
+          </div>
+        </div>
+
+        {/* Final Result Card */}
+        <motion.div 
+          layout
+          transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+          className="p-4 rounded-xl border-2 border-teal-400 bg-teal-500/20 text-teal-100 font-mono text-center max-w-md w-full shadow-[0_0_16px_rgba(45,212,191,0.3)]"
+        >
+          <div className="text-[10px] text-teal-300/80 uppercase font-bold tracking-wider mb-1">
+            Gauss Re-combination Result
+          </div>
+          <div className="text-xl font-bold">{res}</div>
+        </motion.div>
+      </div>
+    )
+  }
+
+  // Find primary data structure type in priority order (matrix_multiplication -> karatsuba_multiplication -> heap_tree -> points -> 2d_matrix -> graph -> 1d_array)
+  const matrixMultStep = steps.find(s => s.data_type === 'matrix_multiplication')
+  const karatsubaStep = steps.find(s => s.data_type === 'karatsuba_multiplication')
   const treeStep = steps.find(s => s.data_type === 'heap_tree' || s.data_type === 'tree')
   const pointsStep = steps.find(s => s.data_type === 'points' || s.data_type === 'convex_hull')
   const matrixStep = steps.find(s => s.data_type === '2d_matrix')
   const graphStep = steps.find(s => s.data_type === 'graph')
   const arrayStep = steps.find(s => s.data_type === '1d_array')
 
-  const primaryStepWithData = treeStep || pointsStep || matrixStep || graphStep || arrayStep
-  const primaryDataType = treeStep ? 'heap_tree' : (pointsStep ? 'points' : (matrixStep ? '2d_matrix' : (graphStep ? 'graph' : (arrayStep ? '1d_array' : '1d_array'))))
+  const primaryStepWithData = matrixMultStep || karatsubaStep || treeStep || pointsStep || matrixStep || graphStep || arrayStep
+  const primaryDataType = matrixMultStep ? 'matrix_multiplication' : (karatsubaStep ? 'karatsuba_multiplication' : (treeStep ? 'heap_tree' : (pointsStep ? 'points' : (matrixStep ? '2d_matrix' : (graphStep ? 'graph' : (arrayStep ? '1d_array' : '1d_array'))))))
+
 
   // Find index of first step where the main visualization structure is instantiated
   const firstRealStepIdx = steps.findIndex(s => s.data_type === primaryDataType)
@@ -1347,6 +1575,8 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
 
       {/* Main Canvas Viewport */}
       <div className="flex-1 w-full bg-graphite/60 flex items-center justify-center p-4 relative overflow-hidden min-h-0">
+        {activeDataType === 'matrix_multiplication' && renderMatrixMultiplication()}
+        {activeDataType === 'karatsuba_multiplication' && renderKaratsubaMultiplication()}
         {(activeDataType === 'heap_tree' || activeDataType === 'tree') && renderHeapTree()}
         {activeDataType === '1d_array' && (isInitialProcessing ? renderActive1DArray() : render1DArrayBoxes())}
         {activeDataType === '2d_matrix' && (isInitialProcessing ? renderActive2DMatrix() : render2DMatrix())}

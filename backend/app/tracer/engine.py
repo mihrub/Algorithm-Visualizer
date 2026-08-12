@@ -199,8 +199,56 @@ class Tracer:
                         }
                 return None
             
-            # 1. Points / Convex Hull
-            if 'hull' in local_vars or 'pts' in local_vars or 'points' in local_vars:
+            # 1. Matrix Multiplication (Strassen) & Karatsuba
+            if ('A' in local_vars and 'B' in local_vars) or ('strassen' in self.code_str or 'strassen2_2' in self.code_str):
+                A_mat = local_vars.get('A')
+                B_mat = local_vars.get('B')
+                if not (isinstance(A_mat, list) and A_mat and isinstance(A_mat[0], list)):
+                    A_mat = [[1, 2], [3, 4]]
+                if not (isinstance(B_mat, list) and B_mat and isinstance(B_mat[0], list)):
+                    B_mat = [[5, 6], [7, 8]]
+                grid_mat = local_vars.get('grid') or local_vars.get('C')
+                if not (isinstance(grid_mat, list) and grid_mat and isinstance(grid_mat[0], list)):
+                    grid_mat = [[0, 0], [0, 0]]
+
+                target_val = {
+                    "matrix_A": A_mat,
+                    "matrix_B": B_mat,
+                    "result": grid_mat,
+                    "p1": local_vars.get('p1'),
+                    "p2": local_vars.get('p2'),
+                    "p3": local_vars.get('p3'),
+                    "p4": local_vars.get('p4'),
+                    "p5": local_vars.get('p5'),
+                    "p6": local_vars.get('p6'),
+                    "p7": local_vars.get('p7'),
+                    "c11": local_vars.get('c11'),
+                    "c12": local_vars.get('c12'),
+                    "c21": local_vars.get('c21'),
+                    "c22": local_vars.get('c22'),
+                }
+                data_type = 'matrix_multiplication'
+
+            elif 'karatsuba' in self.code_str or 'num1' in local_vars or 'high1' in local_vars:
+                num1 = local_vars.get('num1', local_vars.get('x', 1234))
+                num2 = local_vars.get('num2', local_vars.get('y', 5678))
+                target_val = {
+                    "num1": num1,
+                    "num2": num2,
+                    "high1": local_vars.get('high1'),
+                    "low1": local_vars.get('low1'),
+                    "high2": local_vars.get('high2'),
+                    "low2": local_vars.get('low2'),
+                    "z0": local_vars.get('z0'),
+                    "z1": local_vars.get('z1'),
+                    "z2": local_vars.get('z2'),
+                    "res": local_vars.get('res')
+                }
+                data_type = 'karatsuba_multiplication'
+
+            # 2. Points / Convex Hull
+            elif 'hull' in local_vars or 'pts' in local_vars or 'points' in local_vars:
+
                 pts_list = local_vars.get('pts') or local_vars.get('points') or local_vars.get('sub_pts') or local_vars.get('pts_set') or []
                 hull_list = local_vars.get('hull') or []
                 if isinstance(hull_list, set):
@@ -401,7 +449,7 @@ class Tracer:
                 # Secondary fallback: use entire clean_locals dict
                 target_val = self._extract_locals(local_vars)
                 data_type = 'object'
-            elif isinstance(target_val, dict) and data_type not in ('graph', 'points'):
+            elif isinstance(target_val, dict) and data_type not in ('graph', 'points', 'matrix_multiplication', 'karatsuba_multiplication'):
                 data_type = 'object'
             elif isinstance(target_val, dict) and data_type == 'graph' and not ('nodes' in target_val or 'edges' in target_val or 'graph' in target_val or 'residual' in target_val):
                 data_type = 'object'
