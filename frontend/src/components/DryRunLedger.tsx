@@ -16,6 +16,7 @@ interface DryRunLedgerProps {
   totalSteps: number
   activeLang?: 'python' | 'cpp' | 'pseudocode'
   lineMap?: Record<string, number>
+  pseudoLineMap?: Record<string, number>
   cppCode?: string
   pseudocode?: string
 }
@@ -28,6 +29,7 @@ export default function DryRunLedger({
   totalSteps,
   activeLang = 'cpp',
   lineMap = {},
+  pseudoLineMap = {},
   cppCode = '',
   pseudocode = ''
 }: DryRunLedgerProps) {
@@ -51,21 +53,25 @@ export default function DryRunLedger({
     return name
   }
 
-  // Compute active line number for the current language
+  // Compute active line number for the current language. C++ and pseudocode
+  // are different code texts (different line counts), so each needs its own
+  // map — reusing one for the other points at the wrong line as soon as the
+  // two diverge in length.
   const activeLineNo = useMemo(() => {
     if (!step?.line_no) return undefined
     if (activeLang === 'python') return step.line_no
-    const mapped = lineMap[String(step.line_no)]
+    const activeMap = activeLang === 'pseudocode' ? pseudoLineMap : lineMap
+    const mapped = activeMap[String(step.line_no)]
     if (mapped) return mapped
     
-    // Nearest mapped line in lineMap
-    const keys = Object.keys(lineMap).map(Number).sort((a, b) => a - b)
+    // Nearest mapped line in the active map
+    const keys = Object.keys(activeMap).map(Number).sort((a, b) => a - b)
     if (keys.length > 0) {
       const nearestKey = keys.reduce((prev, curr) => Math.abs(curr - step.line_no!) < Math.abs(prev - step.line_no!) ? curr : prev, keys[0])
-      if (lineMap[String(nearestKey)]) return lineMap[String(nearestKey)]
+      if (activeMap[String(nearestKey)]) return activeMap[String(nearestKey)]
     }
     return step.line_no
-  }, [step?.line_no, activeLang, lineMap])
+  }, [step?.line_no, activeLang, lineMap, pseudoLineMap])
 
   // Extract initial inputs (from first frame or top-level locals)
   const initialInputs = useMemo(() => {

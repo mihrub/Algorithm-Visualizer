@@ -47,7 +47,11 @@ const DEFAULT_ALGORITHM_INPUTS: Record<string, any> = {
   'radix-sort': [170, 45, 75, 90, 802, 24, 2, 66],
   'counting-sort': [1, 4, 1, 2, 7, 5, 2],
   'n-queens': { board: [[0,0,0,0], [0,0,0,0], [0,0,0,0], [0,0,0,0]], n: 4 },
-  'sudoku': { grid: [[5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],[8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],[0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]] },
+  // Kept intentionally light on blanks: the tracer records a step for every
+  // line executed, and Sudoku's row/col/box validity checks make that add up
+  // fast. This solves in ~4k steps; a heavily-blanked puzzle can run into the
+  // hundreds of thousands and stall the browser. See ARCHITECTURE.md.
+  'sudoku': { grid: [[5,3,4,6,7,8,9,1,0],[6,7,2,0,9,5,0,4,8],[1,9,8,3,4,0,5,6,7],[8,5,9,0,6,0,4,2,3],[0,2,6,8,5,3,7,0,1],[7,1,3,9,0,0,8,0,0],[9,6,0,0,3,7,2,8,4],[0,8,0,4,1,9,6,0,5],[3,4,5,2,8,0,1,7,9]] },
   'huffman': { chars: ["a", "b", "c", "d", "e", "f"], freqs: [5, 9, 12, 13, 16, 45] },
   'bellman-ford': { graph: { "A": {"B": -1, "C": 4}, "B": {"C": 3, "D": 2, "E": 2}, "C": {}, "D": {"B": 1, "C": 5}, "E": {"D": -3} }, start: "A" },
   'floyd-warshall': { graph: { "0": {"1": 3, "2": 8, "3": -4}, "1": {"3": 1, "4": 7}, "2": {"1": 4}, "3": {"0": 2, "2": -5}, "4": {"3": 6} } },
@@ -332,19 +336,25 @@ function App() {
 
   const step = primaryTrace?.steps?.[Math.min(currentStepIdx, (primaryTrace.steps?.length || 1) - 1)] || null
   const lineMap = primaryTrace?.line_map || {}
+  const pseudoLineMap = primaryTrace?.pseudo_line_map || {}
 
   // Compute exact active line for current language view with fallback
   const getActiveLineNo = () => {
     if (!step?.line_no) return undefined
     if (activeLang === 'python') return step.line_no
-    const mapped = lineMap[String(step.line_no)]
+    // C++ and pseudocode are different code texts with different line
+    // counts, so they each need their own line_no -> line_no mapping —
+    // reusing the C++ map for pseudocode (or vice versa) points at the
+    // wrong line as soon as the two texts diverge in length.
+    const activeMap = activeLang === 'pseudocode' ? pseudoLineMap : lineMap
+    const mapped = activeMap[String(step.line_no)]
     if (mapped) return mapped
     
-    // Nearest mapped line in lineMap
-    const keys = Object.keys(lineMap).map(Number).sort((a, b) => a - b)
+    // Nearest mapped line in the active map
+    const keys = Object.keys(activeMap).map(Number).sort((a, b) => a - b)
     if (keys.length > 0) {
       const nearestKey = keys.reduce((prev, curr) => Math.abs(curr - step.line_no!) < Math.abs(prev - step.line_no!) ? curr : prev, keys[0])
-      if (lineMap[String(nearestKey)]) return lineMap[String(nearestKey)]
+      if (activeMap[String(nearestKey)]) return activeMap[String(nearestKey)]
     }
     return step.line_no
   }
@@ -394,7 +404,7 @@ function App() {
       )
       editorRef.current.revealLineInCenter(boundedLine)
     }
-  }, [step?.line_no, activeLang, lineMap, activeTab, mode])
+  }, [step?.line_no, activeLang, lineMap, pseudoLineMap, activeTab, mode])
 
   const handleEditorDidMount = (editor: any, monaco: any) => {
     editorRef.current = editor
@@ -732,6 +742,7 @@ function App() {
                   onStepChange={setCurrentStepIdx}
                   activeLang={activeLang}
                   lineMap={primaryTrace?.line_map || {}}
+                  pseudoLineMap={primaryTrace?.pseudo_line_map || {}}
                   cppCode={primaryTrace?.cpp_code}
                   pseudocode={primaryTrace?.pseudocode}
                   onOpenCustomInput={() => setIsCustomInputOpen(true)}

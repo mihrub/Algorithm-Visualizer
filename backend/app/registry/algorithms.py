@@ -1328,6 +1328,7 @@ ALGORITHMS = [
         "code": LINEAR_SEARCH_CODE,
         "cpp_code": LINEAR_SEARCH_CPP,
         "pseudocode": LINEAR_SEARCH_PSEUDO,
+        "pseudo_line_map": {11: 2, 14: 4, 15: 5, 16: 8},
         "algorithm_desc": [
             "1. Start at the first element of the array.",
             "2. Compare the current element with the target.",
@@ -1346,6 +1347,7 @@ ALGORITHMS = [
         "code": BINARY_SEARCH_CODE,
         "cpp_code": BINARY_SEARCH_CPP,
         "pseudocode": BINARY_SEARCH_PSEUDO,
+        "pseudo_line_map": {11: 2, 13: 3, 15: 4, 16: 5, 17: 6, 18: 7, 19: 8, 20: 9, 21: 10, 22: 11, 23: 14},
         "algorithm_desc": [
             "1. Find the middle element of the sorted array.",
             "2. Compare the middle element with the target value.",
@@ -1365,6 +1367,7 @@ ALGORITHMS = [
         "code": LCS_CODE,
         "cpp_code": LCS_CPP,
         "pseudocode": LCS_PSEUDO,
+        "pseudo_line_map": {6: 3, 7: 4, 8: 5, 9: 6, 10: 7, 11: 8, 12: 9, 13: 10, 14: 11},
         "algorithm_desc": [
             "1. Create a DP table of size (m+1) x (n+1) where m and n are the lengths of the two strings.",
             "2. If characters match (s1[i-1] == s2[j-1]), add 1 to the diagonal value dp[i-1][j-1].",
@@ -1382,6 +1385,7 @@ ALGORITHMS = [
         "code": KNAPSACK_CODE,
         "cpp_code": KNAPSACK_CPP,
         "pseudocode": KNAPSACK_PSEUDO,
+        "pseudo_line_map": {7: 3, 8: 4, 9: 5, 10: 6, 11: 7, 12: 8, 13: 9, 14: 10},
         "algorithm_desc": [
             "1. Create a DP table of size (n+1) x (W+1) where n is the number of items and W is the capacity.",
             "2. For each item and weight, check if the item's weight is less than or equal to the current capacity.",
@@ -1399,6 +1403,7 @@ ALGORITHMS = [
         "code": KRUSKAL_CODE,
         "cpp_code": KRUSKAL_CPP,
         "pseudocode": KRUSKAL_PSEUDO,
+        "pseudo_line_map": {21: 4, 25: 6, 29: 7, 30: 8, 31: 9},
         "algorithm_desc": [
             "1. Sort all the edges in non-decreasing order of their weight.",
             "2. Pick the smallest edge. Check if it forms a cycle with the spanning tree formed so far. If cycle is not formed, include this edge.",
@@ -1415,6 +1420,7 @@ ALGORITHMS = [
         "code": PRIM_CODE,
         "cpp_code": PRIM_CPP,
         "pseudocode": PRIM_PSEUDO,
+        "pseudo_line_map": {8: 3, 11: 4, 16: 5},
         "algorithm_desc": [
             "1. Initialize a tree with a single vertex, chosen arbitrarily from the graph.",
             "2. Grow the tree by one edge: of the edges that connect the tree to vertices not yet in the tree, find the minimum-weight edge, and transfer it to the tree.",
@@ -1431,6 +1437,7 @@ ALGORITHMS = [
         "code": DIJKSTRA_CODE,
         "cpp_code": DIJKSTRA_CPP,
         "pseudocode": DIJKSTRA_PSEUDO,
+        "pseudo_line_map": {9: 4, 14: 5, 24: 7, 28: 8, 29: 9, 30: 10},
         "algorithm_desc": [
             "1. Mark all nodes unvisited. Create a set of all the unvisited nodes called the unvisited set.",
             "2. Assign to every node a tentative distance value: set it to zero for our initial node and to infinity for all other nodes. Set the initial node as current.",
@@ -1500,6 +1507,7 @@ ALGORITHMS = [
         "code": N_QUEENS_CODE,
         "cpp_code": N_QUEENS_CPP,
         "pseudocode": N_QUEENS_PSEUDO,
+        "pseudo_line_map": {2: 2, 4: 3, 5: 4, 7: 7, 10: 9, 11: 10, 15: 11, 19: 12, 21: 15},
         "algorithm_desc": [
             "1. Start in the leftmost column.",
             "2. If all queens are placed, return true.",
@@ -1520,6 +1528,7 @@ ALGORITHMS = [
         "code": SUDOKU_CODE,
         "cpp_code": SUDOKU_CPP,
         "pseudocode": SUDOKU_PSEUDO,
+        "pseudo_line_map": {9: 4, 35: 7, 36: 8, 37: 9, 38: 10, 39: 11, 40: 13, 42: 16},
         "algorithm_desc": [
             "1. Find an unassigned cell in the Sudoku grid.",
             "2. If there are no unassigned cells, the puzzle is solved.",
@@ -1541,6 +1550,7 @@ ALGORITHMS = [
         "code": FRACTIONAL_KNAPSACK_CODE,
         "cpp_code": FRACTIONAL_KNAPSACK_CPP,
         "pseudocode": FRACTIONAL_KNAPSACK_PSEUDO,
+        "pseudo_line_map": {11: 3, 15: 4, 18: 5, 20: 6, 21: 7, 22: 8, 24: 9, 29: 11},
         "algorithm_desc": [
             "1. Calculate the ratio (value/weight) for each item.",
             "2. Sort the items in decreasing order of the ratio.",
@@ -1579,6 +1589,7 @@ ALGORITHMS = [
         "code": BELLMAN_FORD_CODE,
         "cpp_code": BELLMAN_FORD_CPP,
         "pseudocode": BELLMAN_FORD_PSEUDO,
+        "pseudo_line_map": {15: 5, 17: 6, 21: 9, 22: 10},
         "algorithm_desc": [
             "1. Initialize distance to source as 0 and to all other vertices as infinity.",
             "2. Relax all edges |V| - 1 times. A simple shortest path from src to any other vertex can have at-most |V| - 1 edges.",
@@ -1598,6 +1609,7 @@ ALGORITHMS = [
         "code": FLOYD_WARSHALL_CODE,
         "cpp_code": FLOYD_WARSHALL_CPP,
         "pseudocode": FLOYD_WARSHALL_PSEUDO,
+        "pseudo_line_map": {10: 6, 13: 7, 17: 8},
         "algorithm_desc": [
             "1. Create a 2D matrix representing distances between all pairs of vertices.",
             "2. Initialize the matrix with edge weights for connected vertices and infinity for unconnected vertices.",
@@ -1616,6 +1628,7 @@ ALGORITHMS = [
         "code": QUICK_SORT_CODE,
         "cpp_code": QUICK_SORT_CPP,
         "pseudocode": QUICK_SORT_PSEUDO,
+        "pseudo_line_map": {4: 12, 6: 14, 7: 15, 8: 16, 10: 20},
         "algorithm_desc": [
             "1. Pick an element from the array to be the 'pivot' (often the last element).",
             "2. Partition the array: reorder it so that all elements smaller than the pivot come before it, and all elements larger come after it.",
@@ -1671,6 +1684,7 @@ ALGORITHMS = [
         arr[j + 1] = key;
     }
 }""",
+        "line_map": {4: 2, 5: 3, 6: 4, 7: 5, 8: 6, 9: 7, 10: 9},
         "algorithm_desc": ['1. Start from the second element (index 1). The first element is trivially sorted.', "2. Pick the current element as the 'key'.", '3. Compare the key with elements to its left, shifting larger elements one position right.', '4. Insert the key into its correct sorted position.', '5. Repeat for all remaining elements.', 'Key Property: In-place, stable, O(n) best case on nearly sorted arrays.'],
         "pseudocode": """for i = 1 to n-1:
     key = A[i]
@@ -1679,6 +1693,7 @@ ALGORITHMS = [
         A[j+1] = A[j]
         j = j - 1
     A[j+1] = key""",
+        "pseudo_line_map": {4: 1, 5: 2, 6: 3, 7: 4, 8: 5, 9: 6, 10: 7},
     },
     {
         "id": "selection-sort",
@@ -1707,6 +1722,7 @@ ALGORITHMS = [
         swap(arr[min_idx], arr[i]);
     }
 }""",
+        "line_map": {4: 2, 5: 3, 6: 4, 7: 5, 8: 6, 9: 8},
         "algorithm_desc": ['1. Divide the array into a sorted portion (left) and unsorted portion (right).', '2. Find the minimum element in the unsorted portion.', '3. Swap it with the first element of the unsorted portion.', '4. Move the boundary of the sorted portion one element to the right.', '5. Repeat until the entire array is sorted.', 'Key Property: Always makes O(n²) comparisons regardless of input order. Not stable.'],
         "pseudocode": """for i = 0 to n-1:
     min_idx = i
@@ -1714,6 +1730,7 @@ ALGORITHMS = [
         if A[j] < A[min_idx]:
             min_idx = j
     swap A[min_idx] and A[i]""",
+        "pseudo_line_map": {4: 1, 5: 2, 6: 3, 7: 4, 8: 5, 9: 6},
     },
     {
         "id": "bfs",
@@ -1755,6 +1772,7 @@ ALGORITHMS = [
         }
     }
 }""",
+        "line_map": {4: 1, 5: 4, 6: 5, 10: 6, 11: 8, 13: 9, 14: 10, 15: 11},
         "algorithm_desc": ['1. Start from a source node. Mark it as visited and enqueue it.', '2. While the queue is not empty:', '  a. Dequeue a node u from the front of the queue.', '  b. For each neighbor v of u that has not been visited:', '    - Mark v as visited and enqueue v.', '3. BFS explores all nodes at distance d before distance d+1 (level-order traversal).', 'Key Property: Finds the shortest path in unweighted graphs. O(V + E) time.'],
         "pseudocode": """Q = new Queue()
 Q.enqueue(start)
@@ -1765,6 +1783,7 @@ while Q is not empty:
         if v is not in visited:
             visited.add(v)
             Q.enqueue(v)""",
+        "pseudo_line_map": {5: 3, 13: 6, 14: 7, 15: 8},
     },
     {
         "id": "dfs",
@@ -1802,6 +1821,7 @@ void DFS(map<string, vector<string>>& graph, string start) {
     set<string> visited;
     DFSVisit(graph, start, visited);
 }""",
+        "line_map": {9: 2, 11: 3, 12: 4, 15: 10},
         "algorithm_desc": ['1. Start from a source node. Mark it as visited.', '2. Recursively visit each unvisited neighbor of the current node.', '3. Backtrack when a node has no unvisited neighbors.', '4. DFS goes as deep as possible before exploring siblings.', 'Key Property: Useful for cycle detection, topological sorting, and connected components. O(V + E) time.'],
         "pseudocode": """DFS_Visit(u):
     visited.add(u)
@@ -1811,6 +1831,7 @@ void DFS(map<string, vector<string>>& graph, string start) {
 
 DFS(start):
     DFS_Visit(start)""",
+        "pseudo_line_map": {8: 1, 9: 2, 11: 3, 12: 4, 13: 5, 15: 7},
     },
     {
         "id": "pre-order-traversal",
@@ -1855,6 +1876,7 @@ void PreOrder(map<string, vector<string>>& graph, string start) {
     vector<string> path;
     PreOrderVisit(graph, start, visited, path);
 }""",
+        "line_map": {14: 2, 15: 3, 16: 4, 17: 5, 20: 11},
         "algorithm_desc": [
             '1. Start at the root/source node. Mark it as visited and process it first (Root).',
             '2. For each unvisited neighbor/child, recursively perform Pre-Order traversal.',
@@ -1871,6 +1893,7 @@ void PreOrder(map<string, vector<string>>& graph, string start) {
 
 PreOrder(start):
     PreOrder_Visit(start)""",
+        "pseudo_line_map": {13: 1, 14: 2, 15: 3, 16: 4, 17: 5, 18: 6, 20: 8},
     },
     {
         "id": "in-order-traversal",
@@ -1931,6 +1954,7 @@ void InOrder(map<string, vector<string>>& graph, string start) {
     vector<string> path;
     InOrderVisit(graph, start, visited, path);
 }""",
+        "line_map": {14: 2, 15: 4, 16: 7, 18: 8, 19: 9, 23: 11, 25: 12, 26: 13},
         "algorithm_desc": [
             '1. Recursively visit the left subtree / first half of child branches.',
             '2. Process / visit the current node u (Root).',
@@ -1950,6 +1974,7 @@ void InOrder(map<string, vector<string>>& graph, string start) {
 
 InOrder(start):
     InOrder_Visit(start)""",
+        "pseudo_line_map": {13: 1, 14: 2, 18: 5, 23: 7, 25: 8, 30: 11},
     },
     {
         "id": "post-order-traversal",
@@ -1994,6 +2019,7 @@ void PostOrder(map<string, vector<string>>& graph, string start) {
     vector<string> path;
     PostOrderVisit(graph, start, visited, path);
 }""",
+        "line_map": {14: 2, 15: 3, 16: 4, 18: 8, 20: 11},
         "algorithm_desc": [
             '1. Recursively visit all child subtrees (left to right) first.',
             '2. Process / visit current node u ONLY AFTER all descendants have been explored.',
@@ -2010,6 +2036,7 @@ void PostOrder(map<string, vector<string>>& graph, string start) {
 
 PostOrder(start):
     PostOrder_Visit(start)""",
+        "pseudo_line_map": {13: 1, 14: 2, 15: 3, 16: 4, 17: 5, 18: 6, 20: 8},
     },
     {
         "id": "naive-string-matching",
@@ -2049,6 +2076,7 @@ PostOrder(start):
     }
     return -1;
 }""",
+        "line_map": {7: 2, 8: 3, 10: 4, 11: 5, 12: 6, 14: 7, 15: 10, 17: 12},
         "algorithm_desc": ['1. Slide the pattern over the text one position at a time.', '2. For each position i in the text (from 0 to n-m):', '  a. Compare the pattern with the substring text[i..i+m-1] character by character.', '  b. If all characters match, report a match at position i.', '  c. If any character mismatches, move to the next position.', '3. Time Complexity: O((n-m+1) * m) in the worst case.'],
         "pseudocode": """for i = 0 to n - m:
     match = true
@@ -2058,6 +2086,7 @@ PostOrder(start):
             break
     if match: return i
 return -1""",
+        "pseudo_line_map": {8: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 6, 15: 7, 17: 8},
     },
     {
         "id": "topological-sort",
@@ -2105,6 +2134,7 @@ vector<string> topSort(map<string, vector<string>> graph) {
     reverse(stack.begin(), stack.end());
     return stack;
 }""",
+        "line_map": {9: 1, 10: 2, 12: 3, 13: 4, 15: 6, 17: 12, 18: 13, 21: 16},
         "algorithm_desc": ['1. Only applicable to Directed Acyclic Graphs (DAGs).', '2. Perform DFS from each unvisited vertex.', '3. After all descendants of a vertex are fully explored (DFS post-order), push it onto a stack.', '4. Pop all vertices from the stack to get the topological order.', 'Key Property: For every directed edge u → v, u appears before v in the ordering. O(V + E) time.'],
         "pseudocode": """dfs(u):
     visited.add(u)
@@ -2116,6 +2146,7 @@ topSort():
     for each vertex v:
         if v not in visited: dfs(v)
     return stack.reverse()""",
+        "pseudo_line_map": {9: 1, 10: 2, 12: 3, 13: 4, 15: 5, 18: 9, 21: 10},
     },
     {
         "id": "coin-change",
@@ -2148,6 +2179,7 @@ topSort():
     }
     return dp[amount] == INT_MAX ? -1 : dp[amount];
 }""",
+        "line_map": {5: 2, 6: 3, 7: 4, 8: 5, 9: 6, 10: 7, 11: 11},
         "algorithm_desc": ['1. Create a DP table dp[0..amount] where dp[i] = minimum coins needed to make amount i.', '2. Initialize dp[0] = 0 (zero coins needed for amount 0), all others = infinity.', '3. For each amount i from 1 to target:', '  a. For each coin denomination c:', '    - If c <= i, then dp[i] = min(dp[i], dp[i - c] + 1).', '4. dp[amount] gives the answer. If dp[amount] = infinity, no solution exists.', 'Key Property: Bottom-up DP. O(amount × number_of_coins) time.'],
         "pseudocode": """dp = array of size (amount + 1) filled with Infinity
 dp[0] = 0
@@ -2156,6 +2188,7 @@ for i = 1 to amount:
         if i - coin >= 0:
             dp[i] = min(dp[i], dp[i - coin] + 1)
 return dp[amount]""",
+        "pseudo_line_map": {6: 2, 7: 3, 8: 4, 9: 5, 10: 6, 11: 7},
     },
     {
         "id": "heap-sort",
@@ -2218,6 +2251,7 @@ for i = n/2 - 1 down to 0: heapify(A, n, i)
 for i = n-1 down to 1:
     swap(A[0], A[i])
     heapify(A, i, 0)""",
+        "pseudo_line_map": {4: 1, 5: 2, 6: 3, 7: 4, 8: 5, 10: 6, 12: 7, 13: 8, 14: 9, 18: 11, 19: 12, 20: 13, 21: 14},
         "line_map": {
             4: 1, 5: 2, 6: 2, 7: 2, 8: 3, 9: 3, 10: 4, 11: 4, 12: 5, 13: 6, 14: 7, 16: 11, 17: 12, 18: 12, 19: 13, 20: 14, 21: 15
         }
@@ -2260,6 +2294,7 @@ for i = n-1 down to 1:
     }
     return dp[m][n];
 }""",
+        "line_map": {5: 2, 6: 3, 7: 4, 8: 5, 10: 6, 12: 7, 13: 8, 16: 9, 17: 12},
         "algorithm_desc": ['1. Create a DP table dp[i][j] = minimum edits to convert word1[0..i-1] to word2[0..j-1].', '2. Base cases: dp[i][0] = i (delete all), dp[0][j] = j (insert all).', '3. For each cell dp[i][j]:', '  a. If word1[i-1] == word2[j-1]: dp[i][j] = dp[i-1][j-1] (no edit needed).', '  b. Otherwise: dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]) — choose the cheapest among delete, insert, or replace.', 'Key Property: Classic DP problem. O(m × n) time and space.'],
         "pseudocode": """for i = 0 to m:
     for j = 0 to n:
@@ -2268,6 +2303,7 @@ for i = n-1 down to 1:
         else if word1[i-1] == word2[j-1]: dp[i][j] = dp[i-1][j-1]
         else: dp[i][j] = 1 + min(dp[i][j-1], dp[i-1][j], dp[i-1][j-1])
 return dp[m][n]""",
+        "pseudo_line_map": {7: 1, 8: 2, 10: 3, 12: 4, 13: 5, 16: 6, 17: 7},
     },
     {
         "id": "longest-increasing-subsequence",
@@ -2300,6 +2336,7 @@ return dp[m][n]""",
     }
     return res;
 }""",
+        "line_map": {4: 1, 5: 2, 6: 3, 7: 5, 8: 6, 9: 7, 10: 9, 11: 11},
         "algorithm_desc": ['1. Create a DP array dp[i] = length of the longest increasing subsequence ending at index i.', '2. Initialize all dp[i] = 1 (each element is a subsequence of length 1).', '3. For each element i, check all previous elements j < i:', '  a. If arr[j] < arr[i], then dp[i] = max(dp[i], dp[j] + 1).', '4. The answer is max(dp[0..n-1]).', 'Key Property: O(n²) DP approach. Can be optimized to O(n log n) using binary search with patience sorting.'],
         "pseudocode": """dp = array of ones of size n
 for i = 1 to n-1:
@@ -2307,6 +2344,7 @@ for i = 1 to n-1:
         if arr[i] > arr[j]:
             dp[i] = max(dp[i], dp[j] + 1)
 return max(dp)""",
+        "pseudo_line_map": {6: 1, 7: 2, 8: 3, 9: 4, 10: 5, 11: 6},
     },
     {
         "id": "activity-selection",
@@ -2341,6 +2379,7 @@ return max(dp)""",
     }
     return count;
 }""",
+        "line_map": {5: 3, 7: 5, 8: 6, 9: 7, 11: 9, 12: 12},
         "algorithm_desc": ['1. Sort activities by their finish times in ascending order.', '2. Select the first activity (earliest finish time).', '3. For each remaining activity:', '  a. If its start time >= the finish time of the last selected activity, select it.', '  b. Otherwise, skip it.', '4. The greedy choice of earliest finish time guarantees the maximum number of non-overlapping activities.', 'Key Property: O(n log n) time (dominated by sorting). Classic greedy algorithm.'],
         "pseudocode": """Sort activities by finish time
 count = 1, last_finish = finish[0]
@@ -2349,6 +2388,7 @@ for i = 1 to n-1:
         count++
         last_finish = finish[i]
 return count""",
+        "pseudo_line_map": {7: 2, 8: 3, 9: 4, 11: 6, 12: 7},
     },
     {
         "id": "kmp-string-matching",
@@ -2396,6 +2436,7 @@ return count""",
     }
     return -1;
 }""",
+        "line_map": {5: 2, 6: 3, 8: 4, 10: 5, 14: 9, 16: 10, 17: 11, 18: 12, 20: 17},
         "algorithm_desc": ['1. Preprocess the pattern to build a failure function (LPS array) that tracks the longest proper prefix which is also a suffix.', '2. Use the LPS array to skip redundant comparisons when a mismatch occurs.', '3. Traverse the text with pointer i and pattern with pointer j:', '  a. If text[i] == pattern[j], advance both pointers.', '  b. If j == m (full match), record the match and set j = LPS[j-1].', '  c. If mismatch and j > 0, set j = LPS[j-1] (skip ahead using failure function).', '  d. If mismatch and j == 0, advance i only.', 'Key Property: O(n + m) time — never re-examines text characters.'],
         "pseudocode": """Compute LPS array for pattern
 j = 0
@@ -2404,6 +2445,7 @@ for i = 0 to n-1:
     if text[i] == pattern[j]: j++
     if j == m: return i - m + 1
 return -1""",
+        "pseudo_line_map": {7: 2, 14: 3, 15: 4, 16: 5, 17: 6, 20: 7},
     },
     {
         "id": "subset-sum",
@@ -2439,6 +2481,7 @@ return -1""",
     }
     return dp[n][sum];
 }""",
+        "line_map": {5: 1, 6: 2, 7: 3, 9: 4, 10: 5, 11: 6, 14: 7, 15: 10},
         "algorithm_desc": ['1. Create a DP table dp[i][j] = true if a subset of the first i elements sums to j.', '2. Base case: dp[i][0] = true (empty subset sums to 0).', '3. For each element i and each sum j:', '  a. Exclude element i: dp[i][j] = dp[i-1][j].', '  b. Include element i (if arr[i-1] <= j): dp[i][j] = dp[i][j] OR dp[i-1][j - arr[i-1]].', '4. dp[n][target_sum] gives the answer.', 'Key Property: Pseudo-polynomial O(n × target_sum) time. NP-complete in general.'],
         "pseudocode": """dp[i][j] = true if sum j can be formed using first i elements
 for i = 0 to n: dp[i][0] = true
@@ -2447,6 +2490,7 @@ for i = 1 to n:
         if j < arr[i-1]: dp[i][j] = dp[i-1][j]
         else: dp[i][j] = dp[i-1][j] or dp[i-1][j - arr[i-1]]
 return dp[n][target_sum]""",
+        "pseudo_line_map": {7: 2, 9: 3, 10: 4, 11: 5, 14: 6, 15: 7},
     },
     {
         "id": "rabin-karp",
@@ -2501,6 +2545,7 @@ return dp[n][target_sum]""",
     }
     return -1;
 }""",
+        "line_map": {5: 2, 7: 3, 8: 4, 10: 5, 11: 6, 12: 7, 14: 9, 17: 13, 19: 17, 20: 18, 21: 19, 22: 22},
         "algorithm_desc": ['1. Compute the hash value of the pattern and the first window of the text.', '2. Slide the window over the text one character at a time:', '  a. If the hash values match, verify by comparing characters one by one (to handle hash collisions).', '  b. If confirmed, report a match.', '3. Compute the hash of the next window using a rolling hash to avoid recomputation: O(1) per slide.', 'Key Property: O(n + m) average time, O(nm) worst case due to hash collisions. Excellent for multi-pattern search.'],
         "pseudocode": """Compute hash for pattern and first window of text
 for i = 0 to n - m:
@@ -2509,6 +2554,7 @@ for i = 0 to n - m:
     if i < n - m:
         update text_hash to next window
 return -1""",
+        "pseudo_line_map": {14: 2, 17: 4, 19: 5, 22: 7},
     },
     {
         "id": "disjoint-set",
@@ -2560,6 +2606,7 @@ void unionSet(int i, int j, vector<int>& parent, vector<int>& rank) {
         else { parent[root_j] = root_i; rank[root_i]++; }
     }
 }""",
+        "line_map": {6: 1, 7: 2, 8: 3, 10: 5, 11: 6, 13: 7, 14: 8, 16: 9, 20: 10},
         "algorithm_desc": ['1. Union-Find data structure. Each element starts as its own set (parent[i] = i).', '2. Find(x): Follow parent pointers to the root. Apply path compression: make every node point directly to the root.', '3. Union(x, y): Merge the sets containing x and y. Use union by rank: attach the shorter tree under the taller tree.', '4. With both optimizations, amortized time per operation is nearly O(1) — specifically O(α(n)), the inverse Ackermann function.', "Key Property: Essential for Kruskal's MST and connectivity queries."],
         "pseudocode": """Find(i):
     if parent[i] == i: return i
@@ -2572,6 +2619,7 @@ Union(i, j):
     if rank[root_i] < rank[root_j]: parent[root_i] = root_j
     else if rank[root_i] > rank[root_j]: parent[root_j] = root_i
     else: parent[root_j] = root_i; rank[root_i]++""",
+        "pseudo_line_map": {6: 1, 7: 2, 9: 4, 10: 6, 11: 7, 12: 8, 14: 9, 16: 10, 20: 11},
     },
     {
         "id": "graph-coloring",
@@ -2628,6 +2676,7 @@ bool graphColoringUtil(vector<vector<int>>& graph, int m, vector<int>& color, in
     }
     return false;
 }""",
+        "line_map": {10: 1, 11: 2, 12: 3, 13: 5, 17: 8, 19: 9, 20: 10, 21: 11, 25: 13, 27: 16},
         "algorithm_desc": ['1. Try to color each vertex with one of m colors such that no two adjacent vertices share the same color.', '2. For each uncolored vertex, try colors 1 through m:', '  a. Check if the color is safe (no adjacent vertex has the same color).', '  b. If safe, assign the color and recursively color the next vertex.', '  c. If the recursive call fails, backtrack and try the next color.', '3. If no color works for a vertex, backtrack to the previous vertex.', 'Key Property: NP-complete for general graphs. Backtracking explores all possibilities.'],
         "pseudocode": """is_safe(v, c):
     for each neighbor of v:
@@ -2643,6 +2692,7 @@ solve(v_idx):
             if solve(v_idx + 1): return true
             color[v] = 0
     return false""",
+        "pseudo_line_map": {10: 1, 11: 2, 12: 3, 13: 4, 16: 6, 17: 7, 18: 8, 19: 9, 20: 10, 21: 11, 23: 12, 25: 13, 27: 14},
     },
     {
         "id": "strongly-connected-components",
@@ -2734,6 +2784,7 @@ int kosarajuSCC(int V, vector<vector<int>>& graph) {
     }
     return count;
 }""",
+        "line_map": {10: 2, 12: 3, 13: 4, 14: 10, 15: 17, 19: 20, 25: 23, 35: 24, 39: 28, 41: 30, 46: 35},
         "algorithm_desc": ["1. Kosaraju's Algorithm: Perform DFS on the original graph, recording finish times.", '2. Create the transpose (reversed) graph.', '3. Process vertices in decreasing order of finish time, performing DFS on the transpose graph.', '4. Each DFS tree in step 3 forms one Strongly Connected Component (SCC).', 'Key Property: A maximal set of vertices where every vertex is reachable from every other vertex. O(V + E) time.'],
         "pseudocode": """1. Perform DFS on graph and push nodes to stack by finish time
 2. Reverse all edges in the graph
@@ -2742,6 +2793,7 @@ int kosarajuSCC(int V, vector<vector<int>>& graph) {
     if v not visited:
         DFS on reversed graph starting from v
         Output all reachable nodes as one SCC""",
+        "pseudo_line_map": {24: 2, 40: 4, 41: 5},
     },
     {
         "id": "fenwick-tree",
@@ -2785,6 +2837,7 @@ int query(int i, vector<int>& bit) {
     for (i++; i > 0; i -= i & (-i)) sum += bit[i];
     return sum;
 }""",
+        "line_map": {7: 1, 10: 2, 13: 4, 17: 6, 19: 7},
         "algorithm_desc": ['1. Also known as Binary Indexed Tree (BIT). Supports prefix sum queries and point updates in O(log n).', '2. Build: For each index i, store the sum of a specific range of elements determined by the lowest set bit of i.', '3. Update(i, delta): Add delta to index i, then propagate to all ancestors: i += i & (-i).', '4. Query(i): Compute prefix sum from 1 to i by accumulating: sum += tree[i], i -= i & (-i).', '5. Range query [l, r] = Query(r) - Query(l-1).', 'Key Property: O(n) build time, O(log n) per query/update. Simpler than segment trees.'],
         "pseudocode": """Update(i, delta):
     while i <= n:
@@ -2796,6 +2849,7 @@ Query(i):
         sum += bit[i]
         i -= i & (-i)
     return sum""",
+        "pseudo_line_map": {7: 1, 9: 2, 10: 3, 11: 4, 15: 5, 16: 7, 17: 8, 18: 9, 19: 10},
     },
     {
         "id": "segment-tree",
@@ -2857,6 +2911,7 @@ int query(int l, int r, vector<int>& tree, int n) {
     }
     return res;
 }""",
+        "line_map": {5: 1, 8: 2, 10: 3, 13: 5, 14: 6, 21: 8, 22: 9, 23: 10, 27: 11, 31: 12, 34: 14},
         "algorithm_desc": ['1. A binary tree where each leaf represents an array element, and internal nodes store aggregate values (sum, min, max).', '2. Build: Recursively divide the array into halves; each node stores the aggregate of its range.', '3. Query(l, r): Traverse the tree, combining results from nodes whose ranges overlap [l, r].', '4. Update(i, val): Update the leaf node, then propagate changes up to the root.', 'Key Property: O(n) build, O(log n) query and update. Supports range queries and point/range updates.'],
         "pseudocode": """Build(arr, tree, n):
     for i=0 to n-1: tree[n+i] = arr[i]
@@ -2867,6 +2922,7 @@ Update(p, value):
     while p > 1:
         tree[p/2] = tree[p] + tree[p^1]
         p = p/2""",
+        "pseudo_line_map": {5: 1, 8: 2, 10: 3, 13: 4, 14: 5, 15: 6, 16: 7, 18: 8},
     },
     {
         "id": "ford-fulkerson",
@@ -2945,6 +3001,7 @@ int fordFulkerson(vector<vector<int>>& graph, int source, int sink) {
     }
     return max_flow;
 }""",
+        "line_map": {24: 1, 25: 2, 26: 3, 27: 4, 28: 5, 29: 6, 30: 7, 31: 8, 32: 9, 33: 10, 34: 14, 36: 18, 37: 19, 38: 20, 39: 21, 40: 22, 41: 23, 43: 25},
         "algorithm_desc": ['1. Initialize residual graph as a copy of the original capacity graph. Set max_flow = 0.', '2. While there exists an augmenting path from source to sink in the residual graph (found via BFS or DFS):', '  a. Find the bottleneck (minimum residual capacity) along the path.', '  b. For each edge (u, v) on the path: decrease residual[u][v] by bottleneck, increase residual[v][u] by bottleneck.', '  c. Add the bottleneck to max_flow.', '3. When no augmenting path exists, max_flow is the maximum flow.', 'Key Property: O(E × max_flow) time. Terminates for integer capacities.'],
         "pseudocode": """MaxFlow = 0
 While there is an augmenting path from source to sink in residual graph:
@@ -2954,6 +3011,7 @@ While there is an augmenting path from source to sink in residual graph:
         residual[u][v] -= bottleneck
         residual[v][u] += bottleneck
 Return MaxFlow""",
+        "pseudo_line_map": {19: 5, 21: 6, 22: 7},
     },
     {
         "id": "edmonds-karp",
@@ -3047,6 +3105,7 @@ int edmondsKarp(vector<vector<int>>& graph, int source, int sink) {
     }
     return max_flow;
 }""",
+        "line_map": {16: 3, 17: 4, 19: 6, 20: 7, 21: 8, 24: 10, 26: 12, 27: 17, 29: 21, 31: 22, 36: 23, 38: 25, 41: 26, 43: 27, 44: 28, 45: 29, 48: 31, 50: 33},
         "algorithm_desc": ['1. An implementation of Ford-Fulkerson that always uses BFS to find the shortest augmenting path.', '2. Initialize residual graph. Set max_flow = 0.', '3. While BFS finds a path from source to sink in the residual graph:', '  a. Find bottleneck capacity along the BFS path.', '  b. Update residual capacities along the path.', '  c. Add bottleneck to max_flow.', 'Key Property: O(V × E²) time — polynomial regardless of capacity values. BFS guarantees shortest augmenting paths.'],
         "pseudocode": """MaxFlow = 0
 While BFS finds an augmenting path from source to sink in residual graph:
@@ -3056,6 +3115,7 @@ While BFS finds an augmenting path from source to sink in residual graph:
         residual[u][v] -= path_flow
         residual[v][u] += path_flow
 Return MaxFlow""",
+        "pseudo_line_map": {39: 5, 44: 6, 45: 7},
     },
     {
         "id": "trie",
@@ -3111,6 +3171,7 @@ bool search(TrieNode* root, string word) {
     }
     return node->isEndOfWord;
 }""",
+        "line_map": {7: 7, 8: 8, 9: 9, 10: 10, 11: 12, 16: 15, 19: 17, 22: 18, 24: 20},
         "algorithm_desc": ['1. A tree-like data structure where each node represents a character, and paths from root to leaves represent words.', "2. Insert(word): For each character, create a child node if it doesn't exist, then traverse to it. Mark the last node as end-of-word.", '3. Search(word): Traverse the trie character by character. Return true only if the traversal ends at a node marked as end-of-word.', '4. Prefix search: Same as search, but return true if the traversal completes (word need not end there).', 'Key Property: O(L) per operation where L is word length. Efficient for autocomplete and spell-checking.'],
         "pseudocode": """Insert(word):
     node = root
@@ -3126,6 +3187,7 @@ Search(word):
         if char not in node.children: return false
         node = node.children[char]
     return node.is_end_of_word""",
+        "pseudo_line_map": {7: 2, 8: 3, 9: 4, 11: 6, 12: 7, 16: 10, 18: 11, 19: 12, 22: 13, 24: 14},
     },
     {
         "id": "graham-scan",
@@ -3187,6 +3249,7 @@ void grahamScan(vector<Point>& points) {
         hull.push_back(points[i]);
     }
 }""",
+        "line_map": {6: 12, 19: 14, 20: 15, 22: 17, 25: 20},
         "algorithm_desc": ['1. Find the point with the lowest y-coordinate (and leftmost if tied) as the anchor.', '2. Sort all other points by polar angle with respect to the anchor.', '3. Initialize a stack with the anchor and the first sorted point.', '4. For each remaining point p:', '  a. While the top two points on the stack and p do not make a counter-clockwise turn, pop the stack.', '  b. Push p onto the stack.', '5. The stack contains the convex hull vertices.', 'Key Property: O(n log n) time (dominated by sorting). Produces the hull in counter-clockwise order.'],
         "pseudocode": """p0 = point with lowest y-coordinate
 Sort points by polar angle with p0
@@ -3198,6 +3261,7 @@ for i = 2 to n-1:
         hull.pop()
     hull.push(points[i])
 return hull""",
+        "pseudo_line_map": {22: 5, 24: 7, 25: 8, 27: 10},
     },
     {
         "id": "jarvis-march",
@@ -3249,6 +3313,7 @@ return hull""",
         p = q;
     } while (p != l);
 }""",
+        "line_map": {4: 2, 5: 3, 10: 4, 12: 6, 16: 7, 18: 9, 19: 10, 20: 11, 21: 12, 23: 14},
         "algorithm_desc": ['1. Also known as the Gift Wrapping algorithm.', '2. Start from the leftmost point.', '3. From the current point, find the point that makes the smallest counter-clockwise angle (i.e., the most clockwise turn).', '4. Add that point to the hull and make it the current point.', '5. Repeat until we return to the starting point.', 'Key Property: O(nh) time where h is the number of hull points. Efficient when h is small.'],
         "pseudocode": """leftmost = point with smallest x-coordinate
 p = leftmost
@@ -3260,6 +3325,7 @@ do:
             q = i
     p = q
 while p != leftmost""",
+        "pseudo_line_map": {16: 2, 18: 4, 19: 5, 20: 6, 21: 7, 22: 8, 23: 9},
     },
     {
         "id": "line-intersection",
@@ -3313,6 +3379,7 @@ while p != leftmost""",
     if (o4 == 0 && onSegment(p2, q1, q2)) return true;
     return false;
 }""",
+        "line_map": {4: 1, 19: 2, 20: 3, 21: 4, 22: 5, 24: 6, 27: 7, 28: 8, 29: 9, 30: 10, 32: 11},
         "algorithm_desc": ['1. Given two line segments (p1,q1) and (p2,q2), determine if they intersect.', '2. Compute orientations: o1 = orientation(p1, q1, p2), o2 = orientation(p1, q1, q2), o3 = orientation(p2, q2, p1), o4 = orientation(p2, q2, q1).', '3. General case: segments intersect if o1 ≠ o2 AND o3 ≠ o4.', '4. Special cases: collinear points — check if one point lies on the other segment.', 'Key Property: O(1) per pair using cross-product orientation tests.'],
         "pseudocode": """Compute orientation of 4 combinations of points
 If orientations differ, segments intersect
@@ -3385,6 +3452,7 @@ Also check for collinear overlap cases""",
     } while (i != 0);
     return count&1;
 }""",
+        "line_map": {6: 1, 7: 2, 33: 4, 36: 6, 37: 7, 38: 8, 39: 9, 40: 10, 41: 12, 42: 13, 44: 14},
         "algorithm_desc": ['1. Cast a horizontal ray from the point to the right.', '2. Count the number of times the ray intersects the edges of the polygon.', '3. If the count is odd, the point is inside the polygon.', '4. If the count is even, the point is outside.', '5. Handle edge cases: point on an edge, ray passing through a vertex.', 'Key Property: O(n) where n is the number of polygon edges. Based on the Jordan Curve Theorem.'],
         "pseudocode": """Draw a horizontal ray to infinity from the point
 Count intersections with polygon edges
@@ -3431,6 +3499,7 @@ If count is odd, point is inside; if even, outside""",
         }
     }
 }""",
+        "line_map": {4: 2, 7: 3, 9: 4, 12: 5, 13: 6, 15: 7, 16: 8},
         "algorithm_desc": ['1. A vertex cover is a set of vertices such that every edge has at least one endpoint in the set.', '2. Minimum vertex cover is NP-hard. Approximation: for each uncovered edge (u, v), add both u and v to the cover.', '3. Exact backtracking approach: for each edge (u, v), branch on including u or v in the cover.', '  a. Remove covered edges and recurse on the remaining graph.', '  b. Return the smaller cover found.', 'Key Property: 2-approximation in O(V + E). Exact solution is O(2^k × (V + E)) where k is cover size.'],
         "pseudocode": """Initialize all vertices as not visited
 For each edge (u, v):
@@ -3438,6 +3507,7 @@ For each edge (u, v):
         Add both u and v to cover
         Mark u and v as visited
 Return cover""",
+        "pseudo_line_map": {9: 2, 10: 3, 13: 5, 16: 6},
     },
     {
         "id": "tsp",
@@ -3498,6 +3568,7 @@ Return cover""",
     }
     return ans;
 }""",
+        "line_map": {15: 4, 16: 5, 18: 6, 19: 7, 20: 8, 22: 9, 23: 10, 24: 11, 26: 15, 27: 16, 28: 18, 30: 20},
         "algorithm_desc": ['1. The Travelling Salesman Problem: find the shortest route visiting all cities exactly once and returning to the start.', '2. Backtracking approach: try all permutations of cities.', '3. From the current city, try visiting each unvisited city:', '  a. Add the edge cost and recurse.', '  b. If all cities are visited, add the return cost to the start.', '  c. Track the minimum total cost.', '  d. Backtrack and try the next city.', 'Key Property: NP-hard. O(n!) brute force. Can be pruned with branch-and-bound.'],
         "pseudocode": """dp[mask][i] = min cost to visit nodes in mask, ending at i
 Base case: dp[1][0] = 0
@@ -3508,6 +3579,7 @@ For mask = 1 to 2^N - 1:
                 If j is in mask and j != i:
                     dp[mask][i] = min(dp[mask][i], dp[mask - i][j] + dist[j][i])
 Return min(dp[all_visited][i] + dist[i][0])""",
+        "pseudo_line_map": {12: 1, 16: 2, 20: 5, 23: 7, 24: 8, 28: 9},
     },
     {
         "id": "bucket-sort",
@@ -3525,7 +3597,7 @@ Return min(dp[all_visited][i] + dist[i][0])""",
     bucket_range = max(1, (max_val - min_val) // bucket_count + 1)
     buckets = [[] for _ in range(bucket_count)]
     for num in arr:
-        idx = (num - min_val) // bucket_range
+        idx = int((num - min_val) // bucket_range)
         idx = min(idx, bucket_count - 1)
         buckets[idx].append(num)
     res = []
@@ -3592,6 +3664,7 @@ Concatenate all buckets into arr""",
     auto p2 = getMinMax(arr, mid + 1, high);
     return {min(p1.first, p2.first), max(p1.second, p2.second)};
 }""",
+        "line_map": {4: 1, 5: 2, 7: 3, 8: 4, 9: 5, 12: 7, 13: 8, 14: 9, 15: 10},
         "algorithm_desc": ['1. Divide-and-conquer approach to find both the minimum and maximum of an array.', '2. Divide the array into two halves.', '3. Recursively find min and max of each half.', "4. Return the overall min (minimum of the two halves' minima) and max (maximum of the two halves' maxima).", '5. Base case: 1 element → it is both min and max. 2 elements → one comparison.', 'Key Property: Uses only 3⌊n/2⌋ - 2 comparisons, better than the naive 2n - 3 comparisons.'],
         "pseudocode": """getMinMax(low, high):
     if low == high: return (arr[low], arr[low])
@@ -3600,6 +3673,7 @@ Concatenate all buckets into arr""",
     (min1, max1) = getMinMax(low, mid)
     (min2, max2) = getMinMax(mid + 1, high)
     return (min(min1, min2), max(max1, max2))""",
+        "pseudo_line_map": {5: 1, 7: 2, 8: 3, 12: 4, 13: 5, 14: 6, 15: 7},
     },
     {
         "id": "median-finding",
@@ -3638,6 +3712,7 @@ Concatenate all buckets into arr""",
     else if (p_idx < k) return quickselect(arr, p_idx + 1, r, k);
     else return quickselect(arr, l, p_idx - 1, k);
 }""",
+        "line_map": {5: 1, 6: 2, 7: 3, 9: 4, 10: 5, 13: 7, 14: 8, 15: 9, 16: 10},
         "algorithm_desc": ['1. Selection problem: find the k-th smallest element.', '2. Use the QuickSelect algorithm (partition-based like QuickSort):', '  a. Choose a pivot and partition the array.', "  b. If the pivot's position equals k, return the pivot.", '  c. If k is smaller, recurse on the left partition.', '  d. If k is larger, recurse on the right partition.', '3. Average case: O(n). Worst case: O(n²) with bad pivots.', 'Key Property: Median of Medians guarantees O(n) worst case by choosing a good pivot.'],
         "pseudocode": """QuickSelect(l, r, k):
     if l == r: return arr[l]
@@ -3645,6 +3720,7 @@ Concatenate all buckets into arr""",
     if p_idx == k: return arr[p_idx]
     else if p_idx < k: return QuickSelect(p_idx + 1, r, k)
     else: return QuickSelect(l, p_idx - 1, k)""",
+        "pseudo_line_map": {5: 1, 6: 2, 13: 3, 14: 4, 15: 5, 16: 6},
     },
     {
         "id": "karatsuba",
@@ -3686,6 +3762,7 @@ Concatenate all buckets into arr""",
     long long z2 = karatsuba(high1, high2);
     return (z2 * pow(10, 2*m)) + ((z1 - z2 - z0) * p) + z0;
 }""",
+        "line_map": {6: 1, 11: 4, 12: 6, 13: 7, 14: 8, 15: 9, 16: 10, 17: 11},
         "algorithm_desc": ['1. Karatsuba multiplication: multiply two n-digit numbers faster than the schoolbook O(n²) method.', '2. Split each number into two halves: x = x1 * B + x0, y = y1 * B + y0 (where B = 10^(n/2)).', '3. Compute three products instead of four:', '  a. z0 = x0 * y0', '  b. z2 = x1 * y1', '  c. z1 = (x0 + x1) * (y0 + y1) - z0 - z2', '4. Result = z2 * B² + z1 * B + z0.', 'Key Property: O(n^1.585) — reduces 4 recursive calls to 3 using the Gauss trick.'],
         "pseudocode": """Karatsuba(x, y):
     if x < 10 or y < 10: return x * y
@@ -3696,6 +3773,7 @@ Concatenate all buckets into arr""",
     z1 = Karatsuba(low1 + high1, low2 + high2)
     z2 = Karatsuba(high1, high2)
     return z2 * 10^(2*m) + (z1 - z2 - z0) * 10^m + z0""",
+        "pseudo_line_map": {6: 1, 8: 2, 12: 4, 13: 5, 14: 6, 15: 7, 16: 8, 17: 9},
     },
     {
         "id": "strassen-matrix",
@@ -3735,6 +3813,7 @@ vector<vector<int>> strassen2_2(vector<vector<int>>& A, vector<vector<int>>& B) 
         {p3 + p4, p1 + p5 - p3 - p7}
     }};
 }""",
+        "line_map": {5: 3, 6: 4, 7: 5, 11: 6, 14: 8, 17: 9},
         "algorithm_desc": ["1. Strassen's algorithm multiplies two n×n matrices faster than the O(n³) standard method.", '2. Divide each matrix into four n/2 × n/2 submatrices.', '3. Compute 7 products (instead of 8) using clever additions/subtractions of submatrices.', '4. Combine the 7 products to form the four quadrants of the result matrix.', 'Key Property: O(n^2.807) time. The reduction from 8 to 7 multiplications is the key insight.'],
         "pseudocode": """Compute 7 products p1..p7 using matrix sub-blocks
 Combine products to form C11, C12, C21, C22
@@ -3875,6 +3954,7 @@ void quickHull(vector<Point> points) {
     findHull(upper, left, right);
     findHull(lower, right, left);
 }""",
+        "line_map": {6: 9, 7: 10, 8: 13, 9: 14, 10: 17, 11: 18, 12: 19, 13: 20, 14: 21, 15: 22, 16: 25, 18: 28, 19: 29, 20: 30, 21: 31, 22: 32, 23: 34, 24: 35, 27: 43, 28: 44, 29: 46, 30: 47, 31: 48, 32: 49, 33: 50, 34: 52, 35: 53},
         "algorithm_desc": [
             "1. Find the points with minimum and maximum x-coordinates (leftmost and rightmost) as initial hull points.",
             "2. Divide the point set into upper and lower sets relative to the line segment connecting left and right.",
@@ -3898,6 +3978,7 @@ quickHull(points):
     lower = points where side(left, right, P) < 0
     findHull(upper, left, right)
     findHull(lower, right, left)""",
+        "pseudo_line_map": {6: 1, 10: 2, 11: 3, 14: 4, 17: 5, 21: 6, 22: 7, 23: 8, 24: 9, 31: 13, 34: 15, 35: 16},
     },
     {
         "id": "job-sequencing",
@@ -3935,6 +4016,7 @@ quickHull(points):
         }
     }
 }""",
+        "line_map": {6: 3, 10: 6, 14: 9},
         "algorithm_desc": ['1. Sort jobs in decreasing order of profit.', '2. Find the maximum deadline to determine the time slot array size.', '3. For each job (in sorted order):', '  a. Find the latest available time slot before or at its deadline.', '  b. If an empty slot is found, assign the job to that slot and add its profit.', '  c. If no slot is available, skip the job.', 'Key Property: Greedy by profit. O(n²) with simple slot search, O(n log n) with disjoint set.'],
         "pseudocode": """Sort all jobs in decreasing order of profit
 Initialize result array slot with free time slots
@@ -3971,6 +4053,7 @@ For each job:
     }
     return dp[W];
 }""",
+        "line_map": {7: 2, 8: 3, 9: 4, 10: 5, 12: 8},
         "algorithm_desc": ['1. Unlike 0-1 knapsack, each item can be chosen multiple times.', '2. Create a 1D DP array dp[0..W] where dp[w] = maximum value achievable with capacity w.', '3. Initialize dp[0] = 0.', '4. For each capacity w from 1 to W:', '  a. For each item i: if wt[i] <= w, then dp[w] = max(dp[w], dp[w - wt[i]] + val[i]).', 'Key Property: O(n × W) time. The 1D array works because items are reusable.'],
         "pseudocode": """dp[i] = max value for weight i
 for i = 1 to W:
@@ -3978,6 +4061,7 @@ for i = 1 to W:
         if wt[j] <= i:
             dp[i] = max(dp[i], dp[i - wt[j]] + val[j])
 return dp[W]""",
+        "pseudo_line_map": {8: 2, 9: 3, 10: 4, 11: 5, 12: 6},
     },
     {
         "id": "max-sum-non-adjacent",
@@ -4011,12 +4095,14 @@ return dp[W]""",
     }
     return dp[n-1];
 }""",
+        "line_map": {4: 2, 5: 3, 6: 4, 7: 5, 8: 6, 9: 7, 10: 8, 11: 9, 12: 11},
         "algorithm_desc": ['1. Find the maximum sum of elements such that no two selected elements are adjacent.', '2. Use two variables: incl (max sum including current) and excl (max sum excluding current).', '3. For each element arr[i]:', '  a. new_excl = max(incl, excl).', '  b. incl = excl + arr[i].', '  c. excl = new_excl.', '4. Answer is max(incl, excl).', 'Key Property: O(n) time, O(1) space. Also known as the House Robber problem.'],
         "pseudocode": """dp[0] = arr[0]
 dp[1] = max(arr[0], arr[1])
 for i = 2 to n-1:
     dp[i] = max(dp[i-1], dp[i-2] + arr[i])
 return dp[n-1]""",
+        "pseudo_line_map": {8: 1, 9: 2, 10: 3, 11: 4, 12: 5},
     },
     {
         "id": "matrix-chain-multiplication",
@@ -4055,6 +4141,7 @@ return dp[n-1]""",
     }
     return dp[1][n];
 }""",
+        "line_map": {3: 1, 4: 2, 5: 3, 6: 4, 7: 5, 8: 6, 9: 7, 10: 8, 11: 9, 12: 10, 14: 14},
         "algorithm_desc": ['1. Given dimensions p[0..n], matrix i has dimensions p[i-1] × p[i].', '2. Create a DP table m[i][j] = minimum scalar multiplications to compute the product of matrices i through j.', '3. Base case: m[i][i] = 0 (single matrix, no multiplication needed).', '4. For chain lengths L = 2 to n, for each i, j = i + L - 1:', '  a. Try every split point k from i to j-1: m[i][j] = min(m[i][k] + m[k+1][j] + p[i-1]*p[k]*p[j]).', 'Key Property: O(n³) time. Determines optimal parenthesization, not the actual product.'],
         "pseudocode": """for L = 2 to n:
     for i = 1 to n - L + 1:
@@ -4064,6 +4151,7 @@ return dp[n-1]""",
             cost = dp[i][k] + dp[k+1][j] + p[i-1]*p[k]*p[j]
             dp[i][j] = min(dp[i][j], cost)
 return dp[1][n]""",
+        "pseudo_line_map": {6: 1, 7: 2, 8: 3, 9: 4, 10: 5, 11: 6, 13: 7, 14: 8},
     },
     {
         "id": "rat-in-a-maze",
@@ -4108,6 +4196,7 @@ return dp[1][n]""",
     }
     return false;
 }""",
+        "line_map": {6: 1, 9: 3, 10: 4, 12: 6, 13: 7, 14: 8, 15: 9, 16: 10, 17: 11, 18: 13},
         "algorithm_desc": ['1. Start from the top-left cell (0, 0). Goal is to reach the bottom-right cell (n-1, n-1).', '2. From the current cell, try moving in each direction (right, down, left, up).', '3. If the move is valid (within bounds, cell value is 1, not already visited):', '  a. Mark the cell as part of the solution path.', '  b. Recursively try to solve from the new cell.', '  c. If the recursion fails, unmark the cell (backtrack).', '4. If the destination is reached, the path is found.', 'Key Property: Backtracking algorithm. Explores all possible paths. O(4^(n²)) worst case.'],
         "pseudocode": """solve(x, y):
     if (x, y) is destination: mark sol[x][y]=1, return true
@@ -4117,6 +4206,7 @@ return dp[1][n]""",
         if solve(x, y+1) == true: return true
         unmark sol[x][y] = 0
     return false""",
+        "pseudo_line_map": {10: 1, 12: 2, 13: 3, 14: 4, 15: 5, 16: 6, 17: 7, 18: 8},
     },
     {
         "id": "hamiltonian-cycle",
@@ -4166,6 +4256,7 @@ return dp[1][n]""",
     }
     return false;
 }""",
+        "line_map": {7: 1, 16: 3, 19: 4, 20: 5, 21: 6, 22: 7, 24: 8, 28: 11},
         "algorithm_desc": ['1. A Hamiltonian cycle visits every vertex exactly once and returns to the starting vertex.', '2. Start from vertex 0. Maintain a path array.', '3. Try adding each unvisited adjacent vertex to the path:', '  a. If the vertex is valid (adjacent to the last vertex in path, not yet visited), add it.', '  b. Recursively try to extend the path.', '  c. If all vertices are included and the last vertex is adjacent to the first, a cycle is found.', '  d. If recursion fails, remove the vertex (backtrack).', 'Key Property: NP-complete. Backtracking with O(n!) worst-case exploration.'],
         "pseudocode": """path[0] = 0
 hamCycle(pos):
@@ -4176,6 +4267,7 @@ hamCycle(pos):
             if hamCycle(pos+1): return true
             path[pos] = -1
     return false""",
+        "pseudo_line_map": {7: 1, 14: 2, 16: 3, 19: 4, 20: 5, 21: 6, 22: 7, 24: 8, 28: 9},
     },
     {
         "id": "branch-and-bound-knapsack",

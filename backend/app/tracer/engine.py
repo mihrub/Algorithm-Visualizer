@@ -2,7 +2,13 @@ import sys
 import copy
 
 class Tracer:
-    def __init__(self, code_str: str, input_data: list, record_steps: bool = True):
+    # Hard ceiling on recorded steps. Protects against pathological inputs
+    # (e.g. a 9x9 backtracking search) generating an unusably large trace or
+    # hanging the request. Once hit, we stop instrumenting (sys.settrace(None))
+    # so the algorithm finishes running at native speed instead of stalling.
+    MAX_STEPS = 5000
+
+    def __init__(self, code_str: str, input_data: list, record_steps: bool = True, max_steps: int = MAX_STEPS):
         self.code_str = code_str
         self.input_data = copy.deepcopy(input_data)
         self.steps = []
@@ -12,6 +18,12 @@ class Tracer:
         self.prev_arr = copy.deepcopy(input_data)
         self.call_stack = []
         self.record_steps = record_steps
+        self.max_steps = max_steps
+        self.truncated = False
+        # Counts every 'line' trace event seen, independent of record_steps —
+        # record_steps=False (used by the complexity estimator) still runs the
+        # full per-line dispatch/deepcopy work below, so it needs the same cap.
+        self._line_events = 0
 
     def _extract_locals(self, local_vars):
         import math
@@ -69,6 +81,17 @@ class Tracer:
             return self.trace_calls_and_lines
 
         if event == 'line':
+            # Safety valve: once we've seen max_steps line events, stop
+            # instrumenting entirely so the algorithm can finish running at
+            # native speed instead of the trace overhead compounding into a
+            # hang. Applies whether or not steps are being recorded, since
+            # the dispatch work below runs either way.
+            self._line_events += 1
+            if self._line_events > self.max_steps:
+                self.truncated = True
+                sys.settrace(None)
+                return None
+
             # Update the top of the stack's locals
             if self.call_stack:
                 self.call_stack[-1]["locals"] = self._extract_locals(frame.f_locals)
@@ -520,7 +543,24 @@ class Tracer:
                     n_val = local_vars.get('n', len(target_copy))
                     largest_val = local_vars.get('largest')
                     if swap_happened:
-                        desc = f"Swapped heap element arr[{i_val}] with arr[{largest_val or 0}]. Updated heap: {target_copy}"
+                        # i/largest aren't always both bound yet when the swap
+                        # line fires (e.g. before the first heapify call sets
+                        # them) — find the actual swapped positions from the
+                        # array diff instead of trusting possibly-missing
+                        # local variable names, so we never print "arr[None]".
+                        changed = (
+                            [idx for idx in range(min(len(target_copy), len(self.prev_arr)))
+                             if target_copy[idx] != self.prev_arr[idx]]
+                            if isinstance(self.prev_arr, list) and len(target_copy) == len(self.prev_arr)
+                            else []
+                        )
+                        if len(changed) == 2:
+                            p1, p2 = changed
+                            desc = f"Swapped heap element arr[{p1}] ({target_copy[p1]}) with arr[{p2}] ({target_copy[p2]}). Updated heap: {target_copy}"
+                        elif i_val is not None and largest_val is not None:
+                            desc = f"Swapped heap element arr[{i_val}] with arr[{largest_val}]. Updated heap: {target_copy}"
+                        else:
+                            desc = f"Updated heap: {target_copy}"
                     elif 'l' in local_vars and 'r' in local_vars:
                         desc = f"Heapify node [{i_val}] (val={target_copy[i_val] if i_val is not None and 0<=i_val<len(target_copy) else ''}) | Children: left [{local_vars['l']}], right [{local_vars['r']}] | Heap size {n_val}"
                     elif i_val is not None and 0 <= i_val < len(target_copy):
@@ -544,24 +584,33 @@ class Tracer:
                     u_val, v_val = local_vars['u'], local_vars['v']
                     w_val = f" (weight {local_vars['w']})" if 'w' in local_vars else ""
                     desc = f"Visiting edge {u_val} -> {v_val}{w_val}"
-                elif 'left' in pointers and 'right' in pointers and data_type == '1d_array' and isinstance(target_copy, list):
-                    l_idx, r_idx = pointers['left'], pointers['right']
-                    if isinstance(l_idx, int) and isinstance(r_idx, int) and 0 <= l_idx < len(target_copy) and 0 <= r_idx < len(target_copy):
-                        val_l, val_r = target_copy[l_idx], target_copy[r_idx]
-                        if swap_happened:
-                            desc = f"Swapped arr[{l_idx}] ({val_l}) and arr[{r_idx}] ({val_r})"
+                elif data_type == '1d_array' and isinstance(target_copy, list) and isinstance(self.prev_arr, list) and len(target_copy) == len(self.prev_arr):
+                    # Describe what actually changed by diffing the array
+                    # itself, rather than guessing which local variable names
+                    # hold the relevant indices. The old approach matched on
+                    # names like i/j/left/right, but (a) a generic "alias
+                    # whichever int-valued loop var exists" heuristic upstream
+                    # often mislabels unrelated variables as left/right, and
+                    # (b) some algorithms swap against a computed index like
+                    # j+1 that never exists as its own named variable at all.
+                    # Diffing sidesteps both problems and is correct by
+                    # construction for any algorithm.
+                    changed = [idx for idx in range(len(target_copy)) if target_copy[idx] != self.prev_arr[idx]]
+                    if len(changed) == 2:
+                        p1, p2 = changed
+                        if target_copy[p1] == self.prev_arr[p2] and target_copy[p2] == self.prev_arr[p1]:
+                            desc = f"Swapped arr[{p1}] ({target_copy[p1]}) and arr[{p2}] ({target_copy[p2]})"
                         else:
-                            desc = f"Comparing arr[{l_idx}]={val_l} with arr[{r_idx}]={val_r}"
-                    else:
-                        desc = f"L{line_no}: {line_code}"
-                elif 'i' in local_vars and 'j' in local_vars and data_type == '1d_array' and isinstance(target_copy, list):
-                    i_idx, j_idx = local_vars['i'], local_vars['j']
-                    if isinstance(i_idx, int) and isinstance(j_idx, int) and 0 <= i_idx < len(target_copy) and 0 <= j_idx < len(target_copy):
-                        val_i, val_j = target_copy[i_idx], target_copy[j_idx]
-                        if swap_happened:
-                            desc = f"Swapped arr[{i_idx}] ({val_i}) and arr[{j_idx}] ({val_j})"
-                        else:
-                            desc = f"Comparing arr[{i_idx}]={val_i} with arr[{j_idx}]={val_j}"
+                            desc = f"Updated arr[{p1}]={target_copy[p1]} and arr[{p2}]={target_copy[p2]}"
+                    elif len(changed) == 1:
+                        p = changed[0]
+                        desc = f"Shifted arr[{p}] = {target_copy[p]} (was {self.prev_arr[p]})"
+                    elif len(changed) > 2:
+                        desc = f"Updated {len(changed)} positions in the array"
+                    elif 'i' in local_vars and 'j' in local_vars and isinstance(local_vars['i'], int) and isinstance(local_vars['j'], int) and 0 <= local_vars['i'] < len(target_copy) and 0 <= local_vars['j'] < len(target_copy):
+                        desc = f"Comparing arr[{local_vars['i']}]={target_copy[local_vars['i']]} with arr[{local_vars['j']}]={target_copy[local_vars['j']]}"
+                    elif 'left' in pointers and 'right' in pointers and isinstance(pointers['left'], int) and isinstance(pointers['right'], int) and 0 <= pointers['left'] < len(target_copy) and 0 <= pointers['right'] < len(target_copy):
+                        desc = f"Comparing arr[{pointers['left']}]={target_copy[pointers['left']]} with arr[{pointers['right']}]={target_copy[pointers['right']]}"
                     else:
                         desc = f"L{line_no}: {line_code}"
                 elif 'row' in local_vars and 'col' in local_vars:

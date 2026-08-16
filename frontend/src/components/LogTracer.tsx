@@ -19,6 +19,7 @@ interface LogTracerProps {
   onStepChange: (idx: number) => void
   activeLang?: 'python' | 'cpp' | 'pseudocode'
   lineMap?: Record<string, number>
+  pseudoLineMap?: Record<string, number>
   cppCode?: string
   pseudocode?: string
   onOpenCustomInput?: () => void
@@ -31,6 +32,7 @@ export default function LogTracer({
   onStepChange,
   activeLang = 'cpp',
   lineMap = {},
+  pseudoLineMap = {},
   cppCode = '',
   pseudocode = '',
   onOpenCustomInput
@@ -130,7 +132,7 @@ export default function LogTracer({
           lineLabel = `L${s.line_no}`
         }
       } else if (activeLang === 'pseudocode') {
-        const pseudoLine = lineMap[String(s.line_no)] || s.line_no
+        const pseudoLine = pseudoLineMap[String(s.line_no)] || s.line_no
         lineLabel = `Pseudo L${pseudoLine}`
         const isRawLineTrace = desc.startsWith(`L${s.line_no}`) || desc.includes('[execute]')
         if (isRawLineTrace && pseudoLines[pseudoLine - 1]) {

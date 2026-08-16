@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { useMemo } from 'react'
 
 interface TraceStep {
   step_index: number
@@ -21,7 +22,73 @@ interface TracePlayerProps {
   speed: number
 }
 
+// Assigns each 1D-array element a stable identity that follows its value
+// across steps, instead of the flat array index. Without this, keying cells
+// by index means a swap just edits two cells' text in place — framer-motion's
+// `layout` animation has nothing to actually move, so swaps never slide.
+// With stable ids, the element that moves keeps its key, so `layout` sees a
+// real position change and animates it.
+function computeStableArrayKeys(steps: TraceStep[]): number[][] {
+  const table: number[][] = []
+  let prevArr: number[] | null = null
+  let prevIds: number[] | null = null
+  let nextId = 0
+
+  for (const s of steps) {
+    const arr = Array.isArray(s?.array_state) && s.array_state.every((v: any) => typeof v === 'number')
+      ? (s.array_state as number[])
+      : null
+
+    if (!arr) {
+      table.push([])
+      prevArr = null
+      prevIds = null
+      continue
+    }
+
+    if (!prevArr || !prevIds || prevArr.length !== arr.length) {
+      const ids = arr.map(() => nextId++)
+      table.push(ids)
+      prevArr = arr
+      prevIds = ids
+      continue
+    }
+
+    const used = new Array(prevArr.length).fill(false)
+    const ids = new Array(arr.length).fill(-1)
+
+    // Pass 1: positions whose value didn't change keep their existing id.
+    for (let j = 0; j < arr.length; j++) {
+      if (prevArr[j] === arr[j]) {
+        ids[j] = prevIds[j]
+        used[j] = true
+      }
+    }
+    // Pass 2: everything else — follow the value to wherever it moved.
+    for (let j = 0; j < arr.length; j++) {
+      if (ids[j] !== -1) continue
+      let matchIdx = -1
+      for (let k = 0; k < prevArr.length; k++) {
+        if (!used[k] && prevArr[k] === arr[j]) { matchIdx = k; break }
+      }
+      if (matchIdx !== -1) {
+        ids[j] = prevIds[matchIdx]
+        used[matchIdx] = true
+      } else {
+        ids[j] = nextId++
+      }
+    }
+
+    table.push(ids)
+    prevArr = arr
+    prevIds = ids
+  }
+
+  return table
+}
+
 export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps) {
+  const stableKeysByStep = useMemo(() => computeStableArrayKeys(steps), [steps])
   const step = steps[currentStepIdx] || null
 
   if (!step) return null
@@ -76,6 +143,11 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
     const arr = (overrideArr || step.array_state) as number[]
     if (!arr || !Array.isArray(arr)) return null
     const ptrs = step.pointers || {}
+    // Stable per-element identity so swapped values slide to their new slot
+    // instead of just having their label edited in place. Only meaningful
+    // for the live step (overrideArr is a frozen "initial state" snapshot
+    // that never actually reorders, so index keys are fine there).
+    const keyIds = overrideArr ? null : stableKeysByStep[currentStepIdx]
 
     // Extract D&C ranges
     const low = ptrs.low ?? ptrs.l ?? ptrs.left
@@ -180,7 +252,7 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
             const isDivideBoundary = hasDivide && idx === mid
 
             return (
-              <div key={idx} className="flex items-center">
+              <div key={keyIds?.[idx] ?? idx} className="flex items-center">
                 <div
                   className={`flex flex-col items-center gap-1 transition-all duration-300 ${
                     isOutOfRange ? 'opacity-30 scale-95' : 'opacity-100'
