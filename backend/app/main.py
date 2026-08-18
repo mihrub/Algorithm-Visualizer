@@ -86,11 +86,35 @@ def get_complexity(algorithm_id: str):
         return {"error": "Algorithm not found"}
 
     code_str = algo_def.get("code") or algo_def.get("python_code", "")
-    sizes = [10, 20, 50, 100]
+    # Kept modest across the board: several algorithms build 2D DP tables or
+    # adjacency structures, and the line-level tracer deep-copies that
+    # structure on every recorded event — at size=100 that compounds into
+    # multi-second (sometimes 15s+) responses even for correctly-scaling
+    # algorithms. 50 still shows a clear growth trend without the wait.
+    sizes = [10, 20, 35, 50]
     
     cat = algo_def.get("category", "")
     if cat == "Backtracking":
         sizes = [4, 5, 6, 8]
+    elif cat == "NP-Hard Algorithms":
+        # independent-set (2^n bitmask) and tsp (Held-Karp, 2^n states) are
+        # genuinely exponential in node count — anything past a dozen or so
+        # nodes is computationally intractable regardless of any step cap,
+        # since the cap only stops *tracing*, not the underlying Python loop
+        # from having to run 2^n times natively.
+        sizes = [4, 6, 8, 10]
+    elif cat == "Branch and Bound":
+        # Worst-case exponential too — size=100 alone takes ~18s under the
+        # tracer even with effective pruning, so the default [..., 100]
+        # makes the whole 4-size sweep take half a minute or more.
+        sizes = [10, 20, 35, 50]
+    elif cat == "Dynamic Programming":
+        # Several of these (LCS, 0-1 Knapsack, Edit Distance, Floyd-Warshall,
+        # Matrix Chain Mult.) build an O(n^2) DP table, and the tracer
+        # deep-copies that whole table on every recorded line event — so
+        # real time scales closer to O(n^4) than O(n^2). Floyd-Warshall
+        # (O(n^3) natively) was the tightest: size=20 alone took 10s.
+        sizes = [5, 8, 12, 16]
         
     data = []
     
@@ -137,18 +161,20 @@ def get_complexity(algorithm_id: str):
                         if i != j and random.random() > 0.5:
                             graph[str(i)][str(j)] = random.randint(1, 20)
                 arr = {"graph": graph, "start": "0", "target": str(size-1)}
-            elif algorithm_id == "matrix-chain":
-                arr = {"dims": [10 * i for i in range(1, size + 2)]}
-            elif algorithm_id == "tsp-dp":
-                arr = {"dist_matrix": [[random.randint(10, 50) if i != j else 0 for j in range(size)] for i in range(size)]}
+            elif algorithm_id == "matrix-chain-multiplication":
+                arr = {"p": [10 * i for i in range(1, size + 2)]}
             elif algorithm_id == "karatsuba":
                 arr = {"x": 10**size + 1234, "y": 10**size + 5678}
-            elif algorithm_id == "strassen":
+            elif algorithm_id == "strassen-matrix":
                 arr = {"A": [[random.randint(1, 10) for _ in range(size)] for _ in range(size)], "B": [[random.randint(1, 10) for _ in range(size)] for _ in range(size)]}
-            elif algorithm_id == "quickhull":
-                arr = {"pts": [[random.randint(0, 100), random.randint(0, 100)] for _ in range(size)]}
+            elif algorithm_id == "quick-hull":
+                arr = {"points": [[random.randint(0, 100), random.randint(0, 100)] for _ in range(size)]}
             else:
-                arr = {"W": size * 10, "wt": [random.randint(1, 20) for _ in range(size)], "val": [random.randint(10, 100) for _ in range(size)]}
+                # 0-1/unbounded knapsack: keep W modest — it directly sets
+                # the DP table's column count, and (like the other DP
+                # algorithms here) that table gets deep-copied on every
+                # recorded step, so a large W blows up response time fast.
+                arr = {"W": size * 3, "wt": [random.randint(1, 20) for _ in range(size)], "val": [random.randint(10, 100) for _ in range(size)]}
         elif cat in ["Greedy Algorithms", "Greedy"]:
             if algorithm_id == "huffman":
                 arr = {"chars": [str(i) for i in range(size)], "freqs": [random.randint(1, 100) for _ in range(size)]}
@@ -165,11 +191,90 @@ def get_complexity(algorithm_id: str):
                     graph[str(i)][str(i+1)] = w
                     graph[str(i+1)][str(i)] = w
                 arr = {"graph": graph, "start": "0"}
+        elif cat == "Maximum Flow":
+            # Was previously falling into the generic numeric-array branch
+            # below because this category string doesn't match "Flow
+            # Networks" — these algorithms need a capacitated graph with a
+            # source/sink, not a flat list of numbers.
+            n = max(4, size)
+            graph = {str(i): {} for i in range(n)}
+            for i in range(n - 1):
+                graph[str(i)][str(i + 1)] = random.randint(5, 20)
+            arr = {"graph": graph, "source": "0", "sink": str(n - 1), "start": "0", "target": str(n - 1)}
+        elif cat == "Graphs":
+            n = max(3, size)
+            graph = {str(i): {} for i in range(n)}
+            for i in range(n - 1):
+                graph[str(i)][str(i + 1)] = 1
+                graph[str(i + 1)][str(i)] = 1
+            arr = {"graph": graph, "start": "0"}
+        elif cat == "String Matching":
+            text = "".join(random.choices("AB", k=max(5, size)))
+            pattern = text[:min(5, len(text))]
+            arr = {"text": text, "pattern": pattern}
+        elif cat == "Advanced Data Structures":
+            if algorithm_id == "disjoint-set":
+                n = max(2, size)
+                arr = {"n": n, "operations": [[i, i + 1] for i in range(n - 1)]}
+            elif algorithm_id == "trie":
+                words = ["".join(random.choices("abcdefgh", k=5)) for _ in range(max(1, size // 2))]
+                arr = {"words": words}
+            else:
+                arr = {"arr": [random.randint(1, 1000) for _ in range(size)]}
+        elif cat == "Computational Geometry":
+            if algorithm_id in ("graham-scan", "jarvis-march"):
+                arr = {"points": [[random.randint(0, 100), random.randint(0, 100)] for _ in range(size)]}
+            elif algorithm_id == "point-in-polygon":
+                npts = max(3, size)
+                polygon = [[50 + 50 * math.cos(2 * math.pi * k / npts), 50 + 50 * math.sin(2 * math.pi * k / npts)] for k in range(npts)]
+                arr = {"point": [50, 50], "polygon": polygon}
+            else:
+                # line-intersection checks a single fixed pair of segments —
+                # there's no meaningful "N" to scale for two line segments,
+                # so every size gets the same well-formed example.
+                arr = {"l1": [[0, 0], [10, 10]], "l2": [[0, 10], [10, 0]]}
+        elif cat == "NP-Hard Algorithms":
+            # size is already capped small (see `sizes` above) since
+            # independent-set and tsp are exponential in node count.
+            if algorithm_id == "tsp":
+                # Held-Karp is O(2^n * n^2) and, under the line-level tracer,
+                # even n=8 takes over a minute (n=10 would be far worse) —
+                # cap tighter than the other NP-Hard algorithms here need.
+                # It also needs a *complete* graph (every pair reachable) to
+                # return a finite answer at all, unlike the ring graph below.
+                n = min(max(3, size), 6)
+                graph = {str(i): {} for i in range(n)}
+                for i in range(n):
+                    for j in range(n):
+                        if i != j:
+                            graph[str(i)][str(j)] = random.randint(1, 20)
+                arr = {"graph": graph}
+            else:
+                n = max(3, size)
+                graph = {str(i): {} for i in range(n)}
+                for i in range(n):
+                    j = (i + 1) % n
+                    graph[str(i)][str(j)] = 1
+                    graph[str(j)][str(i)] = 1
+                arr = {"graph": graph}
+        elif cat == "Branch and Bound":
+            arr = {"W": size * 10, "wt": [random.randint(1, 20) for _ in range(size)], "val": [random.randint(10, 100) for _ in range(size)]}
         else:
             if algorithm_id == "bubble-sort":
                 arr = list(range(size, 0, -1))
-            else:
+            elif algorithm_id in ("linear-search", "binary-search"):
+                # Both explicitly handle a raw list as well as a dict, so
+                # no wrapping is needed here.
                 arr = [random.randint(1, 1000) for _ in range(size)]
+            else:
+                # Most remaining algorithms (counting/radix/insertion/
+                # selection/heap/bucket sort) read params.get("arr", ...)
+                # and — like the /api/trace endpoint already guards against —
+                # silently discard a raw list and fall back to their tiny
+                # hardcoded example if it isn't wrapped in a dict first,
+                # which is why their complexity charts were flat regardless
+                # of size.
+                arr = {"arr": [random.randint(1, 1000) for _ in range(size)]}
             
         try:
             # Complexity estimation doesn't store steps, so it can afford a

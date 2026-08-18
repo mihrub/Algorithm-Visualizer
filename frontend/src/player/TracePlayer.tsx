@@ -995,17 +995,20 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
     )
   }
 
-  // Find primary data structure type in priority order (matrix_multiplication -> karatsuba_multiplication -> heap_tree -> points -> 2d_matrix -> graph -> 1d_array)
+  // Find primary data structure type in priority order (matrix_multiplication -> karatsuba_multiplication -> heap_tree -> segment_tree -> fenwick_tree -> disjoint_set -> points -> 2d_matrix -> graph -> 1d_array)
   const matrixMultStep = steps.find(s => s.data_type === 'matrix_multiplication')
   const karatsubaStep = steps.find(s => s.data_type === 'karatsuba_multiplication')
   const treeStep = steps.find(s => s.data_type === 'heap_tree' || s.data_type === 'tree')
+  const segmentTreeStep = steps.find(s => s.data_type === 'segment_tree')
+  const fenwickTreeStep = steps.find(s => s.data_type === 'fenwick_tree')
+  const disjointSetStep = steps.find(s => s.data_type === 'disjoint_set')
   const pointsStep = steps.find(s => s.data_type === 'points' || s.data_type === 'convex_hull')
   const matrixStep = steps.find(s => s.data_type === '2d_matrix')
   const graphStep = steps.find(s => s.data_type === 'graph')
   const arrayStep = steps.find(s => s.data_type === '1d_array')
 
-  const primaryStepWithData = matrixMultStep || karatsubaStep || treeStep || pointsStep || matrixStep || graphStep || arrayStep
-  const primaryDataType = matrixMultStep ? 'matrix_multiplication' : (karatsubaStep ? 'karatsuba_multiplication' : (treeStep ? 'heap_tree' : (pointsStep ? 'points' : (matrixStep ? '2d_matrix' : (graphStep ? 'graph' : (arrayStep ? '1d_array' : '1d_array'))))))
+  const primaryStepWithData = matrixMultStep || karatsubaStep || treeStep || segmentTreeStep || fenwickTreeStep || disjointSetStep || pointsStep || matrixStep || graphStep || arrayStep
+  const primaryDataType = matrixMultStep ? 'matrix_multiplication' : (karatsubaStep ? 'karatsuba_multiplication' : (treeStep ? 'heap_tree' : (segmentTreeStep ? 'segment_tree' : (fenwickTreeStep ? 'fenwick_tree' : (disjointSetStep ? 'disjoint_set' : (pointsStep ? 'points' : (matrixStep ? '2d_matrix' : (graphStep ? 'graph' : (arrayStep ? '1d_array' : '1d_array')))))))))
 
 
   // Find index of first step where the main visualization structure is instantiated
@@ -1635,6 +1638,284 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
     )
   }
 
+  const renderSegmentTree = () => {
+    const arr = (activeArrayState || step.array_state) as number[]
+    if (!arr || !Array.isArray(arr) || arr.length < 2) return null
+
+    // This is the classic "iterative" 1-indexed segment tree: index 0 is
+    // unused padding, the root lives at index 1, node i's children are at
+    // 2i and 2i+1, and the n leaves occupy indices n..2n-1.
+    const n = Math.floor(arr.length / 2)
+    const ptrs = step.pointers || {}
+    const activeI = typeof ptrs.i === 'number' ? ptrs.i : undefined
+    const activeL = typeof ptrs.l === 'number' ? ptrs.l : undefined
+    const activeR = typeof ptrs.r === 'number' ? ptrs.r : undefined
+
+    const svgWidth = 560
+    const svgHeight = 280
+    const maxLevel = Math.floor(Math.log2(arr.length - 1))
+    const levelHeight = Math.min(55, Math.max(38, (svgHeight - 80) / Math.max(1, maxLevel)))
+    const topY = 40
+
+    const positions: Record<number, { x: number; y: number }> = {}
+    for (let i = 1; i < arr.length; i++) {
+      const lvl = Math.floor(Math.log2(i))
+      const posInLvl = i - (1 << lvl)
+      const nodesInLvl = 1 << lvl
+      positions[i] = {
+        x: (svgWidth / (nodesInLvl + 1)) * (posInLvl + 1),
+        y: topY + lvl * levelHeight
+      }
+    }
+
+    const edgeElements: any[] = []
+    for (let i = 2; i < arr.length; i++) {
+      const parent = i >> 1
+      const pPos = positions[parent]
+      const cPos = positions[i]
+      if (!pPos || !cPos) continue
+      const isActiveEdge = i === activeI || parent === activeI
+      edgeElements.push(
+        <line
+          key={`seg-edge-${parent}-${i}`}
+          x1={pPos.x} y1={pPos.y} x2={cPos.x} y2={cPos.y}
+          stroke={isActiveEdge ? '#f59e0b' : 'rgba(45, 212, 191, 0.35)'}
+          strokeWidth={isActiveEdge ? 3 : 1.5}
+          className="transition-all duration-300 ease-out"
+        />
+      )
+    }
+
+    return (
+      <div className="flex flex-col items-center justify-between h-full w-full p-2 select-none overflow-y-auto custom-scrollbar">
+        <div className="w-full flex items-center justify-between px-3 py-1 font-mono text-[10px] text-chalk-muted shrink-0 flex-wrap gap-2">
+          <span className="px-2 py-0.5 rounded bg-teal/15 text-teal border border-teal/30 font-bold">
+            {n} leaves, {arr.length - 1} nodes
+          </span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-amber border border-amber" />
+              <span>Updating</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 border border-cyan-400" />
+              <span>Query range</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="w-full min-h-[200px] flex-1 relative flex items-center justify-center">
+          <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="w-full h-full max-w-full max-h-full">
+            {edgeElements}
+            {Array.from({ length: arr.length - 1 }, (_, idx) => idx + 1).map((i) => {
+              const pos = positions[i]
+              if (!pos) return null
+              const isLeaf = i >= n
+              const isUpdating = i === activeI
+              const isQueryBound = i === activeL || i === activeR
+              const radius = arr.length > 12 ? 13 : 16
+
+              let nodeBg = isLeaf ? 'rgba(45, 212, 191, 0.12)' : '#10141A'
+              let nodeStroke = isLeaf ? 'var(--signal-teal)' : 'rgba(255, 255, 255, 0.25)'
+              let textColor = 'var(--chalk)'
+              let strokeWidth = 2
+              if (isUpdating) {
+                nodeBg = 'rgba(245, 158, 11, 0.3)'; nodeStroke = '#f59e0b'; textColor = '#fbbf24'; strokeWidth = 3
+              } else if (isQueryBound) {
+                nodeBg = 'rgba(34, 211, 238, 0.25)'; nodeStroke = '#22d3ee'; textColor = '#38bdf8'; strokeWidth = 2.5
+              }
+
+              return (
+                <g key={`seg-node-${i}`}>
+                  <circle cx={pos.x} cy={pos.y} r={radius} fill={nodeBg} stroke={nodeStroke} strokeWidth={strokeWidth}
+                    className="transition-all duration-300 ease-out" />
+                  <text x={pos.x} y={pos.y + 4} fill={textColor} fontSize={arr.length > 12 ? '10' : '12'}
+                    textAnchor="middle" fontFamily="monospace" fontWeight="bold" className="pointer-events-none">
+                    {arr[i]}
+                  </text>
+                  <text x={pos.x} y={pos.y + radius + 11} fill="rgba(255,255,255,0.4)" fontSize="9"
+                    textAnchor="middle" fontFamily="monospace" className="pointer-events-none">
+                    [{i}]
+                  </text>
+                </g>
+              )
+            })}
+          </svg>
+        </div>
+      </div>
+    )
+  }
+
+  const renderFenwickTree = () => {
+    const arr = (activeArrayState || step.array_state) as number[]
+    if (!arr || !Array.isArray(arr) || arr.length < 2) return null
+
+    // Index 0 is unused padding; the tree is 1-indexed from 1..n. Each
+    // index i is responsible for the range of original elements
+    // (i - lowbit(i), i] (1-indexed) — showing that range as a bar under
+    // each cell is what actually makes a Fenwick tree's structure legible,
+    // since its "tree" shape isn't a simple parent/child diagram the way a
+    // heap or segment tree's is.
+    const n = arr.length - 1
+    const ptrs = step.pointers || {}
+    const activeI = typeof ptrs.i === 'number' ? ptrs.i : undefined
+    const lowbit = (x: number) => x & (-x)
+
+    const cellSize = arr.length > 14 ? 34 : 42
+
+    return (
+      <div className="flex flex-col items-center justify-center h-full w-full p-3 select-none overflow-auto custom-scrollbar">
+        <div className="w-full flex items-center justify-between px-3 py-1 font-mono text-[10px] text-chalk-muted shrink-0 flex-wrap gap-2 mb-2">
+          <span className="px-2 py-0.5 rounded bg-teal/15 text-teal border border-teal/30 font-bold">
+            {n} elements, index 0 unused
+          </span>
+          <div className="flex items-center gap-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-amber border border-amber" />
+            <span>Active index (update/query jump)</span>
+          </div>
+        </div>
+
+        <div className="flex items-end gap-1.5 overflow-x-auto custom-scrollbar py-2">
+          {Array.from({ length: n }, (_, idx) => idx + 1).map((i) => {
+            const isActive = i === activeI
+            const range = lowbit(i)
+            const rangeStart = i - range + 1
+            return (
+              <div key={`bit-${i}`} className="flex flex-col items-center shrink-0" style={{ width: cellSize }}>
+                <div
+                  className={`flex items-center justify-center rounded border font-mono font-bold transition-all duration-300 ${
+                    isActive ? 'bg-amber/25 border-amber text-amber' : 'bg-graphite/60 border-teal/30 text-chalk'
+                  }`}
+                  style={{ width: cellSize, height: cellSize, fontSize: cellSize > 38 ? 13 : 11 }}
+                >
+                  {arr[i]}
+                </div>
+                <span className="text-[9px] font-mono text-chalk-muted/70 mt-1">[{i}]</span>
+                {/* Range-coverage bar: width scales with how many original
+                    elements this node sums, so bigger ranges read as wider
+                    bars at a glance. */}
+                <div
+                  className={`h-1.5 rounded-full mt-1 transition-all duration-300 ${isActive ? 'bg-amber/70' : 'bg-teal/40'}`}
+                  style={{ width: Math.max(4, Math.min(cellSize, cellSize * (range / n))) }}
+                  title={`covers original[${rangeStart - 1}..${i - 1}]`}
+                />
+                <span className="text-[8px] font-mono text-chalk-muted/50 mt-0.5">
+                  {rangeStart === i ? `#${i - 1}` : `#${rangeStart - 1}-${i - 1}`}
+                </span>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
+
+  const renderDisjointSet = () => {
+    const arr = (activeArrayState || step.array_state) as number[]
+    if (!arr || !Array.isArray(arr)) return null
+    const n = arr.length
+    const ptrs = step.pointers || {}
+    const activeI = typeof ptrs.i === 'number' ? ptrs.i : undefined
+    const activeJ = typeof ptrs.j === 'number' ? ptrs.j : undefined
+
+    // The parent-pointer array is an implicit forest: arr[i] === i means i
+    // is a root, otherwise i hangs off arr[i]. Lay each tree out with a
+    // simple post-order slot assignment (leaves get sequential x slots,
+    // each internal node centers over its children).
+    const children: Record<number, number[]> = {}
+    for (let i = 0; i < n; i++) children[i] = []
+    const roots: number[] = []
+    for (let i = 0; i < n; i++) {
+      if (arr[i] === i) roots.push(i)
+      else if (children[arr[i]]) children[arr[i]].push(i)
+    }
+
+    let nextSlot = 0
+    const xSlot: Record<number, number> = {}
+    const depth: Record<number, number> = {}
+    const layout = (node: number, d: number) => {
+      depth[node] = d
+      const kids = children[node]
+      if (kids.length === 0) {
+        xSlot[node] = nextSlot++
+      } else {
+        kids.forEach(k => layout(k, d + 1))
+        const kidSlots = kids.map(k => xSlot[k])
+        xSlot[node] = (Math.min(...kidSlots) + Math.max(...kidSlots)) / 2
+      }
+    }
+    roots.forEach(r => layout(r, 0))
+
+    const totalSlots = Math.max(1, nextSlot)
+    const svgWidth = Math.max(360, totalSlots * 56)
+    const svgHeight = 240
+    const maxDepth = Math.max(0, ...Object.values(depth))
+    const levelHeight = Math.min(60, Math.max(40, (svgHeight - 60) / Math.max(1, maxDepth + 1)))
+    const slotWidth = svgWidth / totalSlots
+
+    const pos: Record<number, { x: number; y: number }> = {}
+    for (let i = 0; i < n; i++) {
+      pos[i] = { x: slotWidth * (xSlot[i] + 0.5), y: 30 + depth[i] * levelHeight }
+    }
+
+    const edgeElements: any[] = []
+    for (let i = 0; i < n; i++) {
+      if (arr[i] === i) continue
+      const isActiveEdge = i === activeI || i === activeJ
+      edgeElements.push(
+        <line key={`ds-edge-${i}`} x1={pos[arr[i]].x} y1={pos[arr[i]].y} x2={pos[i].x} y2={pos[i].y}
+          stroke={isActiveEdge ? '#f59e0b' : 'rgba(45, 212, 191, 0.4)'}
+          strokeWidth={isActiveEdge ? 3 : 1.5}
+          className="transition-all duration-300 ease-out" />
+      )
+    }
+
+    return (
+      <div className="flex flex-col items-center justify-between h-full w-full p-2 select-none overflow-auto custom-scrollbar">
+        <div className="w-full flex items-center justify-between px-3 py-1 font-mono text-[10px] text-chalk-muted shrink-0 flex-wrap gap-2">
+          <span className="px-2 py-0.5 rounded bg-teal/15 text-teal border border-teal/30 font-bold">
+            {roots.length} tree{roots.length !== 1 ? 's' : ''}, {n} nodes
+          </span>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 border border-cyan-400" />
+              <span>Root</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded-full bg-amber border border-amber" />
+              <span>Union args</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="w-full min-h-[180px] flex-1 relative flex items-center justify-center">
+          <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="w-full h-full max-w-full max-h-full">
+            {edgeElements}
+            {Array.from({ length: n }, (_, i) => i).map((i) => {
+              const p = pos[i]
+              const isRoot = arr[i] === i
+              const isActive = i === activeI || i === activeJ
+              let nodeBg = isRoot ? 'rgba(34, 211, 238, 0.2)' : '#10141A'
+              let nodeStroke = isRoot ? '#22d3ee' : 'rgba(255, 255, 255, 0.3)'
+              let textColor = isRoot ? '#38bdf8' : 'var(--chalk)'
+              if (isActive) { nodeBg = 'rgba(245, 158, 11, 0.3)'; nodeStroke = '#f59e0b'; textColor = '#fbbf24' }
+              return (
+                <g key={`ds-node-${i}`}>
+                  <circle cx={p.x} cy={p.y} r={16} fill={nodeBg} stroke={nodeStroke} strokeWidth={isActive ? 3 : 2}
+                    className="transition-all duration-300 ease-out" />
+                  <text x={p.x} y={p.y + 4} fill={textColor} fontSize="11" textAnchor="middle"
+                    fontFamily="monospace" fontWeight="bold" className="pointer-events-none">
+                    {i}
+                  </text>
+                </g>
+              )
+            })}
+          </svg>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col h-full w-full relative min-h-0">
       {/* Stats & View Mode Toolbar inside canvas */}
@@ -1650,6 +1931,9 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
         {activeDataType === 'matrix_multiplication' && renderMatrixMultiplication()}
         {activeDataType === 'karatsuba_multiplication' && renderKaratsubaMultiplication()}
         {(activeDataType === 'heap_tree' || activeDataType === 'tree') && renderHeapTree()}
+        {activeDataType === 'segment_tree' && renderSegmentTree()}
+        {activeDataType === 'fenwick_tree' && renderFenwickTree()}
+        {activeDataType === 'disjoint_set' && renderDisjointSet()}
         {activeDataType === '1d_array' && (isInitialProcessing ? renderActive1DArray() : render1DArrayBoxes())}
         {activeDataType === '2d_matrix' && (isInitialProcessing ? renderActive2DMatrix() : render2DMatrix())}
         {activeDataType === 'graph' && renderGraph()}

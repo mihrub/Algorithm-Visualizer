@@ -342,15 +342,42 @@ class Tracer:
                 target_val = local_vars['arr']
                 data_type = 'heap_tree'
 
+            # 4b. Trie (nested-dict structure) — must be checked before the
+            # generic 'arr' fallback below, since trie-building code also
+            # keeps an unrelated static input list around in a variable
+            # named 'arr', which would otherwise always win and show a
+            # frozen, uninformative list instead of the trie actually being
+            # built.
+            elif 'trie' in local_vars and isinstance(local_vars['trie'], dict):
+                target_val = local_vars['trie']
+                data_type = 'object'
+
+            # 4c. Disjoint Set / Union-Find (parent-pointer array). The
+            # co-presence of a 'rank' array alongside 'arr' is unique to
+            # this algorithm in the registry, so it's safe to special-case:
+            # the parent-pointer array *is* an implicit forest (arr[i]==i
+            # means i is a root), which is far more informative rendered as
+            # trees than as a flat bar chart.
+            elif 'arr' in local_vars and 'rank' in local_vars and isinstance(local_vars.get('rank'), list):
+                target_val = local_vars['arr']
+                data_type = 'disjoint_set'
+
+            # 4d. Segment Tree / Fenwick Tree — same shadowing problem as
+            # trie above: both keep the original input around in 'arr'
+            # alongside their real working structure ('tree' / 'bit'), so
+            # these must also be checked before the generic 'arr' fallback
+            # or the build phase would show a frozen input array instead of
+            # the structure actually being built.
+            elif 'tree' in local_vars and isinstance(local_vars['tree'], list):
+                target_val = local_vars['tree']
+                data_type = 'segment_tree'
+            elif 'bit' in local_vars and isinstance(local_vars['bit'], list):
+                target_val = local_vars['bit']
+                data_type = 'fenwick_tree'
+
             # 5. Generic 1D Arrays
             elif 'arr' in local_vars:
                 target_val = local_vars['arr']
-                data_type = '1d_array'
-            elif 'bit' in local_vars:
-                target_val = local_vars['bit']
-                data_type = '1d_array'
-            elif 'tree' in local_vars and isinstance(local_vars['tree'], list):
-                target_val = local_vars['tree']
                 data_type = '1d_array'
             elif 'cover' in local_vars:
                 target_val = list(local_vars['cover'])
@@ -584,7 +611,7 @@ class Tracer:
                     u_val, v_val = local_vars['u'], local_vars['v']
                     w_val = f" (weight {local_vars['w']})" if 'w' in local_vars else ""
                     desc = f"Visiting edge {u_val} -> {v_val}{w_val}"
-                elif data_type == '1d_array' and isinstance(target_copy, list) and isinstance(self.prev_arr, list) and len(target_copy) == len(self.prev_arr):
+                elif data_type in ('1d_array', 'disjoint_set', 'fenwick_tree') and isinstance(target_copy, list) and isinstance(self.prev_arr, list) and len(target_copy) == len(self.prev_arr):
                     # Describe what actually changed by diffing the array
                     # itself, rather than guessing which local variable names
                     # hold the relevant indices. The old approach matched on

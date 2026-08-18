@@ -1420,7 +1420,7 @@ ALGORITHMS = [
         "code": PRIM_CODE,
         "cpp_code": PRIM_CPP,
         "pseudocode": PRIM_PSEUDO,
-        "pseudo_line_map": {8: 3, 11: 4, 16: 5},
+        "pseudo_line_map": {8: 3, 11: 4, 16: 5, 22: 6},
         "algorithm_desc": [
             "1. Initialize a tree with a single vertex, chosen arbitrarily from the graph.",
             "2. Grow the tree by one edge: of the edges that connect the tree to vertices not yet in the tree, find the minimum-weight edge, and transfer it to the tree.",
@@ -1507,7 +1507,7 @@ ALGORITHMS = [
         "code": N_QUEENS_CODE,
         "cpp_code": N_QUEENS_CPP,
         "pseudocode": N_QUEENS_PSEUDO,
-        "pseudo_line_map": {2: 2, 4: 3, 5: 4, 7: 7, 10: 9, 11: 10, 15: 11, 19: 12, 21: 15},
+        "pseudo_line_map": {2: 2, 4: 3, 5: 4, 9: 6, 10: 7, 19: 8, 20: 9, 21: 10, 22: 12, 23: 15},
         "algorithm_desc": [
             "1. Start in the leftmost column.",
             "2. If all queens are placed, return true.",
@@ -1609,7 +1609,7 @@ ALGORITHMS = [
         "code": FLOYD_WARSHALL_CODE,
         "cpp_code": FLOYD_WARSHALL_CPP,
         "pseudocode": FLOYD_WARSHALL_PSEUDO,
-        "pseudo_line_map": {10: 6, 13: 7, 17: 8},
+        "pseudo_line_map": {19: 5, 20: 6, 21: 7, 24: 8},
         "algorithm_desc": [
             "1. Create a 2D matrix representing distances between all pairs of vertices.",
             "2. Initialize the matrix with edge weights for connected vertices and infinity for unconnected vertices.",
@@ -1831,7 +1831,7 @@ void DFS(map<string, vector<string>>& graph, string start) {
 
 DFS(start):
     DFS_Visit(start)""",
-        "pseudo_line_map": {8: 1, 9: 2, 11: 3, 12: 4, 13: 5, 15: 7},
+        "pseudo_line_map": {8: 1, 9: 2, 11: 3, 12: 4, 13: 5, 15: 8},
     },
     {
         "id": "pre-order-traversal",
@@ -1893,7 +1893,7 @@ void PreOrder(map<string, vector<string>>& graph, string start) {
 
 PreOrder(start):
     PreOrder_Visit(start)""",
-        "pseudo_line_map": {13: 1, 14: 2, 15: 3, 16: 4, 17: 5, 18: 6, 20: 8},
+        "pseudo_line_map": {13: 1, 14: 2, 15: 3, 16: 4, 17: 5, 18: 6, 20: 9},
     },
     {
         "id": "in-order-traversal",
@@ -1974,7 +1974,7 @@ void InOrder(map<string, vector<string>>& graph, string start) {
 
 InOrder(start):
     InOrder_Visit(start)""",
-        "pseudo_line_map": {13: 1, 14: 2, 18: 5, 23: 7, 25: 8, 30: 11},
+        "pseudo_line_map": {13: 1, 14: 2, 18: 5, 21: 6, 23: 7, 25: 8, 28: 9, 30: 12},
     },
     {
         "id": "post-order-traversal",
@@ -2036,7 +2036,7 @@ void PostOrder(map<string, vector<string>>& graph, string start) {
 
 PostOrder(start):
     PostOrder_Visit(start)""",
-        "pseudo_line_map": {13: 1, 14: 2, 15: 3, 16: 4, 17: 5, 18: 6, 20: 8},
+        "pseudo_line_map": {13: 1, 14: 2, 15: 3, 16: 4, 17: 5, 18: 6, 20: 9},
     },
     {
         "id": "naive-string-matching",
@@ -2366,20 +2366,21 @@ return max(dp)""",
             last_finish = activities[i][1]
     return arr
 """,
-        "cpp_code": """int activitySelection(vector<int> start, vector<int> finish) {
+        "cpp_code": """vector<int> activitySelection(vector<int> start, vector<int> finish) {
     vector<pair<int, int>> activities;
     for(int i=0; i<start.size(); i++) activities.push_back({finish[i], start[i]});
     sort(activities.begin(), activities.end());
-    int count = 1, last_finish = activities[0].first;
+    vector<int> arr = {activities[0].second}; // Using arr to visualize selected
+    int last_finish = activities[0].first;
     for (int i = 1; i < activities.size(); i++) {
         if (activities[i].second >= last_finish) {
-            count++;
+            arr.push_back(activities[i].second);
             last_finish = activities[i].first;
         }
     }
-    return count;
+    return arr;
 }""",
-        "line_map": {5: 3, 7: 5, 8: 6, 9: 7, 11: 9, 12: 12},
+        "line_map": {5: 3, 6: 5, 7: 6, 8: 7, 9: 8, 10: 9, 11: 10, 12: 13},
         "algorithm_desc": ['1. Sort activities by their finish times in ascending order.', '2. Select the first activity (earliest finish time).', '3. For each remaining activity:', '  a. If its start time >= the finish time of the last selected activity, select it.', '  b. Otherwise, skip it.', '4. The greedy choice of earliest finish time guarantees the maximum number of non-overlapping activities.', 'Key Property: O(n log n) time (dominated by sorting). Classic greedy algorithm.'],
         "pseudocode": """Sort activities by finish time
 count = 1, last_finish = finish[0]
@@ -2619,7 +2620,7 @@ Union(i, j):
     if rank[root_i] < rank[root_j]: parent[root_i] = root_j
     else if rank[root_i] > rank[root_j]: parent[root_j] = root_i
     else: parent[root_j] = root_i; rank[root_i]++""",
-        "pseudo_line_map": {6: 1, 7: 2, 9: 4, 10: 6, 11: 7, 12: 8, 14: 9, 16: 10, 20: 11},
+        "pseudo_line_map": {6: 1, 7: 2, 8: 3, 9: 4, 10: 6, 11: 7, 12: 8, 14: 9, 16: 10, 20: 11},
     },
     {
         "id": "graph-coloring",
@@ -2784,7 +2785,7 @@ int kosarajuSCC(int V, vector<vector<int>>& graph) {
     }
     return count;
 }""",
-        "line_map": {10: 2, 12: 3, 13: 4, 14: 10, 15: 17, 19: 20, 25: 23, 35: 24, 39: 28, 41: 30, 46: 35},
+        "line_map": {10: 2, 12: 3, 13: 4, 14: 10, 19: 12, 25: 19, 26: 22, 35: 24, 39: 28, 40: 29, 41: 30, 46: 35},
         "algorithm_desc": ["1. Kosaraju's Algorithm: Perform DFS on the original graph, recording finish times.", '2. Create the transpose (reversed) graph.', '3. Process vertices in decreasing order of finish time, performing DFS on the transpose graph.', '4. Each DFS tree in step 3 forms one Strongly Connected Component (SCC).', 'Key Property: A maximal set of vertices where every vertex is reachable from every other vertex. O(V + E) time.'],
         "pseudocode": """1. Perform DFS on graph and push nodes to stack by finish time
 2. Reverse all edges in the graph
@@ -2793,7 +2794,7 @@ int kosarajuSCC(int V, vector<vector<int>>& graph) {
     if v not visited:
         DFS on reversed graph starting from v
         Output all reachable nodes as one SCC""",
-        "pseudo_line_map": {24: 2, 40: 4, 41: 5},
+        "pseudo_line_map": {24: 2, 39: 3, 40: 4, 41: 5},
     },
     {
         "id": "fenwick-tree",
@@ -2849,7 +2850,7 @@ Query(i):
         sum += bit[i]
         i -= i & (-i)
     return sum""",
-        "pseudo_line_map": {7: 1, 9: 2, 10: 3, 11: 4, 15: 5, 16: 7, 17: 8, 18: 9, 19: 10},
+        "pseudo_line_map": {7: 1, 9: 2, 10: 3, 11: 4, 13: 5, 16: 7, 17: 8, 18: 9, 19: 10},
     },
     {
         "id": "segment-tree",
@@ -3011,7 +3012,7 @@ While there is an augmenting path from source to sink in residual graph:
         residual[u][v] -= bottleneck
         residual[v][u] += bottleneck
 Return MaxFlow""",
-        "pseudo_line_map": {19: 5, 21: 6, 22: 7},
+        "pseudo_line_map": {19: 5, 21: 6, 22: 7, 34: 8},
     },
     {
         "id": "edmonds-karp",
@@ -3115,7 +3116,7 @@ While BFS finds an augmenting path from source to sink in residual graph:
         residual[u][v] -= path_flow
         residual[v][u] += path_flow
 Return MaxFlow""",
-        "pseudo_line_map": {39: 5, 44: 6, 45: 7},
+        "pseudo_line_map": {39: 5, 44: 6, 45: 7, 50: 8},
     },
     {
         "id": "trie",
@@ -3187,7 +3188,7 @@ Search(word):
         if char not in node.children: return false
         node = node.children[char]
     return node.is_end_of_word""",
-        "pseudo_line_map": {7: 2, 8: 3, 9: 4, 11: 6, 12: 7, 16: 10, 18: 11, 19: 12, 22: 13, 24: 14},
+        "pseudo_line_map": {7: 2, 8: 3, 9: 4, 10: 5, 11: 6, 12: 7, 16: 10, 18: 11, 19: 12, 22: 13, 24: 14},
     },
     {
         "id": "graham-scan",
@@ -3452,7 +3453,7 @@ Also check for collinear overlap cases""",
     } while (i != 0);
     return count&1;
 }""",
-        "line_map": {6: 1, 7: 2, 33: 4, 36: 6, 37: 7, 38: 8, 39: 9, 40: 10, 41: 12, 42: 13, 44: 14},
+        "line_map": {6: 1, 7: 2, 32: 3, 33: 4, 36: 6, 37: 7, 38: 8, 39: 9, 40: 10, 41: 12, 42: 13, 44: 14},
         "algorithm_desc": ['1. Cast a horizontal ray from the point to the right.', '2. Count the number of times the ray intersects the edges of the polygon.', '3. If the count is odd, the point is inside the polygon.', '4. If the count is even, the point is outside.', '5. Handle edge cases: point on an edge, ray passing through a vertex.', 'Key Property: O(n) where n is the number of polygon edges. Based on the Jordan Curve Theorem.'],
         "pseudocode": """Draw a horizontal ray to infinity from the point
 Count intersections with polygon edges
@@ -3499,7 +3500,7 @@ If count is odd, point is inside; if even, outside""",
         }
     }
 }""",
-        "line_map": {4: 2, 7: 3, 9: 4, 12: 5, 13: 6, 15: 7, 16: 8},
+        "line_map": {4: 2, 8: 3, 9: 4, 12: 5, 13: 6, 15: 7, 16: 8},
         "algorithm_desc": ['1. A vertex cover is a set of vertices such that every edge has at least one endpoint in the set.', '2. Minimum vertex cover is NP-hard. Approximation: for each uncovered edge (u, v), add both u and v to the cover.', '3. Exact backtracking approach: for each edge (u, v), branch on including u or v in the cover.', '  a. Remove covered edges and recurse on the remaining graph.', '  b. Return the smaller cover found.', 'Key Property: 2-approximation in O(V + E). Exact solution is O(2^k × (V + E)) where k is cover size.'],
         "pseudocode": """Initialize all vertices as not visited
 For each edge (u, v):
@@ -3507,7 +3508,7 @@ For each edge (u, v):
         Add both u and v to cover
         Mark u and v as visited
 Return cover""",
-        "pseudo_line_map": {9: 2, 10: 3, 13: 5, 16: 6},
+        "pseudo_line_map": {8: 2, 9: 3, 10: 4, 13: 5, 19: 6},
     },
     {
         "id": "tsp",
@@ -3579,7 +3580,7 @@ For mask = 1 to 2^N - 1:
                 If j is in mask and j != i:
                     dp[mask][i] = min(dp[mask][i], dp[mask - i][j] + dist[j][i])
 Return min(dp[all_visited][i] + dist[i][0])""",
-        "pseudo_line_map": {12: 1, 16: 2, 20: 5, 23: 7, 24: 8, 28: 9},
+        "pseudo_line_map": {12: 1, 16: 2, 18: 3, 19: 4, 20: 5, 22: 6, 23: 7, 24: 8, 28: 9},
     },
     {
         "id": "bucket-sort",
@@ -3607,19 +3608,25 @@ Return min(dp[all_visited][i] + dist[i][0])""",
     arr = res
     return arr
 """,
-        "cpp_code": """void bucketSort(vector<float>& arr) {
-    int n = arr.size();
-    vector<vector<float>> b(n);
-    for (int i = 0; i < n; i++) {
-        int bi = n * arr[i];
-        b[bi].push_back(arr[i]);
+        "cpp_code": """vector<int> bucketSort(vector<int>& arr) {
+    int minVal = *min_element(arr.begin(), arr.end());
+    int maxVal = *max_element(arr.begin(), arr.end());
+    int bucketCount = 5;
+    int bucketRange = max(1, (maxVal - minVal) / bucketCount + 1);
+    vector<vector<int>> buckets(bucketCount);
+    for (int num : arr) {
+        int idx = (num - minVal) / bucketRange;
+        idx = min(idx, bucketCount - 1);
+        buckets[idx].push_back(num);
     }
-    for (int i = 0; i < n; i++) sort(b[i].begin(), b[i].end());
-    int index = 0;
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < b[i].size(); j++) arr[index++] = b[i][j];
+    vector<int> res;
+    for (auto& b : buckets) {
+        sort(b.begin(), b.end());
+        for (int x : b) res.push_back(x);
     }
+    return res;
 }""",
+        "line_map": {9: 7, 10: 8, 11: 9, 12: 10, 13: 12, 14: 13, 15: 14, 16: 15, 17: 17},
         "algorithm_desc": ['1. Create n empty buckets (lists) for values in range [0, 1).', '2. Distribute each element into the appropriate bucket based on its value: bucket index = floor(n * element).', '3. Sort each individual bucket (typically using insertion sort).', '4. Concatenate all sorted buckets in order to produce the final sorted array.', 'Key Property: O(n + k) average time when input is uniformly distributed. Not comparison-based.'],
         "pseudocode": """Create n empty buckets
 For each element x in arr:
@@ -3627,6 +3634,7 @@ For each element x in arr:
 For each bucket b:
     sort b
 Concatenate all buckets into arr""",
+        "pseudo_line_map": {9: 2, 14: 4, 15: 5},
     },
     {
         "id": "min-max-finding",
@@ -4256,7 +4264,7 @@ return dp[1][n]""",
     }
     return false;
 }""",
-        "line_map": {7: 1, 16: 3, 19: 4, 20: 5, 21: 6, 22: 7, 24: 8, 28: 11},
+        "line_map": {9: 1, 16: 3, 19: 4, 20: 5, 21: 6, 22: 7, 24: 8, 28: 11},
         "algorithm_desc": ['1. A Hamiltonian cycle visits every vertex exactly once and returns to the starting vertex.', '2. Start from vertex 0. Maintain a path array.', '3. Try adding each unvisited adjacent vertex to the path:', '  a. If the vertex is valid (adjacent to the last vertex in path, not yet visited), add it.', '  b. Recursively try to extend the path.', '  c. If all vertices are included and the last vertex is adjacent to the first, a cycle is found.', '  d. If recursion fails, remove the vertex (backtrack).', 'Key Property: NP-complete. Backtracking with O(n!) worst-case exploration.'],
         "pseudocode": """path[0] = 0
 hamCycle(pos):
@@ -4267,7 +4275,7 @@ hamCycle(pos):
             if hamCycle(pos+1): return true
             path[pos] = -1
     return false""",
-        "pseudo_line_map": {7: 1, 14: 2, 16: 3, 19: 4, 20: 5, 21: 6, 22: 7, 24: 8, 28: 9},
+        "pseudo_line_map": {7: 1, 11: 3, 19: 4, 20: 5, 21: 6, 22: 7, 24: 8, 28: 9},
     },
     {
         "id": "branch-and-bound-knapsack",
@@ -4308,40 +4316,62 @@ hamCycle(pos):
     knapsack_bb(0, 0, 0)
     return max_profit
 """,
-        "cpp_code": """struct Node {
-    int level, profit, weight;
-    float bound;
-};
-int knapsackBranchAndBound(int W, vector<Item>& arr, int n) {
-    sort(arr.begin(), arr.end(), cmp);
-    queue<Node> Q;
-    Node u, v;
-    u.level = -1; u.profit = u.weight = 0;
-    Q.push(u);
-    int maxProfit = 0;
-    while (!Q.empty()) {
-        u = Q.front(); Q.pop();
-        if (u.level == n - 1) continue;
-        v.level = u.level + 1;
-        v.weight = u.weight + arr[v.level].weight;
-        v.profit = u.profit + arr[v.level].value;
-        if (v.weight <= W && v.profit > maxProfit) maxProfit = v.profit;
-        v.bound = bound(v, n, W, arr);
-        if (v.bound > maxProfit) Q.push(v);
-        v.weight = u.weight; v.profit = u.profit;
-        v.bound = bound(v, n, W, arr);
-        if (v.bound > maxProfit) Q.push(v);
+        "cpp_code": """struct Item { int weight; double value; };
+
+double bound(int i, int w, double p, int n, int W, vector<Item>& items) {
+    if (w >= W) return 0;
+    double p_bound = p;
+    int j = i, total_w = w;
+    while (j < n && total_w + items[j].weight <= W) {
+        total_w += items[j].weight;
+        p_bound += items[j].value;
+        j++;
     }
-    return maxProfit;
+    if (j < n) p_bound += (W - total_w) * (items[j].value / (double)items[j].weight);
+    return p_bound;
+}
+
+double maxProfit = 0;
+
+void knapsackBB(int i, int w, double p, int n, int W, vector<Item>& items) {
+    if (w <= W && p > maxProfit) maxProfit = p;
+    if (i == n) return;
+    if (bound(i, w, p, n, W, items) > maxProfit) {
+        knapsackBB(i + 1, w + items[i].weight, p + items[i].value, n, W, items);
+        knapsackBB(i + 1, w, p, n, W, items);
+    }
 }""",
+        "line_map": {10: 3, 11: 4, 12: 5, 13: 6, 15: 7, 16: 8, 17: 9, 18: 10, 20: 12, 21: 13, 22: 18, 24: 19, 26: 20, 27: 21, 28: 22, 29: 23},
         "algorithm_desc": ['1. Branch and Bound is an optimization of backtracking for maximization/minimization problems.', '2. Sort items by value-to-weight ratio in descending order.', '3. Use a priority queue (or DFS) to explore nodes of the decision tree:', '  a. At each node, decide to include or exclude the current item.', '  b. Compute an upper bound (using fractional knapsack greedy) for the remaining items.', '  c. If the upper bound is less than the current best solution, prune the branch.', '4. Track the maximum profit found across all explored branches.', 'Key Property: Pruning dramatically reduces search space. Practical for medium-sized inputs.'],
-        "pseudocode": """Queue Q; push root node with 0 profit and 0 weight
-While Q is not empty:
-    Pop node u
-    For each child v (include/exclude next item):
-        Calculate v.weight, v.profit, v.bound
-        If v.weight <= W and v.profit > max_profit: max_profit = v.profit
-        If v.bound > max_profit: Q.push(v)""",
+        "pseudocode": """procedure bound(i, w, p, items, W, n)
+    if w >= W then return 0
+    end if
+    pBound = p
+    j = i
+    totalWeight = w
+    while j < n and totalWeight + items[j].weight <= W do
+        totalWeight = totalWeight + items[j].weight
+        pBound = pBound + items[j].value
+        j = j + 1
+    end while
+    if j < n then
+        pBound = pBound + (W - totalWeight) * (items[j].value / items[j].weight)
+    end if
+    return pBound
+end procedure
+
+procedure knapsackBB(i, w, p, items, W, n)
+    if w <= W and p > maxProfit then
+        maxProfit = p
+    end if
+    if i == n then return
+    end if
+    if bound(i, w, p, items, W, n) > maxProfit then
+        knapsackBB(i + 1, w + items[i].weight, p + items[i].value, items, W, n)
+        knapsackBB(i + 1, w, p, items, W, n)
+    end if
+end procedure""",
+        "pseudo_line_map": {10: 1, 11: 2, 12: 4, 13: 5, 14: 6, 15: 7, 16: 8, 17: 9, 18: 10, 19: 12, 20: 13, 21: 15, 22: 18, 24: 19, 25: 20, 26: 22, 27: 24, 28: 25, 29: 26},
     },
     {
         "id": "minimum-cut",
@@ -4406,27 +4436,61 @@ While Q is not empty:
                 cut_edges.append((u, v))
     return cut_edges
 """,
-        "cpp_code": """void minCut(vector<vector<int>>& graph, int s, int t) {
-    int u, v;
-    vector<vector<int>> rGraph = graph;
-    int parent[V];
-    while (bfs(rGraph, s, t, parent)) {
+        "cpp_code": """bool bfs(map<string, map<string, int>>& residual, string source, string sink, map<string, string>& parent) {
+    set<string> visited; visited.insert(source);
+    queue<string> q; q.push(source);
+    parent[source] = "";
+    while (!q.empty()) {
+        string u = q.front(); q.pop();
+        for (auto& kv : residual[u]) {
+            string v = kv.first; int cap = kv.second;
+            if (cap > 0 && !visited.count(v)) {
+                visited.insert(v); parent[v] = u; q.push(v);
+                if (v == sink) return true;
+            }
+        }
+    }
+    return false;
+}
+
+vector<pair<string, string>> minCut(map<string, map<string, int>>& graph, string source, string sink) {
+    map<string, map<string, int>> residual;
+    for (auto& uKv : graph) {
+        string u = uKv.first;
+        for (auto& vKv : uKv.second) {
+            string v = vKv.first; int cap = vKv.second;
+            residual[u][v] = cap;
+            if (!residual[v].count(u)) residual[v][u] = 0;
+        }
+    }
+    map<string, string> parent;
+    while (bfs(residual, source, sink, parent)) {
         int path_flow = INT_MAX;
-        for (v = t; v != s; v = parent[v]) {
-            u = parent[v]; path_flow = min(path_flow, rGraph[u][v]);
+        for (string v = sink; v != source; v = parent[v]) {
+            path_flow = min(path_flow, residual[parent[v]][v]);
         }
-        for (v = t; v != s; v = parent[v]) {
-            u = parent[v]; rGraph[u][v] -= path_flow; rGraph[v][u] += path_flow;
-        }
-    }
-    bool visited[V]; memset(visited, false, sizeof(visited));
-    dfs(rGraph, s, visited);
-    for (int i = 0; i < V; i++) {
-        for (int j = 0; j < V; j++) {
-            if (visited[i] && !visited[j] && graph[i][j]) cout << i << " - " << j << endl;
+        for (string v = sink; v != source; v = parent[v]) {
+            residual[parent[v]][v] -= path_flow;
+            residual[v][parent[v]] += path_flow;
         }
     }
+    set<string> visited; visited.insert(source);
+    queue<string> q2; q2.push(source);
+    while (!q2.empty()) {
+        string u = q2.front(); q2.pop();
+        for (auto& kv : residual[u]) {
+            if (kv.second > 0 && !visited.count(kv.first)) { visited.insert(kv.first); q2.push(kv.first); }
+        }
+    }
+    vector<pair<string, string>> cut_edges;
+    for (auto& u : visited) {
+        for (auto& kv : graph[u]) {
+            if (!visited.count(kv.first)) cut_edges.push_back({u, kv.first});
+        }
+    }
+    return cut_edges;
 }""",
+        "line_map": {22: 2, 23: 3, 24: 4, 25: 5, 26: 6, 27: 7, 28: 9, 29: 10, 30: 11, 31: 15, 33: 28, 35: 30, 36: 31, 38: 32, 39: 34, 41: 36, 42: 39, 45: 41, 46: 42, 47: 43, 48: 44, 50: 47, 51: 48, 52: 49, 53: 50, 55: 53},
         "algorithm_desc": ['1. A minimum cut partitions the graph into two sets S and T (source in S, sink in T) minimizing the total capacity of edges crossing the cut.', '2. By the Max-Flow Min-Cut Theorem: the value of the maximum flow equals the capacity of the minimum cut.', '3. Compute the max flow using Ford-Fulkerson/Edmonds-Karp.', '4. In the final residual graph, perform BFS/DFS from the source. Reachable vertices form S, the rest form T.', '5. Edges from S to T in the original graph constitute the minimum cut.', 'Key Property: Direct consequence of max-flow computation. Same time complexity as the flow algorithm used.'],
         "pseudocode": """Run Edmonds-Karp to compute max flow residual graph
 Find all nodes reachable from source in residual graph (Set S)
@@ -4458,9 +4522,11 @@ Minimum cut edges are (u, v) where u in S and v not in S""",
     bron_kerbosch(set(), nodes, set())
     return max_clique
 """,
-        "cpp_code": """void bronKerbosch(set<int>& R, set<int>& P, set<int>& X, vector<set<int>>& graph) {
+        "cpp_code": """set<int> maxClique;
+
+void bronKerbosch(set<int>& R, set<int>& P, set<int>& X, vector<set<int>>& graph) {
     if (P.empty() && X.empty()) {
-        // R is a maximal clique
+        if (R.size() > maxClique.size()) maxClique = R;
         return;
     }
     set<int> P_copy = P;
@@ -4473,6 +4539,7 @@ Minimum cut edges are (u, v) where u in S and v not in S""",
         P.erase(v); X.insert(v);
     }
 }""",
+        "line_map": {6: 3, 8: 4, 9: 5, 11: 6, 15: 12, 16: 15},
         "algorithm_desc": ['1. A clique is a subset of vertices where every pair is connected by an edge.', '2. Finding the maximum clique is NP-hard.', '3. Backtracking approach: try adding each vertex to the current clique:', '  a. Check if the vertex is adjacent to all vertices already in the clique.', '  b. If yes, add it and recurse to try extending the clique.', '  c. Track the largest clique found.', '  d. Backtrack and try the next vertex.', 'Key Property: NP-complete (decision version). Exponential worst case.'],
         "pseudocode": """BronKerbosch(R, P, X):
     if P and X are empty: report R as a maximal clique
@@ -4480,6 +4547,7 @@ Minimum cut edges are (u, v) where u in S and v not in S""",
         BronKerbosch(R + {v}, P intersect N(v), X intersect N(v))
         P = P - {v}
         X = X + {v}""",
+        "pseudo_line_map": {6: 1, 8: 2, 12: 3, 14: 4, 15: 5, 16: 6},
     },
     {
         "id": "independent-set",
@@ -4507,11 +4575,36 @@ Minimum cut edges are (u, v) where u in S and v not in S""",
                 max_ind_set = subset
     return max_ind_set
 """,
-        "cpp_code": """vector<int> maxIndependentSet(map<string, vector<string>>& graph) {
-    // Complement of Maximum Clique in Complement Graph
-    // Or brute force bitmask search for max independent set
-    return {};
+        "cpp_code": """bool isIndependent(vector<string>& subset, map<string, vector<string>>& graph) {
+    for (auto& u : subset) {
+        for (auto& v : subset) {
+            if (u != v) {
+                for (auto& nb : graph[u]) {
+                    if (nb == v) return false;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+vector<string> maxIndependentSet(map<string, vector<string>>& graph) {
+    vector<string> nodes;
+    for (auto& kv : graph) nodes.push_back(kv.first);
+    int n = nodes.size();
+    vector<string> maxIndSet;
+    for (int mask = 0; mask < (1 << n); mask++) {
+        vector<string> subset;
+        for (int i = 0; i < n; i++) {
+            if (mask & (1 << i)) subset.push_back(nodes[i]);
+        }
+        if (isIndependent(subset, graph)) {
+            if (subset.size() > maxIndSet.size()) maxIndSet = subset;
+        }
+    }
+    return maxIndSet;
 }""",
+        "line_map": {8: 2, 9: 3, 10: 4, 12: 11, 13: 19, 14: 21, 15: 22, 16: 24, 18: 28},
         "algorithm_desc": ['1. An independent set is a set of vertices where no two are adjacent.', '2. Maximum independent set is NP-hard (complement of minimum vertex cover).', '3. Backtracking approach: for each vertex, decide to include or exclude it.', '  a. If included, remove all its neighbors from consideration.', '  b. Recurse on the remaining graph.', '  c. Track the largest set found.', 'Key Property: On a graph with n vertices, |Max Independent Set| + |Min Vertex Cover| = n.'],
         "pseudocode": """For each subset of vertices in G:
     If no two vertices in subset share an edge:
@@ -4519,6 +4612,7 @@ Minimum cut edges are (u, v) where u in S and v not in S""",
             max_size = size(subset)
 Return largest independent set
 """,
+        "pseudo_line_map": {8: 1, 15: 3, 17: 4, 18: 5},
     }
 ]
 
