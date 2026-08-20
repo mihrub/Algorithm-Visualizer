@@ -17,6 +17,24 @@ class Tracer:
         self.swaps = 0
         self.prev_arr = copy.deepcopy(input_data)
         self.call_stack = []
+        # Sticky "last known good" raw (unsanitized) values for structures
+        # that are lists-of-lists — hull and pts/points are both lists of
+        # [x, y] pairs, and _extract_locals() below deliberately strips any
+        # such nested-list local out of what it stores per call-stack frame
+        # (it only keeps flat scalars/lists, to keep the Call Stack panel
+        # readable). That's fine for the Call Stack panel, but it means any
+        # fallback that re-derives hull/points by searching back through
+        # self.call_stack can never find them — they were never stored.
+        # Concretely: whenever execution is inside a small helper like
+        # side()/ccw()/distanceFromLine() that doesn't itself reference
+        # hull or pts, every such fallback silently produced hull=[] and
+        # the untouched full point set instead of current progress, so the
+        # convex-hull visualization flickered between correct and wrong
+        # every time it stepped through one of these (very frequently
+        # called) helpers. These two fields are updated directly from the
+        # *raw* frame locals (see below), bypassing that sanitization.
+        self._last_hull_raw = None
+        self._last_pts_raw = None
         self.record_steps = record_steps
         self.max_steps = max_steps
         self.truncated = False
@@ -118,6 +136,19 @@ class Tracer:
                         isinstance(v[0], (list, tuple)) and len(v[0]) == 2 and
                         all(isinstance(x, (int, float)) for x in v[0]))
 
+            # Keep the sticky hull/points cache current whenever *this*
+            # frame's raw locals actually have them (see __init__ for why
+            # this can't be recovered later from self.call_stack). An empty
+            # hull is a legitimate, common state (right at the start), so
+            # it's cached too — only a totally absent/non-list value is
+            # skipped, to avoid overwriting real progress with nothing.
+            raw_hull = local_vars.get('hull')
+            if isinstance(raw_hull, (list, set)):
+                self._last_hull_raw = list(raw_hull) if isinstance(raw_hull, set) else raw_hull
+            raw_pts = local_vars.get('pts') if local_vars.get('pts') is not None else local_vars.get('points')
+            if _is_coord_list(raw_pts):
+                self._last_pts_raw = raw_pts
+
             # Helper: normalize graph adjacency to dict-of-dicts format for edges
             # Handles both {"A": {"B": 10}} and {"A": ["B", "C"]} patterns
             def _normalize_graph_edges(g):
@@ -147,66 +178,35 @@ class Tracer:
                 return False
 
             def _get_callstack_points():
-                for sf in self.call_stack:
-                    slocals = sf.get("locals", {})
-                    pts = slocals.get('pts') or slocals.get('points') or slocals.get('sub_pts') or slocals.get('pts_set')
-                    hull = slocals.get('hull') or []
-                    if isinstance(hull, set): hull = list(hull)
-                    if _is_coord_list(pts) or _is_coord_list(hull):
-                        return {
-                            "points": pts if _is_coord_list(pts) else [],
-                            "hull": hull or [],
-                            "left": slocals.get('left') or local_vars.get('left'),
-                            "right": slocals.get('right') or local_vars.get('right'),
-                            "A": slocals.get('A') or local_vars.get('A'),
-                            "B": slocals.get('B') or local_vars.get('B'),
-                            "C": slocals.get('C') or local_vars.get('C') or local_vars.get('curr') or local_vars.get('farthest'),
-                            "upper": slocals.get('upper') or local_vars.get('upper') or [],
-                            "lower": slocals.get('lower') or local_vars.get('lower') or []
-                        }
-                # Check initial input_data or root frame
-                inp_pts = None
-                if isinstance(self.input_data, dict):
-                    inp_pts = self.input_data.get('points') or self.input_data.get('pts')
-                elif isinstance(self.input_data, list) and _is_coord_list(self.input_data):
-                    inp_pts = self.input_data
-                if _is_coord_list(inp_pts):
-                    return {
-                        "points": inp_pts,
-                        "hull": local_vars.get('hull', []),
-                        "left": local_vars.get('left'),
-                        "right": local_vars.get('right'),
-                        "A": local_vars.get('A'),
-                        "B": local_vars.get('B'),
-                        "C": local_vars.get('C') or local_vars.get('farthest'),
-                        "upper": local_vars.get('upper', []),
-                        "lower": local_vars.get('lower', [])
-                    }
-
-                # Check if function or scope is geometry/hull (A, B, P, left, right point pairs)
-                fn_names = [sf.get('func_name') for sf in self.call_stack]
-                if any(fn in fn_names for fn in ('side', 'distanceFromLine', 'findHull', 'orientation', 'ccw', 'polar_angle', 'grahamScan', 'jarvisMarch', 'quickHull')) or 'hull' in self.code_str:
-                    pts_collected = []
-                    for sf in self.call_stack:
-                        for val in sf.get('locals', {}).values():
-                            if isinstance(val, list) and len(val) == 2 and isinstance(val[0], (int, float)) and isinstance(val[1], (int, float)):
-                                if val not in pts_collected:
-                                    pts_collected.append(val)
-                    if not pts_collected:
-                        pts_collected = [[0, 3], [1, 1], [2, 2], [4, 4], [0, 0]]
-                    return {
-                        "points": pts_collected,
-                        "hull": local_vars.get('hull', []),
-                        "left": local_vars.get('left'),
-                        "right": local_vars.get('right'),
-                        "A": local_vars.get('A'),
-                        "B": local_vars.get('B'),
-                        "C": local_vars.get('C') or local_vars.get('farthest'),
-                        "upper": local_vars.get('upper', []),
-                        "lower": local_vars.get('lower', [])
-                    }
-
-                return None
+                # self._last_hull_raw / self._last_pts_raw are kept current
+                # from *raw* frame locals every line event (see above) —
+                # searching self.call_stack here instead doesn't work, since
+                # the sanitized copy stored there never has hull/pts at all
+                # (see the comment on those fields in __init__).
+                hull = self._last_hull_raw if self._last_hull_raw is not None else []
+                pts = self._last_pts_raw
+                if not _is_coord_list(pts):
+                    if isinstance(self.input_data, dict):
+                        pts = self.input_data.get('points') or self.input_data.get('pts')
+                    elif isinstance(self.input_data, list) and _is_coord_list(self.input_data):
+                        pts = self.input_data
+                if not (_is_coord_list(pts) or _is_coord_list(hull)):
+                    return None
+                return {
+                    "points": pts if _is_coord_list(pts) else [],
+                    "hull": hull,
+                    "left": local_vars.get('left'),
+                    "right": local_vars.get('right'),
+                    # See the matching fallback in the Points/Convex Hull
+                    # branch below — ccw(p1, p2, p3) (Graham Scan, Jarvis
+                    # March) is its own tiny frame with no hull/points of
+                    # its own, so calls to it are handled here instead.
+                    "A": local_vars.get('A') if local_vars.get('A') is not None else local_vars.get('p1'),
+                    "B": local_vars.get('B') if local_vars.get('B') is not None else local_vars.get('p2'),
+                    "C": local_vars.get('C') or local_vars.get('curr') or local_vars.get('farthest') or local_vars.get('p3'),
+                    "upper": local_vars.get('upper') or [],
+                    "lower": local_vars.get('lower') or []
+                }
 
             def _get_callstack_graph():
                 for sf in reversed(self.call_stack):
@@ -223,7 +223,17 @@ class Tracer:
                 return None
             
             # 1. Matrix Multiplication (Strassen) & Karatsuba
-            if ('A' in local_vars and 'B' in local_vars) or ('strassen' in self.code_str or 'strassen2_2' in self.code_str):
+            # Guard: check A/B actually look like matrices (list-of-lists),
+            # not just "any two variables named A and B" — quick-hull's
+            # findHull(points, A, B) also has parameters literally named A
+            # and B (the current baseline's two endpoints, each a flat
+            # [x, y] point), which were matching this branch and hijacking
+            # every line inside findHull into the matrix-multiplication view
+            # instead of the points/hull view.
+            def _looks_like_matrix(v):
+                return isinstance(v, list) and len(v) > 0 and isinstance(v[0], list)
+            if (('A' in local_vars and 'B' in local_vars and (_looks_like_matrix(local_vars.get('A')) or _looks_like_matrix(local_vars.get('B'))))
+                    or ('strassen' in self.code_str or 'strassen2_2' in self.code_str)):
                 A_mat = local_vars.get('A')
                 B_mat = local_vars.get('B')
                 if not (isinstance(A_mat, list) and A_mat and isinstance(A_mat[0], list)):
@@ -273,7 +283,15 @@ class Tracer:
             elif 'hull' in local_vars or 'pts' in local_vars or 'points' in local_vars:
 
                 pts_list = local_vars.get('pts') or local_vars.get('points') or local_vars.get('sub_pts') or local_vars.get('pts_set') or []
-                hull_list = local_vars.get('hull') or []
+                hull_list = local_vars.get('hull')
+                if hull_list is None:
+                    # This specific frame doesn't reference `hull` at all
+                    # (e.g. findHull's own points/A/B params without hull
+                    # itself, on a Python version/pattern where it isn't
+                    # captured) — use the sticky cache rather than showing
+                    # an empty hull for a step where nothing really changed.
+                    hull_list = self._last_hull_raw
+                hull_list = hull_list or []
                 if isinstance(hull_list, set):
                     hull_list = list(hull_list)
                 if not _is_coord_list(pts_list):
@@ -285,9 +303,14 @@ class Tracer:
                     "hull": hull_list,
                     "left": local_vars.get('left'),
                     "right": local_vars.get('right'),
-                    "A": local_vars.get('A'),
-                    "B": local_vars.get('B'),
-                    "C": local_vars.get('C') or local_vars.get('curr') or local_vars.get('farthest'),
+                    # Graham Scan and Jarvis March both test turns via
+                    # ccw(p1, p2, p3) rather than quick-hull's A/B/C — fall
+                    # back to those so the "current line being tested"
+                    # indicator works for them too, instead of always
+                    # showing nothing.
+                    "A": local_vars.get('A') if local_vars.get('A') is not None else local_vars.get('p1'),
+                    "B": local_vars.get('B') if local_vars.get('B') is not None else local_vars.get('p2'),
+                    "C": local_vars.get('C') or local_vars.get('curr') or local_vars.get('farthest') or local_vars.get('p3'),
                     "upper": local_vars.get('upper') or local_vars.get('set1') or [],
                     "lower": local_vars.get('lower') or local_vars.get('set2') or []
                 }
@@ -468,14 +491,14 @@ class Tracer:
                     if _is_coord_list(raw_pts):
                         target_val = {
                             "points": raw_pts,
-                            "hull": [],
-                            "left": None,
-                            "right": None,
-                            "A": None,
-                            "B": None,
-                            "C": None,
-                            "upper": [],
-                            "lower": []
+                            "hull": self._last_hull_raw or [],
+                            "left": local_vars.get('left'),
+                            "right": local_vars.get('right'),
+                            "A": local_vars.get('A'),
+                            "B": local_vars.get('B'),
+                            "C": local_vars.get('C') or local_vars.get('farthest'),
+                            "upper": local_vars.get('upper') or [],
+                            "lower": local_vars.get('lower') or []
                         }
                         data_type = 'points'
 
@@ -484,14 +507,14 @@ class Tracer:
                 if _is_coord_list(raw_pts):
                     target_val = {
                         "points": raw_pts,
-                        "hull": [],
-                        "left": None,
-                        "right": None,
-                        "A": None,
-                        "B": None,
-                        "C": None,
-                        "upper": [],
-                        "lower": []
+                        "hull": self._last_hull_raw or [],
+                        "left": local_vars.get('left'),
+                        "right": local_vars.get('right'),
+                        "A": local_vars.get('A'),
+                        "B": local_vars.get('B'),
+                        "C": local_vars.get('C') or local_vars.get('farthest'),
+                        "upper": local_vars.get('upper') or [],
+                        "lower": local_vars.get('lower') or []
                     }
                     data_type = 'points'
 

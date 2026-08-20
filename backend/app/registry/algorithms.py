@@ -1746,7 +1746,6 @@ ALGORITHMS = [
     visited = set([start])
     queue = [start]
     path = []
-    dist = {}
     
     while queue:
         u = queue.pop(0)
@@ -1772,7 +1771,7 @@ ALGORITHMS = [
         }
     }
 }""",
-        "line_map": {4: 1, 5: 4, 6: 5, 10: 6, 11: 8, 13: 9, 14: 10, 15: 11},
+        "line_map": {4: 1, 5: 4, 6: 5, 9: 6, 10: 8, 12: 9, 13: 10, 14: 11},
         "algorithm_desc": ['1. Start from a source node. Mark it as visited and enqueue it.', '2. While the queue is not empty:', '  a. Dequeue a node u from the front of the queue.', '  b. For each neighbor v of u that has not been visited:', '    - Mark v as visited and enqueue v.', '3. BFS explores all nodes at distance d before distance d+1 (level-order traversal).', 'Key Property: Finds the shortest path in unweighted graphs. O(V + E) time.'],
         "pseudocode": """Q = new Queue()
 Q.enqueue(start)
@@ -1783,7 +1782,7 @@ while Q is not empty:
         if v is not in visited:
             visited.add(v)
             Q.enqueue(v)""",
-        "pseudo_line_map": {5: 3, 13: 6, 14: 7, 15: 8},
+        "pseudo_line_map": {5: 3, 12: 6, 13: 7, 14: 8},
     },
     {
         "id": "dfs",
@@ -2100,7 +2099,6 @@ return -1""",
     graph = params.get("graph") if (isinstance(params, dict) and isinstance(params.get("graph"), dict)) else {"0": {"1": 10, "2": 3}, "1": {"2": 1}, "2": {}}
     visited = set()
     path = []
-    dist = {}
     stack = []
     
     def dfs(u):
@@ -2134,7 +2132,7 @@ vector<string> topSort(map<string, vector<string>> graph) {
     reverse(stack.begin(), stack.end());
     return stack;
 }""",
-        "line_map": {9: 1, 10: 2, 12: 3, 13: 4, 15: 6, 17: 12, 18: 13, 21: 16},
+        "line_map": {8: 1, 9: 2, 11: 3, 12: 4, 14: 6, 16: 12, 17: 13, 20: 16},
         "algorithm_desc": ['1. Only applicable to Directed Acyclic Graphs (DAGs).', '2. Perform DFS from each unvisited vertex.', '3. After all descendants of a vertex are fully explored (DFS post-order), push it onto a stack.', '4. Pop all vertices from the stack to get the topological order.', 'Key Property: For every directed edge u → v, u appears before v in the ordering. O(V + E) time.'],
         "pseudocode": """dfs(u):
     visited.add(u)
@@ -2146,7 +2144,7 @@ topSort():
     for each vertex v:
         if v not in visited: dfs(v)
     return stack.reverse()""",
-        "pseudo_line_map": {9: 1, 10: 2, 12: 3, 13: 4, 15: 5, 18: 9, 21: 10},
+        "pseudo_line_map": {8: 1, 9: 2, 11: 3, 12: 4, 14: 5, 17: 9, 20: 10},
     },
     {
         "id": "coin-change",
@@ -2708,7 +2706,6 @@ solve(v_idx):
     visited = set()
     stack = []
     path = []
-    dist = {}
     
     def fill_order(u):
         visited.add(u)
@@ -2785,7 +2782,7 @@ int kosarajuSCC(int V, vector<vector<int>>& graph) {
     }
     return count;
 }""",
-        "line_map": {10: 2, 12: 3, 13: 4, 14: 10, 19: 12, 25: 19, 26: 22, 35: 24, 39: 28, 40: 29, 41: 30, 46: 35},
+        "line_map": {9: 2, 11: 3, 12: 4, 13: 10, 18: 12, 24: 19, 25: 22, 34: 24, 38: 28, 39: 29, 40: 30, 45: 35},
         "algorithm_desc": ["1. Kosaraju's Algorithm: Perform DFS on the original graph, recording finish times.", '2. Create the transpose (reversed) graph.', '3. Process vertices in decreasing order of finish time, performing DFS on the transpose graph.', '4. Each DFS tree in step 3 forms one Strongly Connected Component (SCC).', 'Key Property: A maximal set of vertices where every vertex is reachable from every other vertex. O(V + E) time.'],
         "pseudocode": """1. Perform DFS on graph and push nodes to stack by finish time
 2. Reverse all edges in the graph
@@ -2794,7 +2791,7 @@ int kosarajuSCC(int V, vector<vector<int>>& graph) {
     if v not visited:
         DFS on reversed graph starting from v
         Output all reachable nodes as one SCC""",
-        "pseudo_line_map": {24: 2, 39: 3, 40: 4, 41: 5},
+        "pseudo_line_map": {23: 2, 38: 3, 39: 4, 40: 5},
     },
     {
         "id": "fenwick-tree",
