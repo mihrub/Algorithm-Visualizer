@@ -35,6 +35,12 @@ class Tracer:
         # *raw* frame locals (see below), bypassing that sanitization.
         self._last_hull_raw = None
         self._last_pts_raw = None
+        # Same idea, for graph search algorithms (independent-set, clique-
+        # problem) whose "best answer found so far" variable (max_ind_set,
+        # max_clique, ...) isn't visible from small nested-helper frames
+        # like is_independent()'s own inner loop — without this it flickers
+        # to empty every time execution dips into one of those helpers.
+        self._last_result_raw = None
         self.record_steps = record_steps
         self.max_steps = max_steps
         self.truncated = False
@@ -148,6 +154,9 @@ class Tracer:
             raw_pts = local_vars.get('pts') if local_vars.get('pts') is not None else local_vars.get('points')
             if _is_coord_list(raw_pts):
                 self._last_pts_raw = raw_pts
+            raw_result = local_vars.get('max_ind_set') if local_vars.get('max_ind_set') is not None else local_vars.get('max_clique')
+            if isinstance(raw_result, (list, set)):
+                self._last_result_raw = list(raw_result) if isinstance(raw_result, set) else raw_result
 
             # Helper: normalize graph adjacency to dict-of-dicts format for edges
             # Handles both {"A": {"B": 10}} and {"A": ["B", "C"]} patterns
@@ -351,12 +360,24 @@ class Tracer:
                 data_type = 'graph'
             elif 'graph' in local_vars and _is_graph_adjacency(local_vars['graph']):
                 raw_graph = local_vars['graph']
+                # Fallbacks for search algorithms that build up a candidate
+                # node set under their own name instead of 'visited'/
+                # 'result' — without these, independent-set (subset /
+                # max_ind_set) and clique-problem (bron_kerbosch's r / 
+                # max_clique) have no highlighting hook at all, so the
+                # graph just sits static for the algorithm's entire run.
+                visited_val = local_vars.get('visited')
+                if not visited_val:
+                    visited_val = local_vars.get('subset') or local_vars.get('r')
+                result_val = local_vars.get('result')
+                if not result_val:
+                    result_val = local_vars.get('max_ind_set') or local_vars.get('max_clique') or self._last_result_raw
                 target_val = {
                     "edges": _normalize_graph_edges(raw_graph),
                     "mst": local_vars.get('mst', []),
-                    "visited": list(local_vars.get('visited', [])) if isinstance(local_vars.get('visited'), (set, list)) else [],
+                    "visited": list(visited_val) if isinstance(visited_val, (set, list)) else [],
                     "path": local_vars.get('path', []) if isinstance(local_vars.get('path'), list) else [],
-                    "result": list(local_vars.get('result', [])) if isinstance(local_vars.get('result'), list) else []
+                    "result": list(result_val) if isinstance(result_val, (set, list)) else []
                 }
                 data_type = 'graph'
 
@@ -397,6 +418,33 @@ class Tracer:
             elif 'bit' in local_vars and isinstance(local_vars['bit'], list):
                 target_val = local_vars['bit']
                 data_type = 'fenwick_tree'
+
+            # 4e. Bucket Sort — the actual distribution/per-bucket-sort work
+            # happens entirely inside 'buckets' (a list of lists); 'arr'
+            # itself sits untouched until the single final `arr = res` line,
+            # so without this the whole algorithm looked frozen right up
+            # until a sudden final "reveal" of the sorted array. Flatten
+            # the buckets in order as a live, informative stand-in — reuses
+            # the existing 1D array view rather than needing a new one.
+            elif 'buckets' in local_vars and isinstance(local_vars['buckets'], list) and all(isinstance(b, list) for b in local_vars['buckets']):
+                target_val = [x for b in local_vars['buckets'] for x in b]
+                data_type = '1d_array'
+
+            # 4f. Counting Sort (also radix-sort's per-digit counting-sort
+            # helper) — same "invisible computation" issue as buckets above:
+            # the real work (histogram in 'count', stable placement into
+            # 'output') is invisible, and 'arr' only gets overwritten in a
+            # single final copy-back loop, so most of the algorithm looked
+            # completely frozen. 'output' only exists once the placement
+            # phase starts, so this naturally shows 'count' building up
+            # during the histogram/prefix-sum phase beforehand, then
+            # switches to 'output' once placement begins.
+            elif 'output' in local_vars and isinstance(local_vars['output'], list):
+                target_val = local_vars['output']
+                data_type = '1d_array'
+            elif 'count' in local_vars and isinstance(local_vars['count'], list):
+                target_val = local_vars['count']
+                data_type = '1d_array'
 
             # 5. Generic 1D Arrays
             elif 'arr' in local_vars:

@@ -3855,8 +3855,8 @@ Return composite matrix C""",
             elif side(C, B, P) > 0: set2.append(P)
         findHull(set1, A, C)
         findHull(set2, C, B)
-    left = min(pts, key=lambda p: p[0])
-    right = max(pts, key=lambda p: p[0])
+    left = min(pts, key=lambda p: (p[0], p[1]))
+    right = max(pts, key=lambda p: (p[0], p[1]))
     if left not in hull: hull.append(left)
     if right not in hull: hull.append(right)
     upper, lower = [], []
@@ -3892,8 +3892,8 @@ Return composite matrix C""",
             elif side(C, B, P) > 0: set2.append(P)
         findHull(set1, A, C)
         findHull(set2, C, B)
-    left = min(pts, key=lambda p: p[0])
-    right = max(pts, key=lambda p: p[0])
+    left = min(pts, key=lambda p: (p[0], p[1]))
+    right = max(pts, key=lambda p: (p[0], p[1]))
     if left not in hull: hull.append(left)
     if right not in hull: hull.append(right)
     upper, lower = [], []
