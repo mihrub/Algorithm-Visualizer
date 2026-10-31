@@ -150,19 +150,20 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
     const keyIds = overrideArr ? null : stableKeysByStep[currentStepIdx]
 
     // Extract D&C ranges
-    const low = ptrs.low ?? ptrs.l ?? ptrs.left
-    const high = ptrs.high ?? ptrs.r ?? ptrs.right
+    const low = ptrs.low ?? ptrs.l
+    const high = ptrs.high ?? ptrs.r
     const mid = ptrs.mid ?? ptrs.m
     const pivot = ptrs.pivot ?? ptrs.pi
     const kPtr = ptrs.k
-
-    const hasRange = typeof low === 'number' && typeof high === 'number'
-    const hasDivide = hasRange && typeof mid === 'number' && mid >= low && mid < high
 
     // Callstack depth & active function checks
     const depth = step.call_stack?.length || 1
     const activeFn = step.call_stack?.[step.call_stack.length - 1]?.func_name || ''
     const isMergePhase = activeFn.toLowerCase().includes('merge') || (typeof kPtr === 'number')
+
+    const isDCRange = (ptrs.low !== undefined || ptrs.l !== undefined || ptrs.mid !== undefined || ptrs.pivot !== undefined || isMergePhase)
+    const hasRange = typeof low === 'number' && typeof high === 'number' && isDCRange
+    const hasDivide = hasRange && typeof mid === 'number' && mid >= low && mid < high
 
     return (
       <div className="flex flex-col items-center justify-center h-full w-full p-4 overflow-auto custom-scrollbar select-none gap-4">
@@ -211,9 +212,10 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
         <div className="flex items-center gap-2.5 flex-wrap justify-center py-6 px-5 bg-graphite/40 border border-token rounded-xl shadow-lg max-w-full relative">
           {arr.map((val, idx) => {
             const isMid = mid === idx || pivot === idx
-            const isLow = low === idx
-            const isHigh = high === idx
-            const isCurrent = ptrs.i === idx || ptrs.j === idx || ptrs.target === idx || ptrs.curr === idx || kPtr === idx
+            const isLow = isDCRange && low === idx
+            const isHigh = isDCRange && high === idx
+            const isComparing = ptrs.left === idx || ptrs.right === idx || ptrs.min_idx === idx
+            const isCurrent = ptrs.i === idx || ptrs.j === idx || ptrs.target === idx || ptrs.curr === idx || kPtr === idx || isComparing
             const isSwap = ptrs.swap === true && (isLow || isHigh || isMid || isCurrent)
 
             const isOutOfRange = hasRange && (idx < low || idx > high)
@@ -221,13 +223,17 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
             const isRightHalf = hasDivide && idx > mid && idx <= high
 
             const labels: string[] = []
-            if (low === idx) labels.push('LOW')
-            if (mid === idx) labels.push('MID')
-            else if (pivot === idx) labels.push('PIVOT')
-            if (high === idx) labels.push('HIGH')
-
-            if (ptrs.i === idx && !labels.includes('LOW')) labels.push('i')
-            if (ptrs.j === idx && !labels.includes('HIGH')) labels.push('j')
+            if (isDCRange) {
+              if (low === idx) labels.push('LOW')
+              if (mid === idx) labels.push('MID')
+              else if (pivot === idx) labels.push('PIVOT')
+              if (high === idx) labels.push('HIGH')
+            }
+            if (ptrs.min_idx === idx) labels.push('MIN')
+            if (ptrs.left === idx && !labels.includes('LOW')) labels.push(ptrs.right !== undefined ? 'L' : 'LEFT')
+            if (ptrs.right === idx && !labels.includes('HIGH')) labels.push(ptrs.left !== undefined ? 'R' : 'RIGHT')
+            if (ptrs.i === idx && !labels.includes('LOW') && !labels.includes('L')) labels.push('i')
+            if (ptrs.j === idx && !labels.includes('HIGH') && !labels.includes('R')) labels.push('j')
             if (kPtr === idx) labels.push('k (MERGE)')
 
             let cellBg = 'bg-graphite border-white/15 text-chalk'
@@ -637,7 +643,17 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
       return isVisited && stackSet.size > 0 && !stackSet.has(key) && !isCurrent
     })
 
-    const legendHeight = hasAnyBacktracked ? 50 : 36
+    const colorMap = (locals.color && typeof locals.color === 'object') ? locals.color : ((rootLocals.color && typeof rootLocals.color === 'object') ? rootLocals.color : ((graphData && typeof graphData.color === 'object') ? graphData.color : {}))
+    const hasAssignedColors = Object.values(colorMap).some((c: any) => typeof c === 'number' && c > 0)
+    const COLOR_PALETTE = [
+      { fill: 'rgba(6, 182, 212, 0.35)', stroke: '#06b6d4', text: '#22d3ee' },
+      { fill: 'rgba(168, 85, 247, 0.35)', stroke: '#a855f7', text: '#c084fc' },
+      { fill: 'rgba(16, 185, 129, 0.35)', stroke: '#10b981', text: '#34d399' },
+      { fill: 'rgba(244, 63, 94, 0.35)', stroke: '#f43f5e', text: '#fb7185' },
+      { fill: 'rgba(245, 158, 11, 0.35)', stroke: '#f59e0b', text: '#fbbf24' }
+    ]
+
+    const legendHeight = (hasAnyBacktracked && hasAssignedColors) ? 62 : ((hasAnyBacktracked || hasAssignedColors) ? 50 : 36)
 
     return (
       <div className="flex justify-center items-center h-full w-full p-2 relative">
@@ -682,6 +698,13 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
                 <text x="22" y="41" fill="#a855f7">Backtracked</text>
               </>
             )}
+
+            {hasAssignedColors && (
+              <>
+                <circle cx="12" cy={hasAnyBacktracked ? 50 : 38} r="4" fill="#06b6d4" />
+                <text x="22" y={hasAnyBacktracked ? 53 : 41} fill="#06b6d4">Colored Vertex</text>
+              </>
+            )}
           </g>
 
           {/* Layer 1: All Edge Lines */}
@@ -695,6 +718,8 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
             const isCurrent = step.pointers?.u === key || step.pointers?.v === key || step.pointers?.current === key || step.pointers?.start === key || step.pointers?.node === key || step.pointers?.neighbor === key || step.pointers?.nbr === key
             const isVisited = visitedSet.has(key)
             const isBacktracked = hasAnyBacktracked && isVisited && stackSet.size > 0 && !stackSet.has(key) && !isCurrent
+            const assignedColorVal = typeof colorMap[key] === 'number' && colorMap[key] > 0 ? colorMap[key] : undefined
+            const assignedPalette = assignedColorVal !== undefined ? COLOR_PALETTE[(assignedColorVal - 1) % COLOR_PALETTE.length] : undefined
 
             let fillColor = 'var(--graphite)'
             let strokeColor = 'var(--chalk-muted)'
@@ -709,6 +734,10 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
             } else if (isBacktracked) {
               fillColor = 'rgba(168, 85, 247, 0.25)' // Muted purple on backtrack
               strokeColor = '#a855f7'
+              strokeWidth = 2.5
+            } else if (assignedPalette) {
+              fillColor = assignedPalette.fill
+              strokeColor = assignedPalette.stroke
               strokeWidth = 2.5
             } else if (isVisited) {
               fillColor = 'rgba(45, 212, 191, 0.3)' // Emerald green on visit
@@ -726,7 +755,7 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
                   fill="transparent"
                   className="cursor-pointer"
                 >
-                  <title>{`Node ${key} (${isCurrent ? 'Active' : (isBacktracked ? 'Backtracked' : (isVisited ? 'Visited' : 'Unvisited'))})`}</title>
+                  <title>{`Node ${key} (${isCurrent ? 'Active' : (isBacktracked ? 'Backtracked' : (assignedColorVal !== undefined ? `Color ${assignedColorVal}` : (isVisited ? 'Visited' : 'Unvisited')))})`}</title>
                 </circle>
 
                 {isGlowing && (
@@ -750,15 +779,29 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
                   style={{ transformOrigin: `${nodePositions[key].x}px ${nodePositions[key].y}px` }}
                   className="transition-transform duration-200 ease-out group-hover:scale-110 pointer-events-none"
                 />
+                {assignedColorVal !== undefined && (
+                  <text
+                    x={nodePositions[key].x}
+                    y={nodePositions[key].y - 19}
+                    fill={assignedPalette?.stroke || '#06b6d4'}
+                    fontSize="9"
+                    textAnchor="middle"
+                    fontFamily="monospace"
+                    fontWeight="bold"
+                    className="pointer-events-none select-none"
+                  >
+                    C{assignedColorVal}
+                  </text>
+                )}
                 <text 
                   x={nodePositions[key].x} 
                   y={nodePositions[key].y + 4} 
-                  fill={isCurrent ? '#f59e0b' : (isBacktracked ? '#e9d5ff' : (isVisited ? 'var(--signal-teal)' : 'var(--chalk)'))} 
+                  fill={isCurrent ? '#f59e0b' : (isBacktracked ? '#e9d5ff' : (assignedPalette ? assignedPalette.text : (isVisited ? 'var(--signal-teal)' : 'var(--chalk)')))} 
                   fontSize="11" 
                   textAnchor="middle" 
                   fontFamily="monospace"
                   fontWeight="bold"
-                  className="pointer-events-none"
+                  className="pointer-events-none select-none"
                 >
                   {key}
                 </text>
@@ -995,7 +1038,7 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
     )
   }
 
-  // Find primary data structure type in priority order (matrix_multiplication -> karatsuba_multiplication -> heap_tree -> segment_tree -> fenwick_tree -> disjoint_set -> points -> 2d_matrix -> graph -> 1d_array)
+  // Find primary data structure type in priority order (matrix_multiplication -> karatsuba_multiplication -> heap_tree -> segment_tree -> fenwick_tree -> disjoint_set -> points -> graph -> 2d_matrix -> 1d_array)
   const matrixMultStep = steps.find(s => s.data_type === 'matrix_multiplication')
   const karatsubaStep = steps.find(s => s.data_type === 'karatsuba_multiplication')
   const treeStep = steps.find(s => s.data_type === 'heap_tree' || s.data_type === 'tree')
@@ -1007,16 +1050,20 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
   const graphStep = steps.find(s => s.data_type === 'graph')
   const arrayStep = steps.find(s => s.data_type === '1d_array')
 
-  const primaryStepWithData = matrixMultStep || karatsubaStep || treeStep || segmentTreeStep || fenwickTreeStep || disjointSetStep || pointsStep || matrixStep || graphStep || arrayStep
-  const primaryDataType = matrixMultStep ? 'matrix_multiplication' : (karatsubaStep ? 'karatsuba_multiplication' : (treeStep ? 'heap_tree' : (segmentTreeStep ? 'segment_tree' : (fenwickTreeStep ? 'fenwick_tree' : (disjointSetStep ? 'disjoint_set' : (pointsStep ? 'points' : (matrixStep ? '2d_matrix' : (graphStep ? 'graph' : (arrayStep ? '1d_array' : '1d_array')))))))))
+  const isFloydWarshall = steps.some(s => s.description?.toLowerCase().includes('floyd'))
+  // If graphStep exists and not floyd-warshall, graph takes precedence over 2d_matrix
+  const effectiveGraphStep = (!matrixStep || !isFloydWarshall) ? graphStep : null
 
+  const primaryStepWithData = matrixMultStep || karatsubaStep || treeStep || segmentTreeStep || fenwickTreeStep || disjointSetStep || pointsStep || (effectiveGraphStep ? graphStep : matrixStep) || graphStep || arrayStep
+  const primaryDataType = matrixMultStep ? 'matrix_multiplication' : (karatsubaStep ? 'karatsuba_multiplication' : (treeStep ? 'heap_tree' : (segmentTreeStep ? 'segment_tree' : (fenwickTreeStep ? 'fenwick_tree' : (disjointSetStep ? 'disjoint_set' : (pointsStep ? 'points' : ((effectiveGraphStep ? 'graph' : (matrixStep ? '2d_matrix' : (graphStep ? 'graph' : '1d_array'))))))))))
 
   // Find index of first step where the main visualization structure is instantiated
   const firstRealStepIdx = steps.findIndex(s => s.data_type === primaryDataType)
 
-  // Initial processing is ONLY active on steps prior to main structure instantiation
-  const isInitialProcessing = firstRealStepIdx !== -1 && currentStepIdx < firstRealStepIdx
-  const activeDataType = (isInitialProcessing || step.data_type === 'object') ? primaryDataType : (step.data_type || '1d_array')
+  // Current step has real valid data if it has an array_state and is not a bare object
+  const isRealData = step.data_type && step.data_type !== 'object' && step.array_state
+  const isInitialProcessing = !isRealData && firstRealStepIdx !== -1 && currentStepIdx < firstRealStepIdx
+  const activeDataType = (isInitialProcessing || step.data_type === 'object' || !step.data_type) ? primaryDataType : step.data_type
 
   // Find latest valid array_state for primaryDataType up to current step
   const latestValidStep = steps
@@ -1024,7 +1071,7 @@ export default function TracePlayer({ steps, currentStepIdx }: TracePlayerProps)
     .reverse()
     .find(s => s.data_type === primaryDataType)
 
-  const activeArrayState = (isInitialProcessing || !step.array_state || step.data_type === 'object')
+  const activeArrayState = (!step.array_state || step.data_type === 'object')
     ? (latestValidStep?.array_state || primaryStepWithData?.array_state)
     : step.array_state
 

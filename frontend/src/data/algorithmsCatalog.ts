@@ -10,7 +10,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(1)",
     "code": "\ndef execute(params):\n    if isinstance(params, list):\n        arr = params\n        target = arr[len(arr)//2] if arr else 30\n    elif isinstance(params, dict):\n        arr = params.get(\"arr\", [10, 20, 30, 40, 50])\n        target = params.get(\"target\", 30)\n    else:\n        arr = [10, 20, 30, 40, 50]\n        target = 30\n\n    for i in range(len(arr)):\n        if arr[i] == target:\n            return i\n    return -1\n",
-    "cpp_code": "\nint linearSearch(int arr[], int n, int target) {\n    for (int i = 0; i < n; i++) {\n        if (arr[i] == target)\n            return i;\n    }\n    return -1;\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint linearSearch(int arr[], int n, int key){\n    for (int i = 0; i < n; i++){\n        if (arr[i] == key){\n            return i;\n        }\n    }\n    return -1;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Searching/linear_search.cpp",
     "pseudocode": "\nprocedure linearSearch(A, target)\n    for i = 0 to length(A) - 1 do\n        if A[i] == target then\n            return i\n        end if\n    end for\n    return -1\nend procedure\n",
     "algorithm_desc": [
       "1. Start at the first element of the array.",
@@ -18,7 +18,22 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. If current element equals target, return its index.",
       "4. If not equal, move to the next element and repeat.",
       "5. If end of array is reached without finding target, return -1."
-    ]
+    ],
+    "line_map": {
+      "3": 10,
+      "6": 10,
+      "7": 8,
+      "8": 8,
+      "13": 9,
+      "14": 10,
+      "15": 11
+    },
+    "pseudo_line_map": {
+      "11": 2,
+      "14": 4,
+      "15": 5,
+      "16": 8
+    }
   },
   {
     "id": "binary-search",
@@ -31,7 +46,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(1)",
     "code": "\ndef execute(params):\n    if isinstance(params, list):\n        arr = sorted(params)\n        target = arr[len(arr)//2] if arr else 30\n    elif isinstance(params, dict):\n        arr = params.get(\"arr\", [10, 20, 30, 40, 50])\n        target = params.get(\"target\", 30)\n    else:\n        arr = [10, 20, 30, 40, 50]\n        target = 30\n\n    low = 0\n    high = len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
-    "cpp_code": "\nint binarySearch(int arr[], int n, int target) {\n    int low = 0, high = n - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == target)\n            return mid;\n        else if (arr[mid] < target)\n            low = mid + 1;\n        else\n            high = mid - 1;\n    }\n    return -1;\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint binarySearch(int arr[], int n, int key){\n    int start = 0;\n    int end = n;\n\n    while (start <= end){\n        int mid = (start + end) / 2;\n\n        if (arr[mid] == key){\n            return mid;\n        }\n\n        else if (arr[mid] < key){\n            start = mid + 1;\n        }\n\n        else if (arr[mid] > key){\n            end = mid - 1;\n        }\n    }\n    return -1;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Searching/binary_search.cpp",
     "pseudocode": "\nprocedure binarySearch(A, target)\n    low = 0, high = length(A) - 1\n    while low <= high do\n        mid = floor((low + high) / 2)\n        if A[mid] == target then\n            return mid\n        else if A[mid] < target then\n            low = mid + 1\n        else\n            high = mid - 1\n        end if\n    end while\n    return -1\nend procedure\n",
     "algorithm_desc": [
       "1. Find the middle element of the sorted array.",
@@ -40,7 +55,32 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "4. If target is less than mid, search left half.",
       "5. If target is greater than mid, search right half.",
       "6. Repeat until target is found or search range is empty."
-    ]
+    ],
+    "line_map": {
+      "3": 15,
+      "6": 15,
+      "7": 8,
+      "8": 8,
+      "13": 9,
+      "14": 8,
+      "15": 12,
+      "16": 13,
+      "17": 15,
+      "18": 16
+    },
+    "pseudo_line_map": {
+      "11": 2,
+      "13": 3,
+      "15": 4,
+      "16": 5,
+      "17": 6,
+      "18": 7,
+      "19": 8,
+      "20": 9,
+      "21": 10,
+      "22": 11,
+      "23": 14
+    }
   },
   {
     "id": "lcs",
@@ -53,14 +93,38 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(m*n)",
     "code": "\ndef execute(params):\n    if not isinstance(params, dict): params = {}\n    s1 = params.get(\"s1\", \"AGGTAB\")\n    s2 = params.get(\"s2\", \"GXTXAYB\")\n    m = len(s1)\n    n = len(s2)\n    dp = [[0] * (n + 1) for _ in range(m + 1)]\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if s1[i-1] == s2[j-1]:\n                dp[i][j] = dp[i-1][j-1] + 1\n            else:\n                dp[i][j] = max(dp[i-1][j], dp[i][j-1])\n",
-    "cpp_code": "\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nvoid execute(string s1, string s2) {\n    int m = s1.length();\n    int n = s2.length();\n    vector<vector<int>> dp(m+1, vector<int>(n+1, 0));\n    for(int i=1; i<=m; i++) {\n        for(int j=1; j<=n; j++) {\n            if(s1[i-1] == s2[j-1]) dp[i][j] = dp[i-1][j-1] + 1;\n            else dp[i][j] = max(dp[i-1][j], dp[i][j-1]);\n        }\n    }\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\n#include<cstring>\nusing namespace std;\n\n// Longest Common Subsequence\n\n\nstring a,b;\nint dp[1005][1005];\n\nint lcs(int i,int j){\n\n    if(i<0 || j<0){\n        return 0;\n    }\n\n    if(dp[i][j] != -1){\n        return dp[i][j];\n    }\n\n    if(a[i] == b[j]){\n        return dp[i][j] = lcs(i-1,j-1) + 1;\n    }\n    else{\n        int op1 = lcs(i-1,j);\n        int op2 = lcs(i,j-1);\n        return dp[i][j] = max(op1,op2);\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Dynamic Programming/longest_common_subsequence.cpp",
     "pseudocode": "\nprocedure LCS(s1, s2)\n    m = length(s1)\n    n = length(s2)\n    create table dp[m+1][n+1]\n    for i = 1 to m do\n        for j = 1 to n do\n            if s1[i-1] == s2[j-1] then\n                dp[i][j] = dp[i-1][j-1] + 1\n            else\n                dp[i][j] = max(dp[i-1][j], dp[i][j-1])\n            end if\n        end for\n    end for\nend procedure\n",
     "algorithm_desc": [
       "1. Create a DP table of size (m+1) x (n+1) where m and n are the lengths of the two strings.",
       "2. If characters match (s1[i-1] == s2[j-1]), add 1 to the diagonal value dp[i-1][j-1].",
       "3. If they don't match, take the maximum of the top cell (dp[i-1][j]) and left cell (dp[i][j-1]).",
       "4. The value in dp[m][n] is the length of the Longest Common Subsequence."
-    ]
+    ],
+    "line_map": {
+      "3": 17,
+      "4": 15,
+      "5": 15,
+      "6": 15,
+      "7": 15,
+      "8": 21,
+      "9": 21,
+      "10": 21,
+      "11": 21,
+      "12": 21,
+      "14": 21
+    },
+    "pseudo_line_map": {
+      "6": 3,
+      "7": 4,
+      "8": 5,
+      "9": 6,
+      "10": 7,
+      "11": 8,
+      "12": 9,
+      "13": 10,
+      "14": 11
+    }
   },
   {
     "id": "0-1-knapsack",
@@ -73,14 +137,37 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(n*W)",
     "code": "\ndef execute(params):\n    if not isinstance(params, dict): params = {}\n    W = params.get(\"W\", 50)\n    wt = params.get(\"wt\", [10, 20, 30])\n    val = params.get(\"val\", [60, 100, 120])\n    n = len(val)\n    dp = [[0] * (W + 1) for _ in range(n + 1)]\n    for i in range(1, n + 1):\n        for w in range(1, W + 1):\n            if wt[i-1] <= w:\n                dp[i][w] = max(val[i-1] + dp[i-1][w-wt[i-1]], dp[i-1][w])\n            else:\n                dp[i][w] = dp[i-1][w]\n",
-    "cpp_code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nusing namespace std;\n\n// 0-1 Knapsack using Dynamic Programming O(N * W)\nint knapsack(int W, const vector<int>& wt, const vector<int>& val) {\n    int n = val.size();\n    // dp[i][w] = maximum value achievable with first i items and capacity w\n    vector<vector<int>> dp(n + 1, vector<int>(W + 1, 0));\n\n    for (int i = 1; i <= n; i++) {\n        for (int w = 1; w <= W; w++) {\n            if (wt[i - 1] <= w) {\n                dp[i][w] = max(val[i - 1] + dp[i - 1][w - wt[i - 1]], dp[i - 1][w]);\n            } else {\n                dp[i][w] = dp[i - 1][w];\n            }\n        }\n    }\n    return dp[n][W];\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint knapsack01(int W, vector<int> weight, vector<int> value, vector<vector<int>> &dp){\n    int n = weight.size();\n    for(int i = 1; i<=n; i++){\n        for(int w = 0; w<=W; w++){\n            dp[i][w] = dp[i-1][w];\n            if(weight[i-1] <= w){\n                dp[i][w] = max(dp[i][w],dp[i-1][w-weight[i-1]] + value[i-1]);\n            }\n        }\n    }\n    return dp[n][W];\n}\n\nvector<int> reconstruct01(int W, vector<int> weight, vector<vector<int>> &dp){\n\n    int n = weight.size();\n    int w = W;\n    vector<int> chosen;\n\n    for(int i = n; i > 0 && w > 0 ; i--){\n        if(dp[i][w] != dp[i-1][w]){\n            chosen.push_back(i-1);\n            w -= weight[i-1];\n        }\n    }\n    reverse(chosen.begin(),chosen.end());\n    return chosen;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Dynamic Programming/knapsack_iterative.cpp",
     "pseudocode": "\nprocedure knapsack(W, wt, val)\n    n = length(val)\n    create table dp[n+1][W+1]\n    for i = 1 to n do\n        for w = 1 to W do\n            if wt[i-1] <= w then\n                dp[i][w] = max(val[i-1] + dp[i-1][w-wt[i-1]], dp[i-1][w])\n            else\n                dp[i][w] = dp[i-1][w]\n            end if\n        end for\n    end for\nend procedure\n",
     "algorithm_desc": [
       "1. Create a DP table of size (n+1) x (W+1) where n is the number of items and W is the capacity.",
       "2. For each item and weight, check if the item's weight is less than or equal to the current capacity.",
       "3. If yes, take the max of including the item (val + dp[i-1][w-wt]) or excluding it (dp[i-1][w]).",
       "4. If no, the item cannot be included, so just exclude it."
-    ]
+    ],
+    "line_map": {
+      "3": 13,
+      "4": 8,
+      "5": 8,
+      "6": 8,
+      "7": 9,
+      "8": 10,
+      "9": 10,
+      "10": 11,
+      "11": 13,
+      "12": 14,
+      "14": 12
+    },
+    "pseudo_line_map": {
+      "7": 3,
+      "8": 4,
+      "9": 5,
+      "10": 6,
+      "11": 7,
+      "12": 8,
+      "13": 9,
+      "14": 10
+    }
   },
   {
     "id": "kruskal",
@@ -93,13 +180,47 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(V + E)",
     "code": "\ndef execute(params):\n    if not isinstance(params, dict): params = {}\n    nodes = params.get(\"nodes\", [\"0\", \"1\", \"2\", \"3\"])\n    edges = params.get(\"edges\", [{\"u\": \"0\", \"v\": \"1\", \"w\": 10}, {\"u\": \"0\", \"v\": \"2\", \"w\": 6}, {\"u\": \"0\", \"v\": \"3\", \"w\": 5}])\n    edges = sorted(edges, key=lambda e: e['w'])\n    \n    parent = {n: n for n in nodes}\n    def find(i):\n        if parent[i] == i: return i\n        parent[i] = find(parent[i])\n        return parent[i]\n        \n    def union(i, j):\n        root_i = find(i)\n        root_j = find(j)\n        parent[root_i] = root_j\n        \n    mst = []\n    graph = {u: {} for u in nodes}\n    for e in edges:\n        graph[e['u']][e['v']] = e['w']\n        graph[e['v']][e['u']] = e['w']\n    \n    for edge in edges:\n        u = edge['u']\n        v = edge['v']\n        w = edge['w']\n        if find(u) != find(v):\n            union(u, v)\n            mst.append((u, v, w))\n",
-    "cpp_code": "\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Edge { int u, v, w; };\nbool compare(Edge a, Edge b) { return a.w < b.w; }\nint find(int i, vector<int>& parent) {\n    if (parent[i] == i) return i;\n    return parent[i] = find(parent[i], parent);\n}\nvoid execute(int V, vector<Edge> edges) {\n    sort(edges.begin(), edges.end(), compare);\n    vector<int> parent(V);\n    for(int i=0; i<V; i++) parent[i] = i;\n    vector<Edge> mst;\n    for (Edge e : edges) {\n        if (find(e.u, parent) != find(e.v, parent)) {\n            parent[find(e.u, parent)] = find(e.v, parent);\n            mst.push_back(e);\n        }\n    }\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\n#include<cstring>\nusing namespace std;\n\n// Minimum Spanning Tree - Kruskal's Algorithm\n\n\n\nint parent[1005];\nint group_size[1005];\n\nint find(int node){ \n    if(parent[node] == -1){\n        return node;\n    }\n    int leader = find(parent[node]);\n    parent[node] = leader;\n    return leader;\n}\n\nvoid dsu_union(int node1,int node2){\n    int leader1 = find(node1);\n    int leader2 = find(node2);\n    if(group_size[leader1] >= group_size[leader2]){\n        parent[leader2] = leader1;\n        group_size[leader1] += group_size[leader2];\n    }\n    else{\n        parent[leader1] = leader2;\n        group_size[leader2] += group_size[leader1];\n    }\n}\n\nclass Edge{\npublic:\n    int a,b,c;\n    Edge(int a,int b, int c){\n        this->a = a;\n        this->b = b;\n        this->c = c;\n    }\n};\n\nbool cmp(Edge l, Edge r){\n    return l.c < r.c;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Greedy/kruskals_minimum_spanning_tree.cpp",
     "pseudocode": "\nprocedure Kruskal(G)\n    sort edges of G by weight ascending\n    for each vertex v in G do\n        Make-Set(v)\n    for each edge (u, v) in sorted edges do\n        if Find(u) != Find(v) then\n            Union(u, v)\n            add (u, v) to MST\n        end if\n    end for\nend procedure\n",
     "algorithm_desc": [
       "1. Sort all the edges in non-decreasing order of their weight.",
       "2. Pick the smallest edge. Check if it forms a cycle with the spanning tree formed so far. If cycle is not formed, include this edge.",
       "3. Repeat step 2 until there are (V-1) edges in the spanning tree."
-    ]
+    ],
+    "line_map": {
+      "3": 17,
+      "4": 17,
+      "5": 17,
+      "6": 16,
+      "8": 13,
+      "9": 16,
+      "10": 17,
+      "11": 20,
+      "12": 18,
+      "14": 16,
+      "15": 16,
+      "16": 16,
+      "17": 13,
+      "19": 16,
+      "20": 16,
+      "21": 16,
+      "22": 16,
+      "23": 16,
+      "25": 16,
+      "26": 16,
+      "27": 16,
+      "28": 16,
+      "29": 17,
+      "30": 16,
+      "31": 16
+    },
+    "pseudo_line_map": {
+      "21": 4,
+      "25": 6,
+      "29": 7,
+      "30": 8,
+      "31": 9
+    }
   },
   {
     "id": "prim",
@@ -112,13 +233,39 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(V)",
     "code": "\ndef execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    start = params.get(\"start\") if (isinstance(params, dict) and isinstance(params.get(\"start\"), str)) else \"0\"\n    nodes = list(graph.keys())\n    \n    visited = set([start])\n    mst = []\n    \n    while len(visited) < len(nodes):\n        min_w = float('inf')\n        min_u = min_v = None\n        for u in visited:\n            for v, w in graph[u].items():\n                if v not in visited and w < min_w:\n                    min_w = w\n                    min_u = u\n                    min_v = v\n                    \n        if min_u is not None and min_v is not None:\n            visited.add(min_v)\n            mst.append((min_u, min_v, min_w))\n        else:\n            break\n",
-    "cpp_code": "\n#include <vector>\n#include <queue>\nusing namespace std;\nvoid execute(int V, vector<vector<pair<int,int>>> graph) {\n    vector<bool> visited(V, false);\n    priority_queue<pair<int,pair<int,int>>, vector<pair<int,pair<int,int>>>, greater<pair<int,pair<int,int>>>> pq;\n    pq.push({0, {0, -1}}); // weight, node, parent\n    vector<pair<int,int>> mst;\n    while(!pq.empty()) {\n        auto top = pq.top(); pq.pop();\n        int w = top.first, u = top.second.first, p = top.second.second;\n        if(visited[u]) continue;\n        visited[u] = true;\n        if(p != -1) mst.push_back({p, u});\n        for(auto edge : graph[u]) {\n            if(!visited[edge.first]) pq.push({edge.second, {edge.first, u}});\n        }\n    }\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<vector>\n#include<limits>\n#include<queue>\nusing namespace std;\n\nint primMST(int n,vector<vector<pair<int,int>>> &adj){\n    vector<int> key(n,INT_MAX);\n    vector<bool> inMST(n,false);\n    priority_queue<pair<int,int>,vector<pair<int,int>>,greater<pair<int,int>>> pq;\n    key[0] = 0;\n    pq.push({0,0});\n    int totalCost = 0;\n\n    while(!pq.empty()){\n        int u = pq.top().second;\n        pq.pop();\n        if(inMST[u]){\n            continue;\n        }\n        inMST[u] = true;\n        totalCost += key[u];\n\n        for(auto &[v,weight] : adj[u]){\n            if(!inMST[v] && weight < key[v]){\n                key[v] = weight;\n                pq.push({key[v],v});\n            }\n        }\n    }\n    return totalCost;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Greedy/prims_minimum_spanning_tree.cpp",
     "pseudocode": "\nprocedure Prim(G, start)\n    Initialize visited set with start node\n    while visited does not contain all nodes do\n        Find minimum weight edge (u, v) where u in visited and v not in visited\n        add v to visited\n        add (u, v) to MST\n    end while\nend procedure\n",
     "algorithm_desc": [
       "1. Initialize a tree with a single vertex, chosen arbitrarily from the graph.",
       "2. Grow the tree by one edge: of the edges that connect the tree to vertices not yet in the tree, find the minimum-weight edge, and transfer it to the tree.",
       "3. Repeat step 2 (until all vertices are in the tree)."
-    ]
+    ],
+    "line_map": {
+      "3": 19,
+      "4": 19,
+      "5": 19,
+      "6": 8,
+      "8": 8,
+      "9": 8,
+      "11": 16,
+      "12": 8,
+      "13": 8,
+      "14": 25,
+      "15": 25,
+      "16": 26,
+      "17": 8,
+      "18": 17,
+      "19": 25,
+      "21": 19,
+      "22": 8,
+      "23": 8
+    },
+    "pseudo_line_map": {
+      "8": 3,
+      "11": 4,
+      "16": 5,
+      "22": 6
+    }
   },
   {
     "id": "dijkstra",
@@ -131,7 +278,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(V)",
     "code": "\ndef execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    start = params.get(\"start\") if (isinstance(params, dict) and isinstance(params.get(\"start\"), str)) else \"0\"\n    nodes = list(graph.keys())\n    \n    dist = {n: float('inf') for n in nodes}\n    dist[start] = 0\n    visited = set()\n    path = []\n    parent = {start: None}\n    \n    while len(visited) < len(nodes):\n        min_d = float('inf')\n        u = None\n        for n in nodes:\n            if n not in visited and dist[n] < min_d:\n                min_d = dist[n]\n                u = n\n        \n        if u is None: break\n            \n        visited.add(u)\n        if parent.get(u) is not None:\n            path.append((parent[u], u))\n            \n        for v, w in graph[u].items():\n            if v not in visited and dist[u] + w < dist[v]:\n                dist[v] = dist[u] + w\n                parent[v] = u\n",
-    "cpp_code": "\n#include <vector>\n#include <queue>\nusing namespace std;\nvoid execute(int V, int start, vector<vector<pair<int,int>>> graph) {\n    vector<int> dist(V, 1e9);\n    dist[start] = 0;\n    priority_queue<pair<int,int>, vector<pair<int,int>>, greater<pair<int,int>>> pq;\n    pq.push({0, start});\n    while(!pq.empty()) {\n        int d = pq.top().first, u = pq.top().second;\n        pq.pop();\n        if (d > dist[u]) continue;\n        for(auto edge : graph[u]) {\n            int v = edge.first, w = edge.second;\n            if (dist[u] + w < dist[v]) {\n                dist[v] = dist[u] + w;\n                pq.push({dist[v], v});\n            }\n        }\n    }\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\n#include<queue>\n#include<cstring>\nusing namespace std;\n\nvector<pair<int,int>> adjacency_list[105];\nint dis[105];\n\nvoid dijkstra(int source){   // Time Complexity - O(V*E) for Dijkstra Naive Approach\n    queue<pair<int,int>> q;\n    q.push({source,0});\n    dis[source] = 0;\n    while(!q.empty()){\n        pair<int,int> par = q.front();\n        int par_node = par.first;\n        int par_dis = par.second;\n        q.pop();\n        for(auto child : adjacency_list[par_node]){\n            int child_node = child.first;\n            int child_dis = child.second;\n\n            if(par_dis + child_dis < dis[child_node]){\n                dis[child_node] = par_dis + child_dis;\n                q.push({child_node,dis[child_node]});\n            }\n        }\n    }\n\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Graph/dijkstra.cpp",
     "pseudocode": "\nprocedure Dijkstra(G, start)\n    Initialize dist[v] = infinity for all v\n    dist[start] = 0\n    while there are unvisited nodes do\n        u = unvisited node with minimum dist\n        mark u as visited\n        for each neighbor v of u do\n            if dist[u] + weight(u, v) < dist[v] then\n                dist[v] = dist[u] + weight(u, v)\n            end if\n        end for\n    end while\nend procedure\n",
     "algorithm_desc": [
       "1. Mark all nodes unvisited. Create a set of all the unvisited nodes called the unvisited set.",
@@ -140,7 +287,41 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "4. When we are done considering all of the unvisited neighbors of the current node, mark the current node as visited and remove it from the unvisited set. A visited node will never be checked again.",
       "5. If the destination node has been marked visited or if the smallest tentative distance among the nodes in the unvisited set is infinity, then stop. The algorithm has finished.",
       "6. Otherwise, select the unvisited node that is marked with the smallest tentative distance, set it as the new 'current node', and go back to step 3."
-    ]
+    ],
+    "line_map": {
+      "3": 26,
+      "4": 26,
+      "5": 26,
+      "6": 13,
+      "8": 13,
+      "9": 15,
+      "10": 13,
+      "11": 13,
+      "12": 13,
+      "14": 17,
+      "15": 13,
+      "16": 13,
+      "17": 13,
+      "18": 26,
+      "19": 13,
+      "20": 13,
+      "22": 26,
+      "24": 13,
+      "25": 26,
+      "26": 13,
+      "28": 13,
+      "29": 26,
+      "30": 13,
+      "31": 13
+    },
+    "pseudo_line_map": {
+      "9": 4,
+      "14": 5,
+      "24": 7,
+      "28": 8,
+      "29": 9,
+      "30": 10
+    }
   },
   {
     "id": "bubble-sort",
@@ -153,14 +334,22 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(1)",
     "code": "\ndef execute(arr):\n    n = len(arr)\n    for i in range(n):\n        for j in range(0, n-i-1):\n            if arr[j] > arr[j+1]:\n                arr[j], arr[j+1] = arr[j+1], arr[j]\n",
-    "cpp_code": "\nvoid execute(int arr[], int n) {\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n - i - 1; j++) {\n            if (arr[j] > arr[j+1]) {\n                int temp = arr[j];\n                arr[j] = arr[j+1];\n                arr[j+1] = temp;\n            }\n        }\n    }\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid bubbleSort(int arr[], int n){\n    for(int i = 0; i<n-1; i++){\n        for(int j = 0; j<n-i-1; j++){\n            if(arr[j] > arr[j+1]){\n                swap(arr[j],arr[j+1]);\n            }\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/bubble_sort.cpp",
     "pseudocode": "\nprocedure bubbleSort(A : list of sortable items)\n    n = length(A)\n    repeat\n        swapped = false\n        for i = 1 to n-1 inclusive do\n            if A[i-1] > A[i] then\n                swap(A[i-1], A[i])\n                swapped = true\n            end if\n        end for\n        n = n - 1\n    until not swapped\nend procedure\n",
     "algorithm_desc": [
       "1. Start at the beginning of the array.",
       "2. Compare the first two elements. If the first is greater than the second, swap them.",
       "3. Move to the next pair and repeat step 2 until the end of the array. (The largest element 'bubbles' to the end).",
       "4. Repeat steps 1-3 for the remaining unsorted elements until no more swaps are needed."
-    ]
+    ],
+    "line_map": {
+      "3": 8,
+      "4": 9,
+      "5": 10,
+      "6": 11,
+      "7": 12
+    },
+    "pseudo_line_map": {}
   },
   {
     "id": "counting-sort",
@@ -173,7 +362,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(n+k)",
     "code": "\ndef execute(params):\n    if not isinstance(params, dict): params = {}\n    arr = (params.get(\"arr\") if isinstance(params, dict) else params) or [4, 2, 2, 8, 3, 3, 1]\n    if not arr: return\n    max_val = max(arr)\n    count = [0] * (max_val + 1)\n    \n    for i in range(len(arr)):\n        val = arr[i]\n        count[val] += 1\n        \n    for i in range(1, len(count)):\n        count[i] += count[i-1]\n        \n    output = [0] * len(arr)\n    for i in range(len(arr) - 1, -1, -1):\n        val = arr[i]\n        output[count[val] - 1] = val\n        count[val] -= 1\n        \n    for i in range(len(arr)):\n        arr[i] = output[i]\n",
-    "cpp_code": "\n#include <vector>\n#include <algorithm>\nusing namespace std;\nvoid execute(int arr[], int n) {\n    if (n == 0) return;\n    int max_val = arr[0];\n    for (int i = 1; i < n; i++) max_val = max(max_val, arr[i]);\n    vector<int> count(max_val + 1, 0);\n    for (int i = 0; i < n; i++) count[arr[i]]++;\n    for (int i = 1; i <= max_val; i++) count[i] += count[i - 1];\n    vector<int> output(n);\n    for (int i = n - 1; i >= 0; i--) {\n        output[count[arr[i]] - 1] = arr[i];\n        count[arr[i]]--;\n    }\n    for (int i = 0; i < n; i++) arr[i] = output[i];\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvector<int> countSort(vector<int> &vec, int n){\n\n    int m = *(max_element(vec.begin(),vec.end()));\n    vector<int> freq(m+1,0);\n\n    for(int i = 0; i<n; i++){\n        freq[vec[i]]++;\n    }\n\n    for(int i = 1; i<=m; i++){\n        freq[i] += freq[i-1];\n    }\n\n    vector<int> ans(n);\n\n    for(int i = n-1; i >= 0; i--){\n        ans[freq[vec[i]] - 1] = vec[i];\n        freq[vec[i]]--;\n    }\n\n    return ans;\n\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/count_sort.cpp",
     "pseudocode": "\nprocedure countingSort(A, k)\n    create array C of size k+1 and fill with 0\n    create array B of size length(A)\n    for j = 0 to length(A)-1 do\n        C[A[j]] = C[A[j]] + 1\n    end for\n    for i = 1 to k do\n        C[i] = C[i] + C[i-1]\n    end for\n    for j = length(A)-1 down to 0 do\n        B[C[A[j]]-1] = A[j]\n        C[A[j]] = C[A[j]] - 1\n    end for\n    copy B to A\nend procedure\n",
     "algorithm_desc": [
       "1. Find the maximum element in the array.",
@@ -181,7 +370,27 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. Store the count of each element at their respective index in count array.",
       "4. Store cumulative sum of the elements of the count array.",
       "5. Find the index of each element of the original array in count array, and place the elements in output array."
-    ]
+    ],
+    "line_map": {
+      "3": 8,
+      "4": 11,
+      "5": 28,
+      "6": 8,
+      "7": 11,
+      "9": 13,
+      "10": 13,
+      "11": 11,
+      "13": 17,
+      "14": 17,
+      "16": 11,
+      "17": 17,
+      "18": 13,
+      "19": 11,
+      "20": 11,
+      "22": 13,
+      "23": 13
+    },
+    "pseudo_line_map": {}
   },
   {
     "id": "radix-sort",
@@ -194,12 +403,39 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(n+k)",
     "code": "\ndef counting_sort_for_radix(arr, exp):\n    n = len(arr)\n    output = [0] * n\n    count = [0] * 10\n    \n    for i in range(0, n):\n        index = arr[i] // exp\n        count[index % 10] += 1\n        \n    for i in range(1, 10):\n        count[i] += count[i - 1]\n        \n    i = n - 1\n    while i >= 0:\n        index = arr[i] // exp\n        output[count[index % 10] - 1] = arr[i]\n        count[index % 10] -= 1\n        i -= 1\n        \n    for i in range(0, n):\n        arr[i] = output[i]\n\ndef execute(params):\n    if not isinstance(params, dict): params = {}\n    arr = (params.get(\"arr\") if isinstance(params, dict) else params) or [170, 45, 75, 90, 802, 24, 2, 66]\n    if not arr: return\n    max1 = max(arr)\n    exp = 1\n    while max1 // exp > 0:\n        counting_sort_for_radix(arr, exp)\n        exp *= 10\n",
-    "cpp_code": "\n#include <vector>\n#include <algorithm>\nusing namespace std;\nvoid countSort(int arr[], int n, int exp) {\n    vector<int> output(n);\n    vector<int> count(10, 0);\n    for (int i = 0; i < n; i++) count[(arr[i] / exp) % 10]++;\n    for (int i = 1; i < 10; i++) count[i] += count[i - 1];\n    for (int i = n - 1; i >= 0; i--) {\n        output[count[(arr[i] / exp) % 10] - 1] = arr[i];\n        count[(arr[i] / exp) % 10]--;\n    }\n    for (int i = 0; i < n; i++) arr[i] = output[i];\n}\nvoid execute(int arr[], int n) {\n    if (n == 0) return;\n    int max_val = arr[0];\n    for (int i = 1; i < n; i++) max_val = max(max_val, arr[i]);\n    for (int exp = 1; max_val / exp > 0; exp *= 10)\n        countSort(arr, n, exp);\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid countSort(int arr[],int n, int exp){\n\n    int result[n];\n    int count[10] = {0};\n\n    for(int i = 0; i<n; i++){\n        count[(arr[i] / exp) % 10]++;\n    }\n\n    for(int i = 1;i<10; i++){\n        count[i] += count[i-1];\n    }\n\n    for(int i = n-1; i >= 0; i--){\n        int digit = (arr[i] / exp) % 10;\n        result[count[digit] - 1] = arr[i];\n        count[digit]--;\n    }\n\n    for(int i = 0; i<n; i++){\n        arr[i] = result[i];\n    }\n}\n\nvoid radixSort(int arr[],int n){\n    int m = *(max_element(arr,arr+n));\n    for(int exp = 1; m / exp > 0 ; exp *= 10){\n        countSort(arr,n,exp);\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/radix_sort.cpp",
     "pseudocode": "\nprocedure radixSort(A, d)\n    for i = 1 to d do\n        use a stable sort to sort array A on digit i\n    end for\nend procedure\n",
     "algorithm_desc": [
       "1. Find the maximum element in the array to know the number of digits.",
       "2. For each digit (from least significant to most significant), sort the array using a stable sort like Counting Sort."
-    ]
+    ],
+    "line_map": {
+      "3": 8,
+      "4": 13,
+      "5": 11,
+      "7": 13,
+      "8": 14,
+      "9": 11,
+      "11": 17,
+      "12": 18,
+      "14": 21,
+      "15": 13,
+      "16": 14,
+      "17": 14,
+      "18": 11,
+      "19": 17,
+      "21": 13,
+      "22": 14,
+      "25": 8,
+      "26": 8,
+      "27": 8,
+      "28": 8,
+      "29": 34,
+      "30": 34,
+      "31": 34,
+      "32": 14
+    },
+    "pseudo_line_map": {}
   },
   {
     "id": "n-queens",
@@ -212,7 +448,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(N^2)",
     "code": "\ndef is_safe(board, row, col, n):\n    for i in range(n):\n        if board[i][col] == 1:\n            return False\n    for i, j in zip(range(row, -1, -1), range(col, -1, -1)):\n        if board[i][j] == 1:\n            return False\n    for i, j in zip(range(row, -1, -1), range(col, n)):\n        if board[i][j] == 1:\n            return False\n    return True\n\ndef nQueens(board, row, n):\n    if row == n:\n        return True\n    for col in range(n):\n        if is_safe(board, row, col, n):\n            board[row][col] = 1\n            if nQueens(board, row + 1, n):\n                return True\n            board[row][col] = 0\n    return False\n\ndef execute(params):\n    if not isinstance(params, dict): params = {}\n    n = params.get(\"n\", 4) if isinstance(params, dict) else 4\n    board = [[0]*n for _ in range(n)]\n    nQueens(board, 0, n)\n",
-    "cpp_code": "\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nbool isSafe(const vector<vector<int>>& board, int row, int col, int n) {\n    // Check column\n    for (int i = 0; i < n; i++) {\n        if (board[i][col] == 1) return false;\n    }\n    // Check upper-left diagonal\n    for (int i = row, j = col; i >= 0 && j >= 0; i--, j--) {\n        if (board[i][j] == 1) return false;\n    }\n    // Check upper-right diagonal\n    for (int i = row, j = col; i >= 0 && j < n; i--, j++) {\n        if (board[i][j] == 1) return false;\n    }\n    return true;\n}\n\nbool nQueens(vector<vector<int>>& board, int row, int n) {\n    if (row == n) {\n        return true;\n    }\n    for (int col = 0; col < n; col++) {\n        if (isSafe(board, row, col, n)) {\n            board[row][col] = 1;\n            if (nQueens(board, row + 1, n)) return true;\n            board[row][col] = 0;\n        }\n    }\n    return false;\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nbool isSafe(vector<string> &board, int row, int column, int n){   // O(n)\n    // Horizontal\n    for(int j = 0; j<n; j++){\n        if(board[row][j] == 'Q'){\n            return false;\n        }\n    }\n    // Vertical\n    for(int j = 0; j<n; j++){\n        if(board[j][column] == 'Q'){\n            return false;\n        }\n    }\n    // Left Diagonal\n    for(int i = row, j = column; i>=0 && j>=0; i--,j--){\n        if(board[i][j] == 'Q'){\n            return false;\n        }\n    }\n    // Right Diagonal\n    for(int i = row, j = column; i>=0 && j<n; i--,j++){\n        if(board[i][j] == 'Q'){\n            return false;\n        }\n    }\n    return true;\n}\n\nvoid nQueens(vector<string> &board, int row, int n, vector<vector<string>> &ans){   // O(n!)\n    if(row == n){\n        ans.push_back({board});\n        return;\n    }\n    for(int j = 0; j<n; j++){\n        if(isSafe(board,row,j,n)){\n            board[row][j] = 'Q';\n            nQueens(board,row+1,n,ans);\n            board[row][j] = '.';\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Backtracking/N_Queens.cpp",
     "pseudocode": "\nprocedure SolveNQueens(board, col)\n    if col >= N then\n        return true\n    end if\n    for i = 0 to N-1 do\n        if isSafe(board, i, col) then\n            board[i][col] = 1\n            if SolveNQueens(board, col + 1) then\n                return true\n            end if\n            board[i][col] = 0\n        end if\n    end for\n    return false\nend procedure\n",
     "algorithm_desc": [
       "1. Start in the leftmost column.",
@@ -222,7 +458,44 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  b. If placing the queen in [row, column] leads to a solution, return true.",
       "  c. If placing queen doesn't lead to a solution, unmark this [row, column] (Backtrack) and go to step (a) to try other rows.",
       "4. If all rows have been tried and nothing worked, return false to trigger backtracking."
-    ]
+    ],
+    "line_map": {
+      "3": 28,
+      "4": 23,
+      "5": 12,
+      "6": 22,
+      "7": 23,
+      "8": 12,
+      "9": 28,
+      "10": 23,
+      "11": 12,
+      "12": 12,
+      "15": 37,
+      "16": 12,
+      "17": 10,
+      "18": 42,
+      "19": 44,
+      "20": 42,
+      "21": 12,
+      "22": 8,
+      "23": 12,
+      "26": 11,
+      "27": 37,
+      "28": 10,
+      "29": 36
+    },
+    "pseudo_line_map": {
+      "2": 2,
+      "4": 3,
+      "5": 4,
+      "9": 6,
+      "10": 7,
+      "19": 8,
+      "20": 9,
+      "21": 10,
+      "22": 12,
+      "23": 15
+    }
   },
   {
     "id": "sudoku",
@@ -246,7 +519,26 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  c. If the recursive call succeeds, return true.",
       "  d. If the recursive call fails, unassign the cell (Backtrack) and try the next number.",
       "4. If all numbers from 1 to 9 have been tried and none worked, return false to trigger backtracking."
-    ]
+    ],
+    "line_map": {
+      "20": 16,
+      "32": 27,
+      "33": 28,
+      "34": 29,
+      "35": 30,
+      "36": 30,
+      "37": 31
+    },
+    "pseudo_line_map": {
+      "9": 4,
+      "35": 7,
+      "36": 8,
+      "37": 9,
+      "38": 10,
+      "39": 11,
+      "40": 13,
+      "42": 16
+    }
   },
   {
     "id": "fractional-knapsack",
@@ -259,7 +551,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(N)",
     "code": "\ndef execute(params):\n    if not isinstance(params, dict): params = {}\n    W = params.get(\"W\", 50)\n    wt = params.get(\"wt\", [10, 20, 30])\n    val = params.get(\"val\", [60, 100, 120])\n    n = len(val)\n    \n    items = []\n    for i in range(n):\n        items.append((val[i] / wt[i], wt[i], val[i], i))\n        \n    items.sort(reverse=True, key=lambda x: x[0])\n    \n    total_val = 0.0\n    arr = [0.0] * n\n    \n    for i in range(n):\n        ratio, weight, value, original_idx = items[i]\n        if W >= weight:\n            W -= weight\n            total_val += value\n            arr[original_idx] = 1.0\n        else:\n            fraction = W / weight\n            total_val += value * fraction\n            arr[original_idx] = fraction\n            W = 0\n            break\n",
-    "cpp_code": "\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Item { double ratio; int weight; int value; int id; };\nbool compare(Item a, Item b) { return a.ratio > b.ratio; }\nvoid execute(int W, vector<int> wt, vector<int> val, int n) {\n    vector<Item> items(n);\n    for(int i=0; i<n; i++) items[i] = {(double)val[i]/wt[i], wt[i], val[i], i};\n    sort(items.begin(), items.end(), compare);\n    vector<double> arr(n, 0.0);\n    double total_val = 0.0;\n    for (int i=0; i<n; i++) {\n        if (W >= items[i].weight) {\n            W -= items[i].weight;\n            total_val += items[i].value;\n            arr[items[i].id] = 1.0;\n        } else {\n            arr[items[i].id] = (double)W / items[i].weight;\n            total_val += items[i].value * arr[items[i].id];\n            break;\n        }\n    }\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<vector>\nusing namespace std;\n\nbool comparator(const pair<int,int> &a, const pair<int,int> &b){\n    double a1 = (1.0 * a.first / a.second);\n    double b1 = (1.0 * b.first / b.second);\n    return a1 > b1;\n}\n\ndouble fractionalKnapsack(vector<pair<int,int>> &items, int k){\n    sort(items.begin(),items.end(),comparator);  // O(n logn)\n    double maxVal = 0.0;\n    for(auto &item : items){\n        int value = item.first;\n        int weight = item.second;\n        if(weight <= k){\n            maxVal += value;\n            k -= weight;\n        }\n        else{\n            maxVal += ((double) value / weight) * k;\n            break;\n        }\n    }\n    return maxVal;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Greedy/fractional_knapsack.cpp",
     "pseudocode": "\nprocedure FractionalKnapsack(W, wt, val)\n    sort items by val/wt ratio in descending order\n    total_val = 0\n    for each item in sorted_items do\n        if W >= item.wt then\n            W = W - item.wt\n            total_val = total_val + item.val\n        else\n            total_val = total_val + item.val * (W / item.wt)\n            break\n        end if\n    end for\n    return total_val\nend procedure\n",
     "algorithm_desc": [
       "1. Calculate the ratio (value/weight) for each item.",
@@ -268,7 +560,41 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  a. If the item fits entirely, add its full value and subtract its weight from the capacity.",
       "  b. If the item doesn't fit entirely, add a fractional part of its value and set capacity to 0.",
       "4. The greedy choice is always picking the item with the highest value-to-weight ratio."
-    ]
+    ],
+    "line_map": {
+      "3": 18,
+      "4": 6,
+      "5": 6,
+      "6": 6,
+      "7": 13,
+      "9": 12,
+      "10": 15,
+      "11": 12,
+      "13": 13,
+      "15": 7,
+      "16": 7,
+      "18": 15,
+      "19": 23,
+      "20": 18,
+      "21": 17,
+      "22": 16,
+      "23": 7,
+      "25": 17,
+      "26": 16,
+      "27": 6,
+      "28": 7,
+      "29": 24
+    },
+    "pseudo_line_map": {
+      "11": 3,
+      "15": 4,
+      "18": 5,
+      "20": 6,
+      "21": 7,
+      "22": 8,
+      "24": 9,
+      "29": 11
+    }
   },
   {
     "id": "huffman",
@@ -281,7 +607,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(N)",
     "code": "\nimport heapq\n\ndef execute(params):\n    if not isinstance(params, dict): params = {}\n    chars = params.get(\"chars\", [\"a\", \"b\", \"c\", \"d\"])\n    freqs = params.get(\"freqs\", [5, 9, 12, 13])\n    \n    nodes = []\n    graph = {c: {} for c in chars}\n    \n    for i in range(len(chars)):\n        heapq.heappush(nodes, (freqs[i], i, chars[i]))\n        \n    internal_id = len(chars)\n    while len(nodes) > 1:\n        left = heapq.heappop(nodes)\n        right = heapq.heappop(nodes)\n        \n        new_freq = left[0] + right[0]\n        new_id = f\"N{internal_id}\"\n        internal_id += 1\n        \n        graph[new_id] = {left[2]: left[0], right[2]: right[0]}\n        \n        heapq.heappush(nodes, (new_freq, internal_id, new_id))\n",
-    "cpp_code": "\n#include <queue>\n#include <vector>\n#include <string>\nusing namespace std;\nstruct Node { int freq; string id; };\nstruct compare { bool operator()(Node a, Node b) { return a.freq > b.freq; } };\nvoid execute(vector<string> chars, vector<int> freqs) {\n    priority_queue<Node, vector<Node>, compare> pq;\n    for(int i=0; i<chars.size(); i++) pq.push({freqs[i], chars[i]});\n    int internal_id = chars.size();\n    while (pq.size() > 1) {\n        Node left = pq.top(); pq.pop();\n        Node right = pq.top(); pq.pop();\n        string new_id = \"N\" + to_string(internal_id++);\n        pq.push({left.freq + right.freq, new_id});\n    }\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<vector>\n#include<string>\n#include<unordered_map>\n#include<queue>\nusing namespace std;\n\nstruct Node{\n    char ch;\n    int freq;\n    Node *left;\n    Node *right;\n    Node(char ch, int freq, Node *l = nullptr, Node *r = nullptr){\n        this->ch = ch;\n        this->freq = freq;\n        this->left = l;\n        this->right = r;\n    }\n};\n\nstruct Compare{\n    bool operator()(Node *a, Node *b){\n        return a->freq > b->freq;\n    }\n};\n\nvoid generateCodes(Node *root, string code, unordered_map<char,string> &codes){\n    if(!root){\n        return;\n    }\n    if(!root->left && !root->right){\n        codes[root->ch] = code.empty() ? \"0\" : code;\n        return; \n    }\n    generateCodes(root->left,code + \"0\",codes);\n    generateCodes(root->right,code + \"1\",codes);\n}\n\nNode *buildHuffmanTree(vector<char> &chars, vector<int> &freq){\n    priority_queue<Node*,vector<Node*>,Compare> pq;\n    for(int i = 0; i<chars.size(); i++){\n        pq.push(new Node(chars[i],freq[i]));\n    }\n    while(pq.size() > 1){\n        Node *left = pq.top();\n        pq.pop();\n        Node *right = pq.top();\n        pq.pop();\n        Node *merged = new Node('\\0',left->freq + right->freq,left,right);\n        pq.push(merged); \n    }\n    return pq.top();\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Greedy/huffman_coding.cpp",
     "pseudocode": "\nprocedure Huffman(C)\n    n = |C|\n    Q = C\n    for i = 1 to n - 1 do\n        allocate a new node z\n        z.left = x = Extract-Min(Q)\n        z.right = y = Extract-Min(Q)\n        z.freq = x.freq + y.freq\n        Insert(Q, z)\n    end for\n    return Extract-Min(Q)\nend procedure\n",
     "algorithm_desc": [
       "1. Create a leaf node for each unique character and build a min heap of all leaf nodes.",
@@ -290,7 +616,26 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "4. Make the first extracted node as its left child and the other extracted node as its right child.",
       "5. Add this node to the min heap.",
       "6. Repeat steps 2-5 until the heap contains only one node. The remaining node is the root node."
-    ]
+    ],
+    "line_map": {
+      "5": 29,
+      "6": 23,
+      "7": 14,
+      "9": 14,
+      "10": 42,
+      "12": 42,
+      "13": 42,
+      "15": 40,
+      "16": 45,
+      "17": 12,
+      "18": 13,
+      "20": 50,
+      "21": 14,
+      "22": 37,
+      "24": 50,
+      "26": 14
+    },
+    "pseudo_line_map": {}
   },
   {
     "id": "bellman-ford",
@@ -303,7 +648,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(V)",
     "code": "\ndef execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    start = params.get(\"start\") if (isinstance(params, dict) and isinstance(params.get(\"start\"), str)) else \"0\"\n    nodes = list(graph.keys())\n    \n    dist = {n: float('inf') for n in nodes}\n    dist[start] = 0\n    path = []\n    parent = {start: None}\n    \n    for _ in range(len(nodes) - 1):\n        for u in nodes:\n            for v, w in graph[u].items():\n                if dist[u] != float('inf') and dist[u] + w < dist[v]:\n                    dist[v] = dist[u] + w\n                    parent[v] = u\n                    \n    for u in nodes:\n        for v, w in graph[u].items():\n            if dist[u] != float('inf') and dist[u] + w < dist[v]:\n                pass\n                \n    for n in nodes:\n        if parent.get(n) is not None:\n            path.append((parent[n], n))\n",
-    "cpp_code": "\n#include <vector>\n#include <map>\nusing namespace std;\nvoid execute(int V, int start, vector<vector<pair<int,int>>> graph) {\n    vector<int> dist(V, 1e9);\n    dist[start] = 0;\n    for (int i = 0; i < V - 1; i++) {\n        for (int u = 0; u < V; u++) {\n            for (auto edge : graph[u]) {\n                int v = edge.first, w = edge.second;\n                if (dist[u] != 1e9 && dist[u] + w < dist[v])\n                    dist[v] = dist[u] + w;\n            }\n        }\n    }\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nclass Edge{\npublic:\n    int a,b,c;\n    Edge(int a,int b,int c){\n        this->a = a;\n        this->b = b;\n        this->c = c;\n    }\n};\n\nint node,edge;\nvector<Edge> edge_list;\nint dis[1005];\n\nvoid bellman_ford(){   // Time Complexity = O(V*E)\n    for(int i = 0; i<node-1; i++){\n        for(auto it : edge_list){\n            int a = it.a;\n            int b = it.b;\n            int c = it.c;\n            if(dis[a] != INT_MAX && dis[a] + c < dis[b]){\n                dis[b] = dis[a] + c;\n            }\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Graph/bellman_ford_directed.cpp",
     "pseudocode": "\nprocedure BellmanFord(G, w, s)\n    Initialize-Single-Source(G, s)\n    for i = 1 to |G.V| - 1 do\n        for each edge (u, v) in G.E do\n            Relax(u, v, w)\n        end for\n    end for\n    for each edge (u, v) in G.E do\n        if v.d > u.d + w(u, v) then\n            return false\n        end if\n    end for\n    return true\nend procedure\n",
     "algorithm_desc": [
       "1. Initialize distance to source as 0 and to all other vertices as infinity.",
@@ -312,7 +657,35 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. Check for negative weight cycles.",
       "  a. For every edge u-v with weight w, if dist[v] > dist[u] + w, then a negative weight cycle exists.",
       "  b. If a negative cycle exists, shortest paths are not well-defined."
-    ]
+    ],
+    "line_map": {
+      "3": 28,
+      "4": 28,
+      "5": 28,
+      "6": 11,
+      "8": 23,
+      "9": 23,
+      "10": 11,
+      "11": 11,
+      "13": 23,
+      "14": 23,
+      "15": 23,
+      "16": 28,
+      "17": 11,
+      "18": 11,
+      "20": 23,
+      "21": 23,
+      "22": 28,
+      "25": 23,
+      "26": 28,
+      "27": 11
+    },
+    "pseudo_line_map": {
+      "15": 5,
+      "17": 6,
+      "21": 9,
+      "22": 10
+    }
   },
   {
     "id": "floyd-warshall",
@@ -325,7 +698,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(V^2)",
     "code": "\ndef execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    nodes = list(graph.keys())\n    n = len(nodes)\n    \n    dist_matrix = [[float('inf')] * n for _ in range(n)]\n    \n    for i in range(n):\n        dist_matrix[i][i] = 0\n        \n    for i in range(n):\n        u = nodes[i]\n        for v, w in graph[u].items():\n            j = nodes.index(v)\n            dist_matrix[i][j] = w\n            \n    for k in range(n):\n        for i in range(n):\n            for j in range(n):\n                if dist_matrix[i][k] != float('inf') and dist_matrix[k][j] != float('inf'):\n                    if dist_matrix[i][k] + dist_matrix[k][j] < dist_matrix[i][j]:\n                        dist_matrix[i][j] = dist_matrix[i][k] + dist_matrix[k][j]\n",
-    "cpp_code": "\n#include <vector>\n#include <algorithm>\nusing namespace std;\nvoid execute(int V, vector<vector<int>>& graph) {\n    vector<vector<int>> dist = graph;\n    for (int i = 0; i < V; i++)\n        dist[i][i] = 0;\n        \n    for (int k = 0; k < V; k++) {\n        for (int i = 0; i < V; i++) {\n            for (int j = 0; j < V; j++) {\n                if (dist[i][k] != 1e9 && dist[k][j] != 1e9) {\n                    if (dist[i][k] + dist[k][j] < dist[i][j]) {\n                        dist[i][j] = dist[i][k] + dist[k][j];\n                    }\n                }\n            }\n        }\n    }\n}\n",
+    "cpp_code": "#include<iostream>\n#include<vector>\n#include<algorithm>\nusing namespace std;\n\nconst long long INF = 1e18;\n\nvoid floydWarshall(vector<vector<long long>>& adjacency_matrix, int node) {\n    for(int k = 0; k < node; k++){\n        for(int i = 0; i < node; i++){\n            if(adjacency_matrix[i][k] == INF){\n                continue;\n            }\n            for(int j = 0; j < node; j++){\n                if(adjacency_matrix[k][j] == INF){\n                    continue;\n                }\n                adjacency_matrix[i][j] = min(adjacency_matrix[i][j], adjacency_matrix[i][k] + adjacency_matrix[k][j]);\n                adjacency_matrix[i][j] = max(adjacency_matrix[i][j], -INF);\n            }\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Graph/floyd_warshall.cpp",
     "pseudocode": "\nprocedure FloydWarshall(W)\n    n = W.rows\n    D = W\n    for k = 1 to n do\n        for i = 1 to n do\n            for j = 1 to n do\n                D[i][j] = min(D[i][j], D[i][k] + D[k][j])\n            end for\n        end for\n    end for\n    return D\nend procedure\n",
     "algorithm_desc": [
       "1. Create a 2D matrix representing distances between all pairs of vertices.",
@@ -333,7 +706,33 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. For each vertex k, consider it as an intermediate vertex in the path from i to j.",
       "4. For every pair (i, j), if dist[i][k] + dist[k][j] < dist[i][j], update dist[i][j].",
       "5. After considering all vertices as intermediate vertices, the matrix contains all-pairs shortest paths."
-    ]
+    ],
+    "line_map": {
+      "3": 11,
+      "4": 11,
+      "5": 8,
+      "6": 8,
+      "8": 9,
+      "10": 10,
+      "11": 10,
+      "13": 10,
+      "14": 10,
+      "15": 9,
+      "16": 14,
+      "17": 18,
+      "19": 9,
+      "20": 10,
+      "21": 14,
+      "22": 11,
+      "23": 11,
+      "24": 18
+    },
+    "pseudo_line_map": {
+      "19": 5,
+      "20": 6,
+      "21": 7,
+      "24": 8
+    }
   },
   {
     "id": "quick-sort",
@@ -346,14 +745,37 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(log N)",
     "code": "\ndef partition(arr, low, high):\n    pivot = arr[high]\n    i = low - 1\n    for j in range(low, high):\n        if arr[j] < pivot:\n            i += 1\n            arr[i], arr[j] = arr[j], arr[i]\n    arr[i+1], arr[high] = arr[high], arr[i+1]\n    return i + 1\n\ndef execute(arr):\n    def quick_sort(arr, low, high):\n        if low < high:\n            pi = partition(arr, low, high)\n            quick_sort(arr, low, pi - 1)\n            quick_sort(arr, pi + 1, high)\n    \n    quick_sort(arr, 0, len(arr) - 1)\n",
-    "cpp_code": "\nint partition(int arr[], int low, int high) {\n    int pivot = arr[high];\n    int i = (low - 1);\n    for (int j = low; j <= high - 1; j++) {\n        if (arr[j] < pivot) {\n            i++;\n            int temp = arr[i];\n            arr[i] = arr[j];\n            arr[j] = temp;\n        }\n    }\n    int temp = arr[i + 1];\n    arr[i + 1] = arr[high];\n    arr[high] = temp;\n    return (i + 1);\n}\n\nvoid quickSort(int arr[], int low, int high) {\n    if (low < high) {\n        int pi = partition(arr, low, high);\n        quickSort(arr, low, pi - 1);\n        quickSort(arr, pi + 1, high);\n    }\n}\n\nvoid execute(int arr[], int n) {\n    quickSort(arr, 0, n - 1);\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint partition(int arr[],int si,int ei){\n    int i = si-1;\n    int pivot = arr[ei];\n    for(int j = si; j<ei; j++){\n        if(arr[j] <= pivot){\n            i++;\n            swap(arr[i],arr[j]);\n        }\n    }\n    i++;\n    swap(arr[i],arr[ei]);\n    return i;\n}\n\nvoid quickSort(int arr[],int si,int ei){\n    if(si >= ei){\n        return;\n    }\n    int pivot_index = partition(arr,si,ei);\n    quickSort(arr,si,pivot_index-1);\n    quickSort(arr,pivot_index+1,ei);\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/quick_sort.cpp",
     "pseudocode": "\nprocedure quickSort(A, lo, hi)\n    if lo < hi then\n        p = partition(A, lo, hi)\n        quickSort(A, lo, p - 1)\n        quickSort(A, p + 1, hi)\n    end if\nend procedure\n\nprocedure partition(A, lo, hi)\n    pivot = A[hi]\n    i = lo - 1\n    for j = lo to hi - 1 do\n        if A[j] < pivot then\n            i = i + 1\n            swap A[i] with A[j]\n        end if\n    end for\n    swap A[i + 1] with A[hi]\n    return i + 1\nend procedure\n",
     "algorithm_desc": [
       "1. Pick an element from the array to be the 'pivot' (often the last element).",
       "2. Partition the array: reorder it so that all elements smaller than the pivot come before it, and all elements larger come after it.",
       "3. Recursively apply the above steps to the sub-array of smaller elements and the sub-array of larger elements.",
       "4. The base case of the recursion is arrays of size zero or one, which are always sorted."
-    ]
+    ],
+    "line_map": {
+      "3": 10,
+      "4": 9,
+      "5": 11,
+      "6": 12,
+      "7": 9,
+      "8": 14,
+      "9": 14,
+      "10": 19,
+      "13": 8,
+      "14": 12,
+      "15": 14,
+      "16": 27,
+      "17": 27,
+      "19": 27
+    },
+    "pseudo_line_map": {
+      "4": 12,
+      "6": 14,
+      "7": 15,
+      "8": 16,
+      "10": 20
+    }
   },
   {
     "id": "merge-sort",
@@ -366,14 +788,50 @@ export const FALLBACK_ALGORITHMS: any[] = [
     },
     "space_complexity": "O(N)",
     "code": "\ndef merge(arr, l, m, r):\n    n1 = m - l + 1\n    n2 = r - m\n    L = [0] * (n1)\n    R = [0] * (n2)\n    for i in range(0, n1):\n        L[i] = arr[l + i]\n    for j in range(0, n2):\n        R[j] = arr[m + 1 + j]\n    i = 0\n    j = 0\n    k = l\n    while i < n1 and j < n2:\n        if L[i] <= R[j]:\n            arr[k] = L[i]\n            i += 1\n        else:\n            arr[k] = R[j]\n            j += 1\n        k += 1\n    while i < n1:\n        arr[k] = L[i]\n        i += 1\n        k += 1\n    while j < n2:\n        arr[k] = R[j]\n        j += 1\n        k += 1\n\ndef execute(arr):\n    def merge_sort(arr, l, r):\n        if l < r:\n            m = l + (r - l) // 2\n            merge_sort(arr, l, m)\n            merge_sort(arr, m + 1, r)\n            merge(arr, l, m, r)\n    \n    merge_sort(arr, 0, len(arr) - 1)\n",
-    "cpp_code": "\nvoid merge(int arr[], int l, int m, int r) {\n    int n1 = m - l + 1;\n    int n2 = r - m;\n    int L[n1], R[n2];\n    for (int i = 0; i < n1; i++) L[i] = arr[l + i];\n    for (int j = 0; j < n2; j++) R[j] = arr[m + 1 + j];\n    int i = 0, j = 0, k = l;\n    while (i < n1 && j < n2) {\n        if (L[i] <= R[j]) {\n            arr[k] = L[i];\n            i++;\n        } else {\n            arr[k] = R[j];\n            j++;\n        }\n        k++;\n    }\n    while (i < n1) { arr[k] = L[i]; i++; k++; }\n    while (j < n2) { arr[k] = R[j]; j++; k++; }\n}\n\nvoid mergeSort(int arr[], int l, int r) {\n    if (l < r) {\n        int m = l + (r - l) / 2;\n        mergeSort(arr, l, m);\n        mergeSort(arr, m + 1, r);\n        merge(arr, l, m, r);\n    }\n}\n\nvoid execute(int arr[], int n) {\n    mergeSort(arr, 0, n - 1);\n}\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid merge(int arr[],int si,int mid,int ei){\n    vector<int> temp;\n    int i = si;\n    int j = mid + 1;\n    while(i <= mid && j <= ei){\n        if(arr[i] <= arr[j]){\n            temp.push_back(arr[i++]);\n        }\n        else{\n            temp.push_back(arr[j++]);\n        }\n    }\n    while(i <= mid){\n        temp.push_back(arr[i++]);\n    }\n    while(j <= ei){\n        temp.push_back(arr[j++]);\n    }\n    for(int idx = si,x = 0; idx <= ei; idx++){\n        arr[idx] = temp[x++];\n    }\n}\n\nvoid mergeSort(int arr[],int si,int ei){\n    if(si >= ei){\n        return;\n    }\n    int mid = si + (ei-si) / 2;\n    mergeSort(arr,si,mid);\n    mergeSort(arr,mid+1,ei);\n    merge(arr,si,mid,ei);\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/merge_sort.cpp",
     "pseudocode": "\nprocedure mergeSort(A, lo, hi)\n    if lo < hi then\n        mid = lo + (hi - lo) / 2\n        mergeSort(A, lo, mid)\n        mergeSort(A, mid + 1, hi)\n        merge(A, lo, mid, hi)\n    end if\nend procedure\n\nprocedure merge(A, lo, mid, hi)\n    // Create L and R subarrays\n    // Copy data to L and R\n    // Merge L and R back into A\nend procedure\n",
     "algorithm_desc": [
       "1. Divide the unsorted array into n sub-arrays, each containing one element.",
       "2. Repeatedly merge sub-arrays to produce new sorted sub-arrays.",
       "3. During the merge, compare the elements of the two sub-arrays one by one and place them in sorted order.",
       "4. Continue merging until there is only one sorted array remaining."
-    ]
+    ],
+    "line_map": {
+      "3": 11,
+      "4": 8,
+      "5": 26,
+      "6": 26,
+      "7": 26,
+      "8": 13,
+      "9": 26,
+      "10": 11,
+      "11": 10,
+      "12": 11,
+      "13": 8,
+      "14": 12,
+      "15": 13,
+      "16": 13,
+      "17": 10,
+      "19": 13,
+      "20": 11,
+      "21": 11,
+      "22": 12,
+      "23": 13,
+      "24": 10,
+      "25": 11,
+      "26": 12,
+      "27": 13,
+      "28": 11,
+      "29": 11,
+      "32": 8,
+      "33": 13,
+      "34": 35,
+      "35": 8,
+      "36": 37,
+      "37": 8,
+      "39": 37
+    },
+    "pseudo_line_map": {}
   },
   {
     "id": "insertion-sort",
@@ -381,8 +839,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Sorting",
     "time_complexity": "O(N^2)",
     "space_complexity": "O(1)",
-    "code": "",
-    "cpp_code": "void insertionSort(vector<int>& arr) {\n    for (int i = 1; i < arr.size(); i++) {\n        int key = arr[i];\n        int j = i - 1;\n        while (j >= 0 && arr[j] > key) {\n            arr[j + 1] = arr[j];\n            j--;\n        }\n        arr[j + 1] = key;\n    }\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    arr = (params.get(\"arr\") if isinstance(params, dict) else params) or [5, 2, 8, 1, 9]\n    for i in range(1, len(arr)):\n        key = arr[i]\n        j = i - 1\n        while j >= 0 and key < arr[j]:\n            arr[j + 1] = arr[j]\n            j -= 1\n        arr[j + 1] = key\n",
+    "cpp_code": "#include <iostream>\n#include <algorithm>\n#include <cmath>\n#include <vector>\n#include <string>\nusing namespace std;\n\nvoid print_array(int arr[], int n){\n    for (int i = 0; i < n; i++){\n        cout << arr[i] << \" \";\n    }\n    cout << endl;\n}\n\nvoid insertionSort(int arr[], int n){\n    for (int i = 1; i < n; i++){\n        int j = i;\n        while (j && arr[j] < arr[j - 1]){\n            swap(arr[j], arr[j - 1]);\n            print_array(arr, n);\n            j--;\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/insertion_sort.cpp",
     "pseudocode": "for i = 1 to n-1:\n    key = A[i]\n    j = i - 1\n    while j >= 0 and A[j] > key:\n        A[j+1] = A[j]\n        j = j - 1\n    A[j+1] = key",
     "algorithm_desc": [
       "1. Start from the second element (index 1). The first element is trivially sorted.",
@@ -391,7 +849,27 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "4. Insert the key into its correct sorted position.",
       "5. Repeat for all remaining elements.",
       "Key Property: In-place, stable, O(n) best case on nearly sorted arrays."
-    ]
+    ],
+    "line_map": {
+      "2": 19,
+      "3": 19,
+      "4": 16,
+      "5": 10,
+      "6": 16,
+      "7": 18,
+      "8": 18,
+      "9": 18,
+      "10": 18
+    },
+    "pseudo_line_map": {
+      "4": 1,
+      "5": 2,
+      "6": 3,
+      "7": 4,
+      "8": 5,
+      "9": 6,
+      "10": 7
+    }
   },
   {
     "id": "selection-sort",
@@ -399,8 +877,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Sorting",
     "time_complexity": "O(N^2)",
     "space_complexity": "O(1)",
-    "code": "",
-    "cpp_code": "void selectionSort(vector<int>& arr) {\n    for (int i = 0; i < arr.size(); i++) {\n        int min_idx = i;\n        for (int j = i+1; j < arr.size(); j++) {\n            if (arr[j] < arr[min_idx])\n                min_idx = j;\n        }\n        swap(arr[min_idx], arr[i]);\n    }\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    arr = (params.get(\"arr\") if isinstance(params, dict) else params) or [5, 2, 8, 1, 9]\n    for i in range(len(arr)):\n        min_idx = i\n        for j in range(i+1, len(arr)):\n            if arr[j] < arr[min_idx]:\n                min_idx = j\n        arr[i], arr[min_idx] = arr[min_idx], arr[i]\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid selectionSort(int arr[], int n){\n    for(int i = 0; i<n-1; i++){\n        int min_index = i;\n        for(int j = i+1; j<n; j++){\n            if(arr[j] < arr[min_index]){\n                min_index = j;\n            }\n        }\n        swap(arr[i],arr[min_index]);\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/selection_sort.cpp",
     "pseudocode": "for i = 0 to n-1:\n    min_idx = i\n    for j = i+1 to n-1:\n        if A[j] < A[min_idx]:\n            min_idx = j\n    swap A[min_idx] and A[i]",
     "algorithm_desc": [
       "1. Divide the array into a sorted portion (left) and unsorted portion (right).",
@@ -409,7 +887,25 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "4. Move the boundary of the sorted portion one element to the right.",
       "5. Repeat until the entire array is sorted.",
       "Key Property: Always makes O(n\u00b2) comparisons regardless of input order. Not stable."
-    ]
+    ],
+    "line_map": {
+      "2": 16,
+      "3": 16,
+      "4": 9,
+      "5": 9,
+      "6": 11,
+      "7": 12,
+      "8": 11,
+      "9": 16
+    },
+    "pseudo_line_map": {
+      "4": 1,
+      "5": 2,
+      "6": 3,
+      "7": 4,
+      "8": 5,
+      "9": 6
+    }
   },
   {
     "id": "bfs",
@@ -417,8 +913,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Graphs",
     "time_complexity": "O(V+E)",
     "space_complexity": "O(V)",
-    "code": "",
-    "cpp_code": "void BFS(map<string, vector<string>>& graph, string start) {\n    set<string> visited;\n    queue<string> q;\n    visited.insert(start);\n    q.push(start);\n    while (!q.empty()) {\n        string u = q.front();\n        q.pop();\n        for (string v : graph[u]) {\n            if (!visited.count(v)) {\n                visited.insert(v);\n                q.push(v);\n            }\n        }\n    }\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    start = params.get(\"start\", list(graph.keys())[0] if graph else \"0\")\n    visited = set([start])\n    queue = [start]\n    path = []\n    \n    while queue:\n        u = queue.pop(0)\n        path.append(u)\n        for v in graph.get(u, {}):\n            if v not in visited:\n                visited.add(v)\n                queue.append(v)\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\n#include<cstring>\n#include<queue>\nusing namespace std;\n\n// Time Complexity O(node + edge)   or   Time Complexity O(vertex + edge)\n// Space Complexity O(node)\n\nvoid breadth_first_search(vector<int> adjacency_list[],int edge){\n    bool visited[edge+1];\n    memset(visited,false,sizeof(visited));\n    queue<int> q;\n    q.push(0);\n    visited[0] = true;\n\n    while(!q.empty()){    // O(N)\n        int parent = q.front();\n        q.pop();\n        cout << parent << \" \";\n\n        for(int child : adjacency_list[parent]){   // O(E)\n            if(!visited[child]){\n                q.push(child);\n                visited[child] = true;\n            }\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Graph/breadth_first_search.cpp",
     "pseudocode": "Q = new Queue()\nQ.enqueue(start)\nvisited.add(start)\nwhile Q is not empty:\n    u = Q.dequeue()\n    for each neighbor v of u:\n        if v is not in visited:\n            visited.add(v)\n            Q.enqueue(v)",
     "algorithm_desc": [
       "1. Start from a source node. Mark it as visited and enqueue it.",
@@ -428,7 +924,28 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "    - Mark v as visited and enqueue v.",
       "3. BFS explores all nodes at distance d before distance d+1 (level-order traversal).",
       "Key Property: Finds the shortest path in unweighted graphs. O(V + E) time."
-    ]
+    ],
+    "line_map": {
+      "2": 26,
+      "3": 26,
+      "4": 26,
+      "5": 14,
+      "6": 16,
+      "7": 13,
+      "9": 20,
+      "10": 16,
+      "11": 13,
+      "12": 25,
+      "13": 26,
+      "14": 14,
+      "15": 16
+    },
+    "pseudo_line_map": {
+      "5": 3,
+      "12": 6,
+      "13": 7,
+      "14": 8
+    }
   },
   {
     "id": "dfs",
@@ -436,8 +953,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Graphs",
     "time_complexity": "O(V+E)",
     "space_complexity": "O(V)",
-    "code": "",
-    "cpp_code": "void DFSVisit(map<string, vector<string>>& graph, string u, set<string>& visited) {\n    visited.insert(u);\n    for (string v : graph[u]) {\n        if (!visited.count(v)) {\n            DFSVisit(graph, v, visited);\n        }\n    }\n}\n\nvoid DFS(map<string, vector<string>>& graph, string start) {\n    set<string> visited;\n    DFSVisit(graph, start, visited);\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    start = params.get(\"start\", list(graph.keys())[0] if graph else \"0\")\n    visited = set()\n    path = []\n    \n    def dfs_visit(u):\n        visited.add(u)\n        path.append(u)\n        for v in graph.get(u, {}):\n            if v not in visited:\n                dfs_visit(v)\n                \n    dfs_visit(start)\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\n#include<cstring>\nusing namespace std;\n\nvector<int> adjacency_list[105];\nbool visited[1005];\n\nvoid depth_first_search(int source){\n    cout << source << \" \";\n    visited[source] = true;\n    for(int child : adjacency_list[source]){\n        if(!visited[child]){\n            depth_first_search(child);\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Graph/depth_first_search.cpp",
     "pseudocode": "DFS_Visit(u):\n    visited.add(u)\n    for each neighbor v of u:\n        if v is not in visited:\n            DFS_Visit(v)\n\nDFS(start):\n    DFS_Visit(start)",
     "algorithm_desc": [
       "1. Start from a source node. Mark it as visited.",
@@ -445,7 +962,29 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. Backtrack when a node has no unvisited neighbors.",
       "4. DFS goes as deep as possible before exploring siblings.",
       "Key Property: Useful for cycle detection, topological sorting, and connected components. O(V + E) time."
-    ]
+    ],
+    "line_map": {
+      "2": 16,
+      "3": 16,
+      "4": 16,
+      "5": 10,
+      "6": 12,
+      "8": 12,
+      "9": 10,
+      "10": 12,
+      "11": 15,
+      "12": 16,
+      "13": 12,
+      "15": 12
+    },
+    "pseudo_line_map": {
+      "8": 1,
+      "9": 2,
+      "11": 3,
+      "12": 4,
+      "13": 5,
+      "15": 8
+    }
   },
   {
     "id": "pre-order-traversal",
@@ -453,8 +992,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Graphs",
     "time_complexity": "O(V+E)",
     "space_complexity": "O(V)",
-    "code": "",
-    "cpp_code": "void PreOrderVisit(map<string, vector<string>>& graph, string u, set<string>& visited, vector<string>& path) {\n    visited.insert(u);\n    path.push_back(u); // Visit Root first\n    for (string v : graph[u]) {\n        if (!visited.count(v)) {\n            PreOrderVisit(graph, v, visited, path);\n        }\n    }\n}\n\nvoid PreOrder(map<string, vector<string>>& graph, string start) {\n    set<string> visited;\n    vector<string> path;\n    PreOrderVisit(graph, start, visited, path);\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\n        \"0\": {\"1\": 1, \"2\": 1},\n        \"1\": {\"3\": 1, \"4\": 1},\n        \"2\": {\"5\": 1, \"6\": 1},\n        \"3\": {}, \"4\": {}, \"5\": {}, \"6\": {}\n    }\n    start = params.get(\"start\", list(graph.keys())[0] if graph else \"0\")\n    visited = set()\n    path = []\n    \n    def preorder_visit(u):\n        visited.add(u)\n        path.append(u)\n        for v in graph.get(u, {}):\n            if v not in visited:\n                preorder_visit(v)\n                \n    preorder_visit(start)\n",
+    "cpp_code": "#include<iostream>\n#include<vector>\nusing namespace std;\n\nclass Node{\npublic:\n    int data;\n    Node* left;\n    Node* right;\n\n    Node(int data){\n        this->data = data;\n        this->left = NULL;\n        this->right = NULL;\n    }\n};\n\nvoid pre_order(Node* root){\n    if(root == NULL){\n        return;\n    }\n    cout << root->data << \" \";\n    pre_order(root->left);\n    pre_order(root->right);\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Lab Work/preorder.cpp",
     "pseudocode": "PreOrder_Visit(u):\n    visited.add(u)\n    path.append(u)    // Visit root first\n    for each neighbor v of u:\n        if v is not in visited:\n            PreOrder_Visit(v)\n\nPreOrder(start):\n    PreOrder_Visit(start)",
     "algorithm_desc": [
       "1. Start at the root/source node. Mark it as visited and process it first (Root).",
@@ -462,7 +1001,30 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. Order of execution: Root -> Left Subtree -> Right Subtree.",
       "4. Used for tree cloning, prefix expression evaluation, and hierarchical tree serialization.",
       "Key Property: Node u is processed BEFORE exploring any of its children. O(V + E) time."
-    ]
+    ],
+    "line_map": {
+      "2": 19,
+      "3": 19,
+      "9": 19,
+      "10": 11,
+      "11": 11,
+      "13": 11,
+      "14": 11,
+      "15": 11,
+      "16": 11,
+      "17": 19,
+      "18": 11,
+      "20": 11
+    },
+    "pseudo_line_map": {
+      "13": 1,
+      "14": 2,
+      "15": 3,
+      "16": 4,
+      "17": 5,
+      "18": 6,
+      "20": 9
+    }
   },
   {
     "id": "in-order-traversal",
@@ -470,8 +1032,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Graphs",
     "time_complexity": "O(V+E)",
     "space_complexity": "O(V)",
-    "code": "",
-    "cpp_code": "void InOrderVisit(map<string, vector<string>>& graph, string u, set<string>& visited, vector<string>& path) {\n    visited.insert(u);\n    vector<string> neighbors;\n    for (string v : graph[u]) {\n        if (!visited.count(v)) neighbors.push_back(v);\n    }\n    int mid = neighbors.size() / 2;\n    for (int i = 0; i < mid; i++) {\n        InOrderVisit(graph, neighbors[i], visited, path);\n    }\n    path.push_back(u); // Visit current node in between left and right children\n    for (int i = mid; i < neighbors.size(); i++) {\n        InOrderVisit(graph, neighbors[i], visited, path);\n    }\n}\n\nvoid InOrder(map<string, vector<string>>& graph, string start) {\n    set<string> visited;\n    vector<string> path;\n    InOrderVisit(graph, start, visited, path);\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\n        \"0\": {\"1\": 1, \"2\": 1},\n        \"1\": {\"3\": 1, \"4\": 1},\n        \"2\": {\"5\": 1, \"6\": 1},\n        \"3\": {}, \"4\": {}, \"5\": {}, \"6\": {}\n    }\n    start = params.get(\"start\", list(graph.keys())[0] if graph else \"0\")\n    visited = set()\n    path = []\n    \n    def inorder_visit(u):\n        visited.add(u)\n        neighbors = [v for v in graph.get(u, {}).keys() if v not in visited]\n        mid = len(neighbors) // 2 if len(neighbors) > 0 else 0\n        \n        for i in range(mid):\n            v = neighbors[i]\n            if v not in visited:\n                inorder_visit(v)\n                \n        path.append(u)\n        \n        for i in range(mid, len(neighbors)):\n            v = neighbors[i]\n            if v not in visited:\n                inorder_visit(v)\n                \n    inorder_visit(start)\n",
+    "cpp_code": "#include<iostream>\n#include<vector>\nusing namespace std;\n\nclass Node{\npublic:\n    int data;\n    Node* left;\n    Node* right;\n\n    Node(int data){\n        this->data = data;\n        this->left = NULL;\n        this->right = NULL;\n    }\n};\n\nvoid in_order(Node* root){\n    if(root == NULL){\n        return;\n    }\n    in_order(root->left);\n    cout << root->data << \" \";\n    in_order(root->right);\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Lab Work/in_order.cpp",
     "pseudocode": "InOrder_Visit(u):\n    visited.add(u)\n    children = unvisited neighbors of u\n    mid = length(children) / 2\n    for i = 0 to mid - 1:\n        InOrder_Visit(children[i])\n    path.append(u)     // Visit current node in between\n    for i = mid to length(children) - 1:\n        InOrder_Visit(children[i])\n\nInOrder(start):\n    InOrder_Visit(start)",
     "algorithm_desc": [
       "1. Recursively visit the left subtree / first half of child branches.",
@@ -479,7 +1041,38 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. Recursively visit the right subtree / second half of child branches.",
       "4. Order of execution: Left Subtree -> Root -> Right Subtree.",
       "Key Property: On Binary Search Trees (BST), visits nodes in sorted non-decreasing order. O(V + E) time."
-    ]
+    ],
+    "line_map": {
+      "2": 19,
+      "3": 19,
+      "9": 19,
+      "10": 11,
+      "11": 11,
+      "13": 11,
+      "14": 11,
+      "15": 19,
+      "16": 19,
+      "18": 11,
+      "19": 11,
+      "20": 19,
+      "21": 11,
+      "23": 11,
+      "25": 11,
+      "26": 11,
+      "27": 19,
+      "28": 11,
+      "30": 11
+    },
+    "pseudo_line_map": {
+      "13": 1,
+      "14": 2,
+      "18": 5,
+      "21": 6,
+      "23": 7,
+      "25": 8,
+      "28": 9,
+      "30": 12
+    }
   },
   {
     "id": "post-order-traversal",
@@ -487,8 +1080,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Graphs",
     "time_complexity": "O(V+E)",
     "space_complexity": "O(V)",
-    "code": "",
-    "cpp_code": "void PostOrderVisit(map<string, vector<string>>& graph, string u, set<string>& visited, vector<string>& path) {\n    visited.insert(u);\n    for (string v : graph[u]) {\n        if (!visited.count(v)) {\n            PostOrderVisit(graph, v, visited, path);\n        }\n    }\n    path.push_back(u); // Visit current node AFTER all children are explored\n}\n\nvoid PostOrder(map<string, vector<string>>& graph, string start) {\n    set<string> visited;\n    vector<string> path;\n    PostOrderVisit(graph, start, visited, path);\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\n        \"0\": {\"1\": 1, \"2\": 1},\n        \"1\": {\"3\": 1, \"4\": 1},\n        \"2\": {\"5\": 1, \"6\": 1},\n        \"3\": {}, \"4\": {}, \"5\": {}, \"6\": {}\n    }\n    start = params.get(\"start\", list(graph.keys())[0] if graph else \"0\")\n    visited = set()\n    path = []\n    \n    def postorder_visit(u):\n        visited.add(u)\n        for v in graph.get(u, {}):\n            if v not in visited:\n                postorder_visit(v)\n        path.append(u)\n                \n    postorder_visit(start)\n",
+    "cpp_code": "#include<iostream>\n#include<vector>\nusing namespace std;\n\nclass Node{\npublic:\n    int data;\n    Node* left;\n    Node* right;\n\n    Node(int data){\n        this->data = data;\n        this->left = NULL;\n        this->right = NULL;\n    }\n};\n\nvoid post_order(Node* root){\n    if(root == NULL){\n        return;\n    }\n    post_order(root->left);\n    post_order(root->right);\n    cout << root->data << \" \";\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Lab Work/post_order.cpp",
     "pseudocode": "PostOrder_Visit(u):\n    visited.add(u)\n    for each neighbor v of u:\n        if v is not in visited:\n            PostOrder_Visit(v)\n    path.append(u)    // Visit root AFTER exploring all children\n\nPostOrder(start):\n    PostOrder_Visit(start)",
     "algorithm_desc": [
       "1. Recursively visit all child subtrees (left to right) first.",
@@ -496,7 +1089,30 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. Order of execution: Left Subtree -> Right Subtree -> Root.",
       "4. Used for bottom-up operations like tree deletion, postfix math expression evaluation, and directory size calculations.",
       "Key Property: Bottom-up processing guarantees children are evaluated before parents. O(V + E) time."
-    ]
+    ],
+    "line_map": {
+      "2": 19,
+      "3": 19,
+      "9": 19,
+      "10": 11,
+      "11": 11,
+      "13": 11,
+      "14": 11,
+      "15": 11,
+      "16": 19,
+      "17": 11,
+      "18": 11,
+      "20": 11
+    },
+    "pseudo_line_map": {
+      "13": 1,
+      "14": 2,
+      "15": 3,
+      "16": 4,
+      "17": 5,
+      "18": 6,
+      "20": 9
+    }
   },
   {
     "id": "naive-string-matching",
@@ -504,7 +1120,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "String Matching",
     "time_complexity": "O(N * M)",
     "space_complexity": "O(1)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    text = params.get(\"text\", \"ABABDABACDABABCABAB\")\n    pattern = params.get(\"pattern\", \"ABABCABAB\")\n    n = len(text)\n    m = len(pattern)\n    grid = [list(text), list(pattern) + [' '] * (n - m)]\n    for i in range(n - m + 1):\n        grid = [list(text), [' '] * i + list(pattern) + [' '] * (n - m - i)]\n        match = True\n        for j in range(m):\n            if text[i + j] != pattern[j]:\n                match = False\n                break\n        if match:\n            return i\n    return -1\n",
     "cpp_code": "int naiveMatch(string text, string pattern) {\n    int n = text.length(), m = pattern.length();\n    for (int i = 0; i <= n - m; i++) {\n        bool match = true;\n        for (int j = 0; j < m; j++) {\n            if (text[i + j] != pattern[j]) {\n                match = false; break;\n            }\n        }\n        if (match) return i;\n    }\n    return -1;\n}",
     "pseudocode": "for i = 0 to n - m:\n    match = true\n    for j = 0 to m - 1:\n        if text[i+j] != pattern[j]:\n            match = false\n            break\n    if match: return i\nreturn -1",
     "algorithm_desc": [
@@ -514,7 +1130,27 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  b. If all characters match, report a match at position i.",
       "  c. If any character mismatches, move to the next position.",
       "3. Time Complexity: O((n-m+1) * m) in the worst case."
-    ]
+    ],
+    "line_map": {
+      "7": 2,
+      "8": 3,
+      "10": 4,
+      "11": 5,
+      "12": 6,
+      "14": 7,
+      "15": 10,
+      "17": 12
+    },
+    "pseudo_line_map": {
+      "8": 1,
+      "10": 2,
+      "11": 3,
+      "12": 4,
+      "13": 5,
+      "14": 6,
+      "15": 7,
+      "17": 8
+    }
   },
   {
     "id": "topological-sort",
@@ -522,7 +1158,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Graphs",
     "time_complexity": "O(V+E)",
     "space_complexity": "O(V)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    visited = set()\n    path = []\n    stack = []\n    \n    def dfs(u):\n        visited.add(u)\n        path.append(u)\n        for v in graph.get(u, {}):\n            if v not in visited:\n                dfs(v)\n        stack.append(u)\n        \n    for node in graph.keys():\n        if node not in visited:\n            dfs(node)\n            \n    return stack[::-1]\n",
     "cpp_code": "void dfs(string u, map<string, vector<string>>& graph, set<string>& visited, vector<string>& stack) {\n    visited.insert(u);\n    for (string v : graph[u]) {\n        if (!visited.count(v)) dfs(v, graph, visited, stack);\n    }\n    stack.push_back(u);\n}\n\nvector<string> topSort(map<string, vector<string>> graph) {\n    set<string> visited;\n    vector<string> stack;\n    for (auto const& [node, edges] : graph) {\n        if (!visited.count(node)) dfs(node, graph, visited, stack);\n    }\n    reverse(stack.begin(), stack.end());\n    return stack;\n}",
     "pseudocode": "dfs(u):\n    visited.add(u)\n    for each neighbor v of u:\n        if v not in visited: dfs(v)\n    stack.push(u)\n\ntopSort():\n    for each vertex v:\n        if v not in visited: dfs(v)\n    return stack.reverse()",
     "algorithm_desc": [
@@ -531,7 +1167,26 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. After all descendants of a vertex are fully explored (DFS post-order), push it onto a stack.",
       "4. Pop all vertices from the stack to get the topological order.",
       "Key Property: For every directed edge u \u2192 v, u appears before v in the ordering. O(V + E) time."
-    ]
+    ],
+    "line_map": {
+      "8": 1,
+      "9": 2,
+      "11": 3,
+      "12": 4,
+      "14": 6,
+      "16": 12,
+      "17": 13,
+      "20": 16
+    },
+    "pseudo_line_map": {
+      "8": 1,
+      "9": 2,
+      "11": 3,
+      "12": 4,
+      "14": 5,
+      "17": 9,
+      "20": 10
+    }
   },
   {
     "id": "coin-change",
@@ -539,7 +1194,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Dynamic Programming",
     "time_complexity": "O(amount * coins)",
     "space_complexity": "O(amount)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    coins = params.get(\"coins\", [1, 2, 5])\n    amount = params.get(\"amount\", 11)\n    dp = [float('inf')] * (amount + 1)\n    dp[0] = 0\n    for i in range(1, amount + 1):\n        for coin in coins:\n            if i - coin >= 0:\n                dp[i] = min(dp[i], dp[i - coin] + 1)\n    return dp[amount] if dp[amount] != float('inf') else -1\n",
     "cpp_code": "int coinChange(vector<int>& coins, int amount) {\n    vector<int> dp(amount + 1, INT_MAX);\n    dp[0] = 0;\n    for (int i = 1; i <= amount; i++) {\n        for (int coin : coins) {\n            if (i - coin >= 0 && dp[i - coin] != INT_MAX) {\n                dp[i] = min(dp[i], dp[i - coin] + 1);\n            }\n        }\n    }\n    return dp[amount] == INT_MAX ? -1 : dp[amount];\n}",
     "pseudocode": "dp = array of size (amount + 1) filled with Infinity\ndp[0] = 0\nfor i = 1 to amount:\n    for each coin in coins:\n        if i - coin >= 0:\n            dp[i] = min(dp[i], dp[i - coin] + 1)\nreturn dp[amount]",
     "algorithm_desc": [
@@ -550,7 +1205,24 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "    - If c <= i, then dp[i] = min(dp[i], dp[i - c] + 1).",
       "4. dp[amount] gives the answer. If dp[amount] = infinity, no solution exists.",
       "Key Property: Bottom-up DP. O(amount \u00d7 number_of_coins) time."
-    ]
+    ],
+    "line_map": {
+      "5": 2,
+      "6": 3,
+      "7": 4,
+      "8": 5,
+      "9": 6,
+      "10": 7,
+      "11": 11
+    },
+    "pseudo_line_map": {
+      "6": 2,
+      "7": 3,
+      "8": 4,
+      "9": 5,
+      "10": 6,
+      "11": 7
+    }
   },
   {
     "id": "heap-sort",
@@ -558,8 +1230,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Sorting",
     "time_complexity": "O(N log N)",
     "space_complexity": "O(1)",
-    "code": "",
-    "cpp_code": "void heapify(vector<int>& arr, int n, int i) {\n    int largest = i, l = 2*i+1, r = 2*i+2;\n    if (l < n && arr[l] > arr[largest]) largest = l;\n    if (r < n && arr[r] > arr[largest]) largest = r;\n    if (largest != i) {\n        swap(arr[i], arr[largest]);\n        heapify(arr, n, largest);\n    }\n}\nvoid heapSort(vector<int>& arr) {\n    int n = arr.size();\n    for (int i = n/2 - 1; i >= 0; i--) heapify(arr, n, i);\n    for (int i = n-1; i > 0; i--) {\n        swap(arr[0], arr[i]);\n        heapify(arr, i, 0);\n    }\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    arr = (params.get(\"arr\") if isinstance(params, dict) else params) or [5, 2, 8, 1, 9]\n    def heapify(n, i):\n        largest = i\n        l = 2 * i + 1\n        r = 2 * i + 2\n        if l < n and arr[l] > arr[largest]:\n            largest = l\n        if r < n and arr[r] > arr[largest]:\n            largest = r\n        if largest != i:\n            arr[i], arr[largest] = arr[largest], arr[i]\n            heapify(n, largest)\n\n    n = len(arr)\n    for i in range(n // 2 - 1, -1, -1):\n        heapify(n, i)\n    for i in range(n - 1, 0, -1):\n        arr[i], arr[0] = arr[0], arr[i]\n        heapify(i, 0)\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid insert(vector<int> &v, int val){\n    v.push_back(val);\n    int current_index = v.size() - 1;\n\n    while(current_index != 0){\n        int parent_index = (current_index - 1)/2;\n        if(v[current_index] > v[parent_index])\n            swap(v[current_index],v[parent_index]);\n        else    \n            break;\n        current_index = parent_index;        \n    }\n}\n\nvoid print(vector<int> v){\n    for(int a : v){\n        cout << a << \" \";\n    }\n    cout << endl;\n}\n\nvoid erase(vector<int> &v){\n    v[0] = v.back();\n    v.pop_back();\n    int current_index = 0;\n\n    while(true){\n\n    int left_child_index = 2 * current_index + 1;\n    int right_child_index = 2 * current_index + 2;\n\n    int left_value = INT_MIN;\n    int right_value = INT_MIN;\n\n    if(left_child_index < v.size()){\n        left_value = v[left_child_index];\n    }\n    if(right_child_index < v.size()){\n        right_value = v[right_child_index];\n    }\n\n    if(left_value >= right_value && left_value > v[current_index]){\n        swap(v[left_child_index],v[current_index]);\n        current_index = left_child_index;\n    }\n    else if(right_value > left_value && right_value > v[current_index]){\n        swap(v[right_child_index],v[current_index]);\n        current_index = right_child_index;\n    }\n    else{\n        break;\n    }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Heap/delete_in_max_heap.cpp",
     "pseudocode": "function heapify(A, n, i):\n    largest = i\n    left = 2*i + 1\n    right = 2*i + 2\n    if left < n and A[left] > A[largest]: largest = left\n    if right < n and A[right] > A[largest]: largest = right\n    if largest != i:\n        swap(A[i], A[largest])\n        heapify(A, n, largest)\n\nfor i = n/2 - 1 down to 0: heapify(A, n, i)\nfor i = n-1 down to 1:\n    swap(A[0], A[i])\n    heapify(A, i, 0)",
     "algorithm_desc": [
       "1. Build a max-heap from the input array (heapify all non-leaf nodes bottom-up).",
@@ -568,7 +1240,43 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "4. Restore the max-heap property by calling heapify on the root.",
       "5. Repeat steps 3-4 until the heap size is 1.",
       "Key Property: In-place, O(n log n) in all cases, but not stable."
-    ]
+    ],
+    "line_map": {
+      "2": 15,
+      "3": 53,
+      "4": 14,
+      "5": 8,
+      "6": 13,
+      "7": 13,
+      "8": 14,
+      "9": 8,
+      "10": 14,
+      "11": 8,
+      "12": 14,
+      "13": 15,
+      "14": 14,
+      "16": 8,
+      "17": 23,
+      "18": 14,
+      "19": 23,
+      "20": 15,
+      "21": 14
+    },
+    "pseudo_line_map": {
+      "4": 1,
+      "5": 2,
+      "6": 3,
+      "7": 4,
+      "8": 5,
+      "10": 6,
+      "12": 7,
+      "13": 8,
+      "14": 9,
+      "18": 11,
+      "19": 12,
+      "20": 13,
+      "21": 14
+    }
   },
   {
     "id": "edit-distance",
@@ -576,7 +1284,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Dynamic Programming",
     "time_complexity": "O(N * M)",
     "space_complexity": "O(N * M)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    word1 = params.get(\"word1\", \"horse\")\n    word2 = params.get(\"word2\", \"ros\")\n    m, n = len(word1), len(word2)\n    dp = [[0] * (n + 1) for _ in range(m + 1)]\n    for i in range(m + 1):\n        for j in range(n + 1):\n            if i == 0:\n                dp[i][j] = j\n            elif j == 0:\n                dp[i][j] = i\n            elif word1[i-1] == word2[j-1]:\n                dp[i][j] = dp[i-1][j-1]\n            else:\n                dp[i][j] = 1 + min(dp[i][j-1], dp[i-1][j], dp[i-1][j-1])\n    return dp[m][n]\n",
     "cpp_code": "int minDistance(string word1, string word2) {\n    int m = word1.size(), n = word2.size();\n    vector<vector<int>> dp(m + 1, vector<int>(n + 1));\n    for (int i = 0; i <= m; i++) {\n        for (int j = 0; j <= n; j++) {\n            if (i == 0) dp[i][j] = j;\n            else if (j == 0) dp[i][j] = i;\n            else if (word1[i-1] == word2[j-1]) dp[i][j] = dp[i-1][j-1];\n            else dp[i][j] = 1 + min({dp[i][j-1], dp[i-1][j], dp[i-1][j-1]});\n        }\n    }\n    return dp[m][n];\n}",
     "pseudocode": "for i = 0 to m:\n    for j = 0 to n:\n        if i == 0: dp[i][j] = j\n        else if j == 0: dp[i][j] = i\n        else if word1[i-1] == word2[j-1]: dp[i][j] = dp[i-1][j-1]\n        else: dp[i][j] = 1 + min(dp[i][j-1], dp[i-1][j], dp[i-1][j-1])\nreturn dp[m][n]",
     "algorithm_desc": [
@@ -586,7 +1294,27 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  a. If word1[i-1] == word2[j-1]: dp[i][j] = dp[i-1][j-1] (no edit needed).",
       "  b. Otherwise: dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]) \u2014 choose the cheapest among delete, insert, or replace.",
       "Key Property: Classic DP problem. O(m \u00d7 n) time and space."
-    ]
+    ],
+    "line_map": {
+      "5": 2,
+      "6": 3,
+      "7": 4,
+      "8": 5,
+      "10": 6,
+      "12": 7,
+      "13": 8,
+      "16": 9,
+      "17": 12
+    },
+    "pseudo_line_map": {
+      "7": 1,
+      "8": 2,
+      "10": 3,
+      "12": 4,
+      "13": 5,
+      "16": 6,
+      "17": 7
+    }
   },
   {
     "id": "longest-increasing-subsequence",
@@ -594,8 +1322,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Dynamic Programming",
     "time_complexity": "O(N^2)",
     "space_complexity": "O(N)",
-    "code": "",
-    "cpp_code": "int lengthOfLIS(vector<int>& arr) {\n    if (arr.empty()) return 0;\n    vector<int> dp(arr.size(), 1);\n    int res = 1;\n    for (int i = 1; i < arr.size(); i++) {\n        for (int j = 0; j < i; j++) {\n            if (arr[i] > arr[j]) dp[i] = max(dp[i], dp[j] + 1);\n        }\n        res = max(res, dp[i]);\n    }\n    return res;\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    arr = (params.get(\"arr\") if isinstance(params, dict) else params) or [5, 2, 8, 1, 9]\n    n = len(arr)\n    if not arr: return 0\n    dp = [1] * n\n    for i in range(1, n):\n        for j in range(i):\n            if arr[i] > arr[j]:\n                dp[i] = max(dp[i], dp[j] + 1)\n    return max(dp)\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint mapBase(char c) {\n    switch (c) {\n        case 'A': return 1;\n        case 'C': return 2;\n        case 'G': return 3;\n        case 'T': return 4;\n    }\n    return 0;\n}\n\nint lisTable(vector<int>& val, vector<int>& dp, vector<int>& parent) {\n    int n = val.size();\n    dp.assign(n, 1);\n    parent.assign(n, -1);\n    for(int i = 1; i < n; i++){\n        for(int j = 0; j < i; j++){\n            if (val[j] < val[i] && dp[j] + 1 > dp[i]) {\n                dp[i] = dp[j] + 1;\n                parent[i] = j;\n            }\n        }\n    }\n    return *max_element(dp.begin(), dp.end());\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Dynamic Programming/longest_increasing_subsequence.cpp",
     "pseudocode": "dp = array of ones of size n\nfor i = 1 to n-1:\n    for j = 0 to i-1:\n        if arr[i] > arr[j]:\n            dp[i] = max(dp[i], dp[j] + 1)\nreturn max(dp)",
     "algorithm_desc": [
       "1. Create a DP array dp[i] = length of the longest increasing subsequence ending at index i.",
@@ -604,7 +1332,27 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  a. If arr[j] < arr[i], then dp[i] = max(dp[i], dp[j] + 1).",
       "4. The answer is max(dp[0..n-1]).",
       "Key Property: O(n\u00b2) DP approach. Can be optimized to O(n log n) using binary search with patience sorting."
-    ]
+    ],
+    "line_map": {
+      "2": 24,
+      "3": 24,
+      "4": 19,
+      "5": 15,
+      "6": 20,
+      "7": 22,
+      "8": 23,
+      "9": 24,
+      "10": 24,
+      "11": 30
+    },
+    "pseudo_line_map": {
+      "6": 1,
+      "7": 2,
+      "8": 3,
+      "9": 4,
+      "10": 5,
+      "11": 6
+    }
   },
   {
     "id": "activity-selection",
@@ -612,8 +1360,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Greedy Algorithms",
     "time_complexity": "O(N log N)",
     "space_complexity": "O(N)",
-    "code": "",
-    "cpp_code": "int activitySelection(vector<int> start, vector<int> finish) {\n    vector<pair<int, int>> activities;\n    for(int i=0; i<start.size(); i++) activities.push_back({finish[i], start[i]});\n    sort(activities.begin(), activities.end());\n    int count = 1, last_finish = activities[0].first;\n    for (int i = 1; i < activities.size(); i++) {\n        if (activities[i].second >= last_finish) {\n            count++;\n            last_finish = activities[i].first;\n        }\n    }\n    return count;\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    start = params.get(\"start\", [1, 3, 0, 5, 8, 5])\n    finish = params.get(\"finish\", [2, 4, 6, 7, 9, 9])\n    activities = sorted(list(zip(start, finish)), key=lambda x: x[1])\n    arr = [activities[0][0]] # Using arr to visualize selected\n    last_finish = activities[0][1]\n    for i in range(1, len(activities)):\n        if activities[i][0] >= last_finish:\n            arr.append(activities[i][0])\n            last_finish = activities[i][1]\n    return arr\n",
+    "cpp_code": "vector<int> activitySelection(vector<int> start, vector<int> finish) {\n    vector<pair<int, int>> activities;\n    for(int i=0; i<start.size(); i++) activities.push_back({finish[i], start[i]});\n    sort(activities.begin(), activities.end());\n    vector<int> arr = {activities[0].second}; // Using arr to visualize selected\n    int last_finish = activities[0].first;\n    for (int i = 1; i < activities.size(); i++) {\n        if (activities[i].second >= last_finish) {\n            arr.push_back(activities[i].second);\n            last_finish = activities[i].first;\n        }\n    }\n    return arr;\n}",
     "pseudocode": "Sort activities by finish time\ncount = 1, last_finish = finish[0]\nfor i = 1 to n-1:\n    if start[i] >= last_finish:\n        count++\n        last_finish = finish[i]\nreturn count",
     "algorithm_desc": [
       "1. Sort activities by their finish times in ascending order.",
@@ -623,7 +1371,24 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  b. Otherwise, skip it.",
       "4. The greedy choice of earliest finish time guarantees the maximum number of non-overlapping activities.",
       "Key Property: O(n log n) time (dominated by sorting). Classic greedy algorithm."
-    ]
+    ],
+    "line_map": {
+      "5": 3,
+      "6": 5,
+      "7": 6,
+      "8": 7,
+      "9": 8,
+      "10": 9,
+      "11": 10,
+      "12": 13
+    },
+    "pseudo_line_map": {
+      "7": 2,
+      "8": 3,
+      "9": 4,
+      "11": 6,
+      "12": 7
+    }
   },
   {
     "id": "kmp-string-matching",
@@ -631,7 +1396,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "String Matching",
     "time_complexity": "O(N + M)",
     "space_complexity": "O(M)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    text = params.get(\"text\", \"ABABDABACDABABCABAB\")\n    pattern = params.get(\"pattern\", \"ABABCABAB\")\n    n, m = len(text), len(pattern)\n    arr = [0] * m\n    j = 0\n    for i in range(1, m):\n        while j > 0 and pattern[i] != pattern[j]: j = arr[j-1]\n        if pattern[i] == pattern[j]: j += 1\n        arr[i] = j\n    grid = [list(text), list(pattern) + [' '] * (n - m)]\n    j = 0\n    for i in range(n):\n        while j > 0 and text[i] != pattern[j]: j = arr[j-1]\n        if text[i] == pattern[j]: j += 1\n        if j == m:\n            grid = [list(text), [' '] * (i - m + 1) + list(pattern) + [' '] * (n - i - 1)]\n            return i - m + 1\n    return -1\n",
     "cpp_code": "int kmpMatch(string text, string pattern) {\n    int n = text.length(), m = pattern.length();\n    vector<int> lps(m, 0);\n    for (int i = 1, len = 0; i < m; ) {\n        if (pattern[i] == pattern[len]) lps[i++] = ++len;\n        else if (len > 0) len = lps[len - 1];\n        else lps[i++] = 0;\n    }\n    for (int i = 0, j = 0; i < n; ) {\n        if (pattern[j] == text[i]) { i++; j++; }\n        if (j == m) return i - j;\n        else if (i < n && pattern[j] != text[i]) {\n            if (j > 0) j = lps[j - 1];\n            else i++;\n        }\n    }\n    return -1;\n}",
     "pseudocode": "Compute LPS array for pattern\nj = 0\nfor i = 0 to n-1:\n    while j > 0 and text[i] != pattern[j]: j = LPS[j-1]\n    if text[i] == pattern[j]: j++\n    if j == m: return i - m + 1\nreturn -1",
     "algorithm_desc": [
@@ -643,7 +1408,26 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  c. If mismatch and j > 0, set j = LPS[j-1] (skip ahead using failure function).",
       "  d. If mismatch and j == 0, advance i only.",
       "Key Property: O(n + m) time \u2014 never re-examines text characters."
-    ]
+    ],
+    "line_map": {
+      "5": 2,
+      "6": 3,
+      "8": 4,
+      "10": 5,
+      "14": 9,
+      "16": 10,
+      "17": 11,
+      "18": 12,
+      "20": 17
+    },
+    "pseudo_line_map": {
+      "7": 2,
+      "14": 3,
+      "15": 4,
+      "16": 5,
+      "17": 6,
+      "20": 7
+    }
   },
   {
     "id": "subset-sum",
@@ -651,8 +1435,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Dynamic Programming",
     "time_complexity": "O(N * sum)",
     "space_complexity": "O(N * sum)",
-    "code": "",
-    "cpp_code": "bool isSubsetSum(vector<int> arr, int n, int sum) {\n    vector<vector<bool>> dp(n + 1, vector<bool>(sum + 1, false));\n    for (int i = 0; i <= n; i++) dp[i][0] = true;\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= sum; j++) {\n            if (j < arr[i - 1]) dp[i][j] = dp[i - 1][j];\n            else dp[i][j] = dp[i - 1][j] || dp[i - 1][j - arr[i - 1]];\n        }\n    }\n    return dp[n][sum];\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    arr = (params.get(\"arr\") if isinstance(params, dict) else params) or [5, 2, 8, 1, 9]\n    target_sum = params.get(\"target_sum\", sum(arr)//2 if arr else 0)\n    n = len(arr)\n    dp = [[False] * (target_sum + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        dp[i][0] = True\n    for i in range(1, n + 1):\n        for j in range(1, target_sum + 1):\n            if j < arr[i - 1]:\n                dp[i][j] = dp[i - 1][j]\n            else:\n                dp[i][j] = dp[i - 1][j] or dp[i - 1][j - arr[i - 1]]\n    return dp[n][target_sum]\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint arr[1005];\n\nbool subset_sum(int i,int sum){  // O(2^N)\n\n    if(i<0){\n        if(sum == 0){\n            return true;\n        }\n        else{\n            return false;\n        }\n    }\n\n    if(sum >= arr[i]){\n        bool op1 = subset_sum(i-1,sum-arr[i]);\n        bool op2 = subset_sum(i-1,sum);\n        return op1 || op2;\n    }\n\n    else{\n        return subset_sum(i-1,sum);\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Dynamic Programming/subset_sum.cpp",
     "pseudocode": "dp[i][j] = true if sum j can be formed using first i elements\nfor i = 0 to n: dp[i][0] = true\nfor i = 1 to n:\n    for j = 1 to target_sum:\n        if j < arr[i-1]: dp[i][j] = dp[i-1][j]\n        else: dp[i][j] = dp[i-1][j] or dp[i-1][j - arr[i-1]]\nreturn dp[n][target_sum]",
     "algorithm_desc": [
       "1. Create a DP table dp[i][j] = true if a subset of the first i elements sums to j.",
@@ -662,7 +1446,30 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  b. Include element i (if arr[i-1] <= j): dp[i][j] = dp[i][j] OR dp[i-1][j - arr[i-1]].",
       "4. dp[n][target_sum] gives the answer.",
       "Key Property: Pseudo-polynomial O(n \u00d7 target_sum) time. NP-complete in general."
-    ]
+    ],
+    "line_map": {
+      "2": 12,
+      "3": 21,
+      "4": 13,
+      "5": 8,
+      "6": 22,
+      "7": 22,
+      "8": 12,
+      "9": 22,
+      "10": 22,
+      "11": 21,
+      "12": 22,
+      "14": 22,
+      "15": 14
+    },
+    "pseudo_line_map": {
+      "7": 2,
+      "9": 3,
+      "10": 4,
+      "11": 5,
+      "14": 6,
+      "15": 7
+    }
   },
   {
     "id": "rabin-karp",
@@ -670,7 +1477,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "String Matching",
     "time_complexity": "O(N + M)",
     "space_complexity": "O(1)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    text = params.get(\"text\", \"ABABDABACDABABCABAB\")\n    pattern = params.get(\"pattern\", \"ABABCABAB\")\n    n, m = len(text), len(pattern)\n    if m == 0 or n < m: return -1\n    d, q = 256, 101\n    h = pow(d, m-1) % q\n    p_hash, t_hash = 0, 0\n    for i in range(m):\n        p_hash = (d * p_hash + ord(pattern[i])) % q\n        t_hash = (d * t_hash + ord(text[i])) % q\n    grid = [list(text), list(pattern) + [' '] * (n - m)]\n    for i in range(n - m + 1):\n        grid = [list(text), [' '] * i + list(pattern) + [' '] * (n - m - i)]\n        if p_hash == t_hash:\n            if text[i:i+m] == pattern:\n                return i\n        if i < n - m:\n            t_hash = (d * (t_hash - ord(text[i]) * h) + ord(text[i + m])) % q\n            if t_hash < 0: t_hash += q\n    return -1\n",
     "cpp_code": "int rabinKarp(string text, string pattern) {\n    int n = text.length(), m = pattern.length();\n    int d = 256, q = 101, h = 1, p = 0, t = 0;\n    for (int i = 0; i < m - 1; i++) h = (h * d) % q;\n    for (int i = 0; i < m; i++) {\n        p = (d * p + pattern[i]) % q;\n        t = (d * t + text[i]) % q;\n    }\n    for (int i = 0; i <= n - m; i++) {\n        if (p == t) {\n            bool match = true;\n            for (int j = 0; j < m; j++) {\n                if (text[i+j] != pattern[j]) { match = false; break; }\n            }\n            if (match) return i;\n        }\n        if (i < n - m) {\n            t = (d * (t - text[i] * h) + text[i + m]) % q;\n            if (t < 0) t += q;\n        }\n    }\n    return -1;\n}",
     "pseudocode": "Compute hash for pattern and first window of text\nfor i = 0 to n - m:\n    if pattern_hash == text_hash:\n        if text[i..i+m-1] == pattern: return i\n    if i < n - m:\n        update text_hash to next window\nreturn -1",
     "algorithm_desc": [
@@ -680,7 +1487,27 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  b. If confirmed, report a match.",
       "3. Compute the hash of the next window using a rolling hash to avoid recomputation: O(1) per slide.",
       "Key Property: O(n + m) average time, O(nm) worst case due to hash collisions. Excellent for multi-pattern search."
-    ]
+    ],
+    "line_map": {
+      "5": 2,
+      "7": 3,
+      "8": 4,
+      "10": 5,
+      "11": 6,
+      "12": 7,
+      "14": 9,
+      "17": 13,
+      "19": 17,
+      "20": 18,
+      "21": 19,
+      "22": 22
+    },
+    "pseudo_line_map": {
+      "14": 2,
+      "17": 4,
+      "19": 5,
+      "22": 7
+    }
   },
   {
     "id": "disjoint-set",
@@ -688,8 +1515,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Advanced Data Structures",
     "time_complexity": "O(\u03b1(N))",
     "space_complexity": "O(N)",
-    "code": "",
-    "cpp_code": "int find(int i, vector<int>& parent) {\n    if (parent[i] == i) return i;\n    return parent[i] = find(parent[i], parent);\n}\nvoid unionSet(int i, int j, vector<int>& parent, vector<int>& rank) {\n    int root_i = find(i, parent), root_j = find(j, parent);\n    if (root_i != root_j) {\n        if (rank[root_i] < rank[root_j]) parent[root_i] = root_j;\n        else if (rank[root_i] > rank[root_j]) parent[root_j] = root_i;\n        else { parent[root_j] = root_i; rank[root_i]++; }\n    }\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    n = params.get(\"n\", 5)\n    arr = list(range(n)) # parent array\n    rank = [0] * n\n    def find(i):\n        if arr[i] == i: return i\n        arr[i] = find(arr[i])\n        return arr[i]\n    def union(i, j):\n        root_i = find(i)\n        root_j = find(j)\n        if root_i != root_j:\n            if rank[root_i] < rank[root_j]:\n                arr[root_i] = root_j\n            elif rank[root_i] > rank[root_j]:\n                arr[root_j] = root_i\n            else:\n                arr[root_j] = root_i\n                rank[root_i] += 1\n    operations = params.get(\"operations\", [(0, 1), (1, 2), (3, 4)])\n    for item in operations:\n        if isinstance(item, (list, tuple)):\n            if len(item) == 2 and isinstance(item[0], int) and isinstance(item[1], int):\n                union(item[0], item[1])\n            elif len(item) >= 3 and item[0] == \"union\" and isinstance(item[1], int) and isinstance(item[2], int):\n                union(item[1], item[2])\n            elif len(item) >= 2 and item[0] == \"find\" and isinstance(item[1], int):\n                find(item[1])\n    return arr\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\n#include<cstring>\nusing namespace std;\n\nint parent[1005];\nint group_size[1005];\n\nint find(int node){   // O(logn)\n    if(parent[node] == -1){\n        return node;\n    }\n    int leader = find(parent[node]);\n    parent[node] = leader;\n    return leader;\n}\n\nvoid dsu_union(int node1,int node2){\n    int leader1 = find(node1);\n    int leader2 = find(node2);\n    if(group_size[leader1] >= group_size[leader2]){\n        parent[leader2] = leader1;\n        group_size[leader1] += group_size[leader2];\n    }\n    else{\n        parent[leader1] = leader2;\n        group_size[leader2] += group_size[leader1];\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Disjoint Set Union/union.cpp",
     "pseudocode": "Find(i):\n    if parent[i] == i: return i\n    parent[i] = Find(parent[i])\n    return parent[i]\n\nUnion(i, j):\n    root_i = Find(i)\n    root_j = Find(j)\n    if rank[root_i] < rank[root_j]: parent[root_i] = root_j\n    else if rank[root_i] > rank[root_j]: parent[root_j] = root_i\n    else: parent[root_j] = root_i; rank[root_i]++",
     "algorithm_desc": [
       "1. Union-Find data structure. Each element starts as its own set (parent[i] = i).",
@@ -697,7 +1524,44 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. Union(x, y): Merge the sets containing x and y. Use union by rank: attach the shorter tree under the taller tree.",
       "4. With both optimizations, amortized time per operation is nearly O(1) \u2014 specifically O(\u03b1(n)), the inverse Ackermann function.",
       "Key Property: Essential for Kruskal's MST and connectivity queries."
-    ]
+    ],
+    "line_map": {
+      "2": 13,
+      "3": 12,
+      "4": 9,
+      "5": 12,
+      "6": 12,
+      "7": 13,
+      "8": 12,
+      "9": 14,
+      "10": 12,
+      "11": 12,
+      "12": 12,
+      "13": 13,
+      "14": 13,
+      "16": 13,
+      "17": 12,
+      "19": 12,
+      "20": 13,
+      "21": 13,
+      "22": 12,
+      "23": 13,
+      "24": 13,
+      "25": 13,
+      "30": 14
+    },
+    "pseudo_line_map": {
+      "6": 1,
+      "7": 2,
+      "8": 3,
+      "9": 4,
+      "10": 6,
+      "11": 7,
+      "12": 8,
+      "14": 9,
+      "16": 10,
+      "20": 11
+    }
   },
   {
     "id": "graph-coloring",
@@ -705,8 +1569,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Backtracking",
     "time_complexity": "O(M^V)",
     "space_complexity": "O(V)",
-    "code": "",
-    "cpp_code": "bool isSafe(int v, vector<vector<int>>& graph, vector<int>& color, int c) {\n    for (int neighbor : graph[v]) {\n        if (color[neighbor] == c) return false;\n    }\n    return true;\n}\nbool graphColoringUtil(vector<vector<int>>& graph, int m, vector<int>& color, int v) {\n    if (v == graph.size()) return true;\n    for (int c = 1; c <= m; c++) {\n        if (isSafe(v, graph, color, c)) {\n            color[v] = c;\n            if (graphColoringUtil(graph, m, color, v + 1)) return true;\n            color[v] = 0;\n        }\n    }\n    return false;\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    m = params.get(\"m\", 3)\n    nodes = list(graph.keys())\n    n = len(nodes)\n    color = {node: 0 for node in nodes}\n    \n    def is_safe(v, c):\n        for neighbor in graph[v]:\n            if color.get(neighbor) == c:\n                return False\n        return True\n        \n    def graph_coloring_util(v_idx):\n        if v_idx == n: return True\n        v = nodes[v_idx]\n        for c in range(1, m + 1):\n            if is_safe(v, c):\n                color[v] = c\n                if graph_coloring_util(v_idx + 1):\n                    return True\n                color[v] = 0\n        return False\n        \n    graph_coloring_util(0)\n    return color\n",
+    "cpp_code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint V, m;\nvector<vector<int>> adj;\nvector<int> color;\n\nbool isSafe(int v, int c) {\n    for (int u = 0; u < V; u++)\n        if (adj[v][u] && color[u] == c) return false;\n    return true;\n}\n\nbool solve(int v) {\n    if (v == V) return true;\n    for (int c = 1; c <= m; c++) {\n        if (isSafe(v, c)) {\n            color[v] = c;\n            if (solve(v + 1)) return true;\n            color[v] = 0;   // backtrack\n        }\n    }\n    return false;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Backtracking/graph_coloring_decision.cpp",
     "pseudocode": "is_safe(v, c):\n    for each neighbor of v:\n        if color[neighbor] == c: return false\n    return true\n\nsolve(v_idx):\n    if v_idx == V: return true\n    v = nodes[v_idx]\n    for c = 1 to m:\n        if is_safe(v, c):\n            color[v] = c\n            if solve(v_idx + 1): return true\n            color[v] = 0\n    return false",
     "algorithm_desc": [
       "1. Try to color each vertex with one of m colors such that no two adjacent vertices share the same color.",
@@ -716,7 +1580,45 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  c. If the recursive call fails, backtrack and try the next color.",
       "3. If no color works for a vertex, backtrack to the previous vertex.",
       "Key Property: NP-complete for general graphs. Backtracking explores all possibilities."
-    ]
+    ],
+    "line_map": {
+      "2": 10,
+      "3": 19,
+      "4": 4,
+      "5": 8,
+      "6": 8,
+      "7": 9,
+      "8": 9,
+      "10": 8,
+      "11": 9,
+      "12": 10,
+      "13": 10,
+      "14": 10,
+      "16": 8,
+      "17": 10,
+      "18": 8,
+      "19": 16,
+      "20": 10,
+      "21": 10,
+      "22": 9,
+      "23": 19,
+      "24": 10,
+      "29": 9,
+      "30": 10
+    },
+    "pseudo_line_map": {
+      "10": 2,
+      "11": 3,
+      "13": 4,
+      "16": 6,
+      "17": 7,
+      "18": 8,
+      "19": 9,
+      "20": 10,
+      "21": 11,
+      "23": 12,
+      "24": 13
+    }
   },
   {
     "id": "strongly-connected-components",
@@ -724,7 +1626,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Graphs",
     "time_complexity": "O(V+E)",
     "space_complexity": "O(V)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    visited = set()\n    stack = []\n    path = []\n    \n    def fill_order(u):\n        visited.add(u)\n        path.append(u)\n        for v in graph.get(u, {}):\n            if v not in visited:\n                fill_order(v)\n        stack.append(u)\n        \n    # Step 1: Fill order\n    for node in graph.keys():\n        if node not in visited:\n            fill_order(node)\n            \n    # Step 2: Reverse graph\n    rev_graph = {node: {} for node in graph.keys()}\n    for u, edges in graph.items():\n        for v in edges:\n            rev_graph[v] = rev_graph.get(v, {})\n            rev_graph[v][u] = edges[v]\n            \n    # Step 3: DFS on reversed graph\n    visited.clear()\n    components = []\n    def dfs_rev(u, comp):\n        visited.add(u)\n        comp.append(u)\n        for v in rev_graph.get(u, {}):\n            if v not in visited:\n                dfs_rev(v, comp)\n                \n    while stack:\n        u = stack.pop()\n        if u not in visited:\n            comp = []\n            dfs_rev(u, comp)\n            components.append(comp)\n            \n    return components\n",
     "cpp_code": "void dfs(int v, vector<vector<int>>& graph, vector<bool>& visited, stack<int>& Stack) {\n    visited[v] = true;\n    for (int neighbor : graph[v]) {\n        if (!visited[neighbor]) dfs(neighbor, graph, visited, Stack);\n    }\n    Stack.push(v);\n}\n\nvoid dfsRev(int v, vector<vector<int>>& rev_graph, vector<bool>& visited) {\n    visited[v] = true;\n    for (int neighbor : rev_graph[v]) {\n        if (!visited[neighbor]) dfsRev(neighbor, rev_graph, visited);\n    }\n}\n\nint kosarajuSCC(int V, vector<vector<int>>& graph) {\n    stack<int> Stack;\n    vector<bool> visited(V, false);\n    for (int i = 0; i < V; i++) {\n        if (!visited[i]) dfs(i, graph, visited, Stack);\n    }\n    vector<vector<int>> rev_graph(V);\n    for (int v = 0; v < V; v++) {\n        for (int neighbor : graph[v]) rev_graph[neighbor].push_back(v);\n    }\n    fill(visited.begin(), visited.end(), false);\n    int count = 0;\n    while (!Stack.empty()) {\n        int v = Stack.top(); Stack.pop();\n        if (!visited[v]) {\n            dfsRev(v, rev_graph, visited);\n            count++;\n        }\n    }\n    return count;\n}",
     "pseudocode": "1. Perform DFS on graph and push nodes to stack by finish time\n2. Reverse all edges in the graph\n3. While stack is not empty:\n    v = stack.pop()\n    if v not visited:\n        DFS on reversed graph starting from v\n        Output all reachable nodes as one SCC",
     "algorithm_desc": [
@@ -733,7 +1635,27 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. Process vertices in decreasing order of finish time, performing DFS on the transpose graph.",
       "4. Each DFS tree in step 3 forms one Strongly Connected Component (SCC).",
       "Key Property: A maximal set of vertices where every vertex is reachable from every other vertex. O(V + E) time."
-    ]
+    ],
+    "line_map": {
+      "9": 2,
+      "11": 3,
+      "12": 4,
+      "13": 10,
+      "18": 12,
+      "24": 19,
+      "25": 22,
+      "34": 24,
+      "38": 28,
+      "39": 29,
+      "40": 30,
+      "45": 35
+    },
+    "pseudo_line_map": {
+      "23": 2,
+      "38": 3,
+      "39": 4,
+      "40": 5
+    }
   },
   {
     "id": "fenwick-tree",
@@ -741,7 +1663,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Advanced Data Structures",
     "time_complexity": "O(log N)",
     "space_complexity": "O(N)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    arr = (params.get(\"arr\") if isinstance(params, dict) else params) or [5, 2, 8, 1, 9]\n    n = len(arr)\n    bit = [0] * (n + 1)\n    \n    def update(i, delta):\n        i += 1\n        while i <= n:\n            bit[i] += delta\n            i += i & (-i)\n            \n    def query(i):\n        s = 0\n        i += 1\n        while i > 0:\n            s += bit[i]\n            i -= i & (-i)\n        return s\n        \n    for i in range(n):\n        update(i, arr[i])\n        \n    # Example: update index 2 by +5, then get prefix sum of index 3\n    update(2, 5)\n    return query(3)\n",
     "cpp_code": "void update(int i, int delta, vector<int>& bit, int n) {\n    for (i++; i <= n; i += i & (-i)) bit[i] += delta;\n}\nint query(int i, vector<int>& bit) {\n    int sum = 0;\n    for (i++; i > 0; i -= i & (-i)) sum += bit[i];\n    return sum;\n}",
     "pseudocode": "Update(i, delta):\n    while i <= n:\n        bit[i] += delta\n        i += i & (-i)\nQuery(i):\n    sum = 0\n    while i > 0:\n        sum += bit[i]\n        i -= i & (-i)\n    return sum",
     "algorithm_desc": [
@@ -751,7 +1673,25 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "4. Query(i): Compute prefix sum from 1 to i by accumulating: sum += tree[i], i -= i & (-i).",
       "5. Range query [l, r] = Query(r) - Query(l-1).",
       "Key Property: O(n) build time, O(log n) per query/update. Simpler than segment trees."
-    ]
+    ],
+    "line_map": {
+      "7": 1,
+      "10": 2,
+      "13": 4,
+      "17": 6,
+      "19": 7
+    },
+    "pseudo_line_map": {
+      "7": 1,
+      "9": 2,
+      "10": 3,
+      "11": 4,
+      "13": 5,
+      "16": 7,
+      "17": 8,
+      "18": 9,
+      "19": 10
+    }
   },
   {
     "id": "segment-tree",
@@ -759,7 +1699,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Advanced Data Structures",
     "time_complexity": "O(log N)",
     "space_complexity": "O(N)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    arr = (params.get(\"arr\") if isinstance(params, dict) else params) or [5, 2, 8, 1, 9]\n    n = len(arr)\n    tree = [0] * (2 * n)\n    \n    for i in range(n):\n        tree[n + i] = arr[i]\n        \n    for i in range(n - 1, 0, -1):\n        tree[i] = tree[i << 1] + tree[i << 1 | 1]\n        \n    def update(p, value):\n        tree[p + n] = value\n        p = p + n\n        i = p\n        while i > 1:\n            tree[i >> 1] = tree[i] + tree[i ^ 1]\n            i >>= 1\n            \n    def query(l, r):\n        res = 0\n        l += n\n        r += n\n        while l < r:\n            if l & 1:\n                res += tree[l]\n                l += 1\n            if r & 1:\n                r -= 1\n                res += tree[r]\n            l >>= 1\n            r >>= 1\n        return res\n        \n    update(2, 10)\n    return query(1, 4)\n",
     "cpp_code": "void build(vector<int>& arr, vector<int>& tree, int n) {\n    for (int i=0; i<n; i++) tree[n+i] = arr[i];\n    for (int i=n-1; i>0; --i) tree[i] = tree[i<<1] + tree[i<<1 | 1];\n}\nvoid update(int p, int value, vector<int>& tree, int n) {\n    for (tree[p += n] = value; p > 1; p >>= 1) tree[p>>1] = tree[p] + tree[p^1];\n}\nint query(int l, int r, vector<int>& tree, int n) {\n    int res = 0;\n    for (l += n, r += n; l < r; l >>= 1, r >>= 1) {\n        if (l&1) res += tree[l++];\n        if (r&1) res += tree[--r];\n    }\n    return res;\n}",
     "pseudocode": "Build(arr, tree, n):\n    for i=0 to n-1: tree[n+i] = arr[i]\n    for i=n-1 down to 1: tree[i] = tree[2*i] + tree[2*i+1]\nUpdate(p, value):\n    tree[p+n] = value\n    p = p + n\n    while p > 1:\n        tree[p/2] = tree[p] + tree[p^1]\n        p = p/2",
     "algorithm_desc": [
@@ -768,7 +1708,30 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. Query(l, r): Traverse the tree, combining results from nodes whose ranges overlap [l, r].",
       "4. Update(i, val): Update the leaf node, then propagate changes up to the root.",
       "Key Property: O(n) build, O(log n) query and update. Supports range queries and point/range updates."
-    ]
+    ],
+    "line_map": {
+      "5": 1,
+      "8": 2,
+      "10": 3,
+      "13": 5,
+      "14": 6,
+      "21": 8,
+      "22": 9,
+      "23": 10,
+      "27": 11,
+      "31": 12,
+      "34": 14
+    },
+    "pseudo_line_map": {
+      "5": 1,
+      "8": 2,
+      "10": 3,
+      "13": 4,
+      "14": 5,
+      "15": 6,
+      "16": 7,
+      "18": 8
+    }
   },
   {
     "id": "ford-fulkerson",
@@ -776,7 +1739,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Maximum Flow",
     "time_complexity": "O(E * max_flow)",
     "space_complexity": "O(V)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict):\n        params = {}\n    raw_graph = params.get(\"graph\")\n    if isinstance(raw_graph, list):\n        graph = {}\n        for r in range(len(raw_graph)):\n            graph[str(r)] = {}\n            for c in range(len(raw_graph[r])):\n                if raw_graph[r][c] > 0:\n                    graph[str(r)][str(c)] = raw_graph[r][c]\n    elif isinstance(raw_graph, dict):\n        graph = raw_graph\n    else:\n        graph = {\n            \"0\": {\"1\": 16, \"2\": 13},\n            \"1\": {\"2\": 10, \"3\": 12},\n            \"2\": {\"1\": 4, \"4\": 14},\n            \"3\": {\"2\": 9, \"5\": 20},\n            \"4\": {\"3\": 7, \"5\": 4},\n            \"5\": {}\n        }\n    source = str(params.get(\"source\") if params.get(\"source\") is not None else (params.get(\"start\") or \"0\"))\n    sink = str(params.get(\"sink\") if params.get(\"sink\") is not None else (params.get(\"target\") or \"5\"))\n    \n    # Build residual graph\n    residual = {}\n    for u in graph:\n        if u not in residual: residual[u] = {}\n        for v, cap in graph[u].items():\n            if v not in residual: residual[v] = {}\n            residual[u][v] = cap\n            residual[v].setdefault(u, 0)\n            \n    def dfs(u, min_cap, visited):\n        if u == sink: return min_cap\n        visited.add(u)\n        for v, cap in residual[u].items():\n            if cap > 0 and v not in visited:\n                flow = dfs(v, min(min_cap, cap), visited)\n                if flow > 0:\n                    residual[u][v] -= flow\n                    residual[v][u] += flow\n                    return flow\n        return 0\n        \n    max_flow = 0\n    while True:\n        visited = set()\n        flow = dfs(source, float('inf'), visited)\n        if flow == 0: break\n        max_flow += flow\n        \n    return max_flow\n",
     "cpp_code": "int dfs(int u, int min_cap, int sink, vector<vector<int>>& residual, vector<bool>& visited) {\n    if (u == sink) return min_cap;\n    visited[u] = true;\n    for (int v = 0; v < residual.size(); v++) {\n        if (residual[u][v] > 0 && !visited[v]) {\n            int flow = dfs(v, min(min_cap, residual[u][v]), sink, residual, visited);\n            if (flow > 0) {\n                residual[u][v] -= flow;\n                residual[v][u] += flow;\n                return flow;\n            }\n        }\n    }\n    return 0;\n}\nint fordFulkerson(vector<vector<int>>& graph, int source, int sink) {\n    vector<vector<int>> residual = graph;\n    int max_flow = 0;\n    while (true) {\n        vector<bool> visited(graph.size(), false);\n        int flow = dfs(source, INT_MAX, sink, residual, visited);\n        if (flow == 0) break;\n        max_flow += flow;\n    }\n    return max_flow;\n}",
     "pseudocode": "MaxFlow = 0\nWhile there is an augmenting path from source to sink in residual graph:\n    Find bottleneck capacity along path\n    MaxFlow += bottleneck\n    For each edge (u,v) in path:\n        residual[u][v] -= bottleneck\n        residual[v][u] += bottleneck\nReturn MaxFlow",
     "algorithm_desc": [
@@ -787,7 +1750,33 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  c. Add the bottleneck to max_flow.",
       "3. When no augmenting path exists, max_flow is the maximum flow.",
       "Key Property: O(E \u00d7 max_flow) time. Terminates for integer capacities."
-    ]
+    ],
+    "line_map": {
+      "24": 1,
+      "25": 2,
+      "26": 3,
+      "27": 4,
+      "28": 5,
+      "29": 6,
+      "30": 7,
+      "31": 8,
+      "32": 9,
+      "33": 10,
+      "34": 14,
+      "36": 18,
+      "37": 19,
+      "38": 20,
+      "39": 21,
+      "40": 22,
+      "41": 23,
+      "43": 25
+    },
+    "pseudo_line_map": {
+      "19": 5,
+      "21": 6,
+      "22": 7,
+      "34": 8
+    }
   },
   {
     "id": "edmonds-karp",
@@ -795,7 +1784,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Maximum Flow",
     "time_complexity": "O(V * E^2)",
     "space_complexity": "O(V)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    raw_graph = params.get(\"graph\")\n    if isinstance(raw_graph, list):\n        graph = {}\n        for r in range(len(raw_graph)):\n            graph[str(r)] = {}\n            for c in range(len(raw_graph[r])):\n                if raw_graph[r][c] > 0:\n                    graph[str(r)][str(c)] = raw_graph[r][c]\n    elif isinstance(raw_graph, dict):\n        graph = raw_graph\n    else:\n        graph = {\n            \"0\": {\"1\": 16, \"2\": 13},\n            \"1\": {\"2\": 10, \"3\": 12},\n            \"2\": {\"1\": 4, \"4\": 14},\n            \"3\": {\"2\": 9, \"5\": 20},\n            \"4\": {\"3\": 7, \"5\": 4},\n            \"5\": {}\n        }\n    source = str(params.get(\"source\") if params.get(\"source\") is not None else (params.get(\"start\") or \"0\"))\n    sink = str(params.get(\"sink\") if params.get(\"sink\") is not None else (params.get(\"target\") or \"5\"))\n    \n    residual = {}\n    for u in graph:\n        if u not in residual: residual[u] = {}\n        for v, cap in graph[u].items():\n            if v not in residual: residual[v] = {}\n            residual[u][v] = cap\n            residual[v].setdefault(u, 0)\n            \n    def bfs():\n        visited = set([source])\n        queue = [source]\n        parent = {source: None}\n        while queue:\n            u = queue.pop(0)\n            for v, cap in residual[u].items():\n                if cap > 0 and v not in visited:\n                    visited.add(v)\n                    parent[v] = u\n                    queue.append(v)\n                    if v == sink:\n                        return parent\n        return None\n        \n    max_flow = 0\n    while True:\n        parent = bfs()\n        if not parent or sink not in parent:\n            break\n        path_flow = float('inf')\n        s = sink\n        while s != source:\n            path_flow = min(path_flow, residual[parent[s]][s])\n            s = parent[s]\n        v = sink\n        while v != source:\n            u = parent[v]\n            residual[u][v] -= path_flow\n            residual[v][u] += path_flow\n            v = parent[v]\n        max_flow += path_flow\n        \n    return max_flow\n",
     "cpp_code": "bool bfs(vector<vector<int>>& residual, int source, int sink, vector<int>& parent) {\n    fill(parent.begin(), parent.end(), -1);\n    parent[source] = -2;\n    queue<pair<int, int>> q;\n    q.push({source, INT_MAX});\n    while (!q.empty()) {\n        int u = q.front().first; int flow = q.front().second; q.pop();\n        for (int v = 0; v < residual.size(); v++) {\n            if (parent[v] == -1 && residual[u][v] > 0) {\n                parent[v] = u;\n                int new_flow = min(flow, residual[u][v]);\n                if (v == sink) return true;\n                q.push({v, new_flow});\n            }\n        }\n    }\n    return false;\n}\nint edmondsKarp(vector<vector<int>>& graph, int source, int sink) {\n    vector<vector<int>> residual = graph;\n    int max_flow = 0;\n    vector<int> parent(graph.size());\n    while (bfs(residual, source, sink, parent)) {\n        int path_flow = INT_MAX;\n        for (int v = sink; v != source; v = parent[v]) path_flow = min(path_flow, residual[parent[v]][v]);\n        for (int v = sink; v != source; v = parent[v]) {\n            int u = parent[v];\n            residual[u][v] -= path_flow;\n            residual[v][u] += path_flow;\n        }\n        max_flow += path_flow;\n    }\n    return max_flow;\n}",
     "pseudocode": "MaxFlow = 0\nWhile BFS finds an augmenting path from source to sink in residual graph:\n    path_flow = bottleneck capacity along path\n    MaxFlow += path_flow\n    For each edge (u,v) in path:\n        residual[u][v] -= path_flow\n        residual[v][u] += path_flow\nReturn MaxFlow",
     "algorithm_desc": [
@@ -806,7 +1795,33 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  b. Update residual capacities along the path.",
       "  c. Add bottleneck to max_flow.",
       "Key Property: O(V \u00d7 E\u00b2) time \u2014 polynomial regardless of capacity values. BFS guarantees shortest augmenting paths."
-    ]
+    ],
+    "line_map": {
+      "16": 3,
+      "17": 4,
+      "19": 6,
+      "20": 7,
+      "21": 8,
+      "24": 10,
+      "26": 12,
+      "27": 17,
+      "29": 21,
+      "31": 22,
+      "36": 23,
+      "38": 25,
+      "41": 26,
+      "43": 27,
+      "44": 28,
+      "45": 29,
+      "48": 31,
+      "50": 33
+    },
+    "pseudo_line_map": {
+      "39": 5,
+      "44": 6,
+      "45": 7,
+      "50": 8
+    }
   },
   {
     "id": "trie",
@@ -814,7 +1829,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Advanced Data Structures",
     "time_complexity": "O(L)",
     "space_complexity": "O(N * L)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    words = params.get(\"words\", [\"the\", \"a\", \"there\", \"answer\"])\n    trie = {}\n    arr = list(words)\n    for word in words:\n        node = trie\n        for char in word:\n            if char not in node:\n                node[char] = {}\n            node = node[char]\n        node[\"_end_\"] = True\n        \n    # Search test\n    search_word = params.get(\"search\", words[0] if words else \"\")\n    node = trie\n    found = True\n    for char in search_word:\n        if char not in node:\n            found = False\n            break\n        node = node[char]\n    if found and \"_end_\" in node:\n        return True\n    return False\n",
     "cpp_code": "struct TrieNode {\n    unordered_map<char, TrieNode*> children;\n    bool isEndOfWord;\n    TrieNode() { isEndOfWord = false; }\n};\nvoid insert(TrieNode* root, string word) {\n    TrieNode* node = root;\n    for (char c : word) {\n        if (!node->children.count(c)) node->children[c] = new TrieNode();\n        node = node->children[c];\n    }\n    node->isEndOfWord = true;\n}\nbool search(TrieNode* root, string word) {\n    TrieNode* node = root;\n    for (char c : word) {\n        if (!node->children.count(c)) return false;\n        node = node->children[c];\n    }\n    return node->isEndOfWord;\n}",
     "pseudocode": "Insert(word):\n    node = root\n    for char in word:\n        if char not in node.children:\n            node.children[char] = new Node()\n        node = node.children[char]\n    node.is_end_of_word = true\n\nSearch(word):\n    node = root\n    for char in word:\n        if char not in node.children: return false\n        node = node.children[char]\n    return node.is_end_of_word",
     "algorithm_desc": [
@@ -823,7 +1838,31 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. Search(word): Traverse the trie character by character. Return true only if the traversal ends at a node marked as end-of-word.",
       "4. Prefix search: Same as search, but return true if the traversal completes (word need not end there).",
       "Key Property: O(L) per operation where L is word length. Efficient for autocomplete and spell-checking."
-    ]
+    ],
+    "line_map": {
+      "7": 7,
+      "8": 8,
+      "9": 9,
+      "10": 10,
+      "11": 12,
+      "16": 15,
+      "19": 17,
+      "22": 18,
+      "24": 20
+    },
+    "pseudo_line_map": {
+      "7": 2,
+      "8": 3,
+      "9": 4,
+      "10": 5,
+      "11": 6,
+      "12": 7,
+      "16": 10,
+      "18": 11,
+      "19": 12,
+      "22": 13,
+      "24": 14
+    }
   },
   {
     "id": "graham-scan",
@@ -831,8 +1870,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Computational Geometry",
     "time_complexity": "O(N log N)",
     "space_complexity": "O(N)",
-    "code": "",
-    "cpp_code": "int orientation(Point p, Point q, Point r) {\n    int val = (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y);\n    if (val == 0) return 0; \n    return (val > 0) ? 1 : 2; \n}\nvoid grahamScan(vector<Point>& points) {\n    int n = points.size();\n    if (n < 3) return;\n    int ymin = points[0].y, min = 0;\n    for (int i = 1; i < n; i++) {\n        int y = points[i].y;\n        if ((y < ymin) || (ymin == y && points[i].x < points[min].x)) ymin = points[i].y, min = i;\n    }\n    swap(points[0], points[min]);\n    p0 = points[0];\n    sort(points.begin()+1, points.end(), compare);\n    vector<Point> hull;\n    hull.push_back(points[0]);\n    hull.push_back(points[1]);\n    hull.push_back(points[2]);\n    for (int i = 3; i < m; i++) {\n        while (hull.size()>1 && orientation(nextToTop(hull), hull.top(), points[i]) != 2) hull.pop_back();\n        hull.push_back(points[i]);\n    }\n}",
+    "code": "import math\n\ndef execute(params):\n    if not isinstance(params, dict): params = {}\n    points = params.get(\"points\", [[0, 3], [1, 1], [2, 2], [4, 4], [0, 0]])\n    if len(points) < 3: return points\n    \n    def polar_angle(p0, p1):\n        y_span = p1[1] - p0[1]\n        x_span = p1[0] - p0[0]\n        return math.atan2(y_span, x_span)\n        \n    def distance(p0, p1):\n        return (p1[0] - p0[0])**2 + (p1[1] - p0[1])**2\n        \n    def ccw(p1, p2, p3):\n        return (p2[0] - p1[0])*(p3[1] - p1[1]) - (p2[1] - p1[1])*(p3[0] - p1[0])\n        \n    p0 = min(points, key=lambda p: (p[1], p[0]))\n    points.sort(key=lambda p: (polar_angle(p0, p), distance(p0, p)))\n    \n    hull = []\n    for p in points:\n        while len(hull) > 1 and ccw(hull[-2], hull[-1], p) <= 0:\n            hull.pop()\n        hull.append(p)\n    return hull\n",
+    "cpp_code": "#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nstruct Point{\n    int x, y;\n};\n\nPoint pivot;\n\n// Returns:\n//  1  -> left turn / counterclockwise\n// -1  -> right turn / clockwise\n//  0  -> collinear\nint orientation(Point A, Point B, Point C){\n    long long value = (long long)(B.x - A.x) * (C.y - A.y) - (long long)(B.y - A.y) * (C.x - A.x);\n    if(value > 0)\n        return 1;\n    if(value < 0)\n        return -1;\n    return 0;\n}\n\n// Squared distance between two points\nlong long dist(Point A, Point B) {\n    long long dx = B.x - A.x;\n    long long dy = B.y - A.y;\n    return dx * dx + dy * dy;\n}\n\n// Compare points based on their angle from the pivot\nbool comparePoints(Point A, Point B){\n    int turn = orientation(pivot, A, B);\n    // Same angle\n    if (turn == 0)\n        return dist(pivot, A) < dist(pivot, B);\n    // Counterclockwise order\n    return turn > 0;\n}\n\n\nvoid grahamScan(vector<Point> points){\n    int n = points.size();\n    // At least 3 points are required\n    if(n < 3){\n        cout << \"Convex hull is not possible.\" << endl;\n        return;\n    }\n    int lowest = 0;\n    for (int i = 1; i<n; i++){\n        if(points[i].y < points[lowest].y || (points[i].y == points[lowest].y && points[i].x < points[lowest].x)){\n            lowest = i;\n        }\n    }\n    // Put pivot at index 0\n    swap(points[0], points[lowest]);\n    pivot = points[0];\n    sort(points.begin() + 1, points.end(), comparePoints);\n    vector<Point> filtered;\n    // Pivot is always included\n    filtered.push_back(points[0]);\n    for(int i = 1; i<n; i++){\n        // Skip points having the same angle\n        // Keep the farthest point\n        while(i < n - 1 && orientation(pivot, points[i],points[i + 1]) == 0){\n            i++;\n        }\n        filtered.push_back(points[i]);\n    }\n\n    if(filtered.size()<3){\n        cout << \"Convex hull is not possible.\" << endl;\n        return;\n    }\n\n    vector<Point> hull;\n    // First three points\n    hull.push_back(filtered[0]);\n    hull.push_back(filtered[1]);\n    hull.push_back(filtered[2]);\n\n    // Process remaining points\n    for(int i = 3; i<filtered.size(); i++){\n        // Remove points that make a right turn\n        // or are collinear\n        while(hull.size() >= 2 && orientation(hull[hull.size() - 2], hull[hull.size() - 1],filtered[i]) <= 0){\n            hull.pop_back();\n        }\n        // Add current point\n        hull.push_back(filtered[i]);\n    }\n\n    cout << \"Convex Hull Points:\" << endl;\n\n    for(Point P : hull){\n        cout << \"(\"<< P.x << \", \"<< P.y << \")\" << endl;\n    }\n\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Divide and Conquer/graham_scan.cpp",
     "pseudocode": "p0 = point with lowest y-coordinate\nSort points by polar angle with p0\nInitialize empty stack hull\nhull.push(p0)\nhull.push(p1)\nfor i = 2 to n-1:\n    while ccw(hull.next_to_top, hull.top, points[i]) <= 0:\n        hull.pop()\n    hull.push(points[i])\nreturn hull",
     "algorithm_desc": [
       "1. Find the point with the lowest y-coordinate (and leftmost if tied) as the anchor.",
@@ -843,7 +1882,34 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  b. Push p onto the stack.",
       "5. The stack contains the convex hull vertices.",
       "Key Property: O(n log n) time (dominated by sorting). Produces the hull in counter-clockwise order."
-    ]
+    ],
+    "line_map": {
+      "4": 57,
+      "5": 57,
+      "6": 46,
+      "8": 16,
+      "9": 19,
+      "10": 18,
+      "11": 19,
+      "13": 16,
+      "14": 19,
+      "16": 16,
+      "17": 19,
+      "19": 57,
+      "20": 57,
+      "22": 47,
+      "23": 51,
+      "24": 87,
+      "25": 47,
+      "26": 47,
+      "27": 19
+    },
+    "pseudo_line_map": {
+      "22": 5,
+      "24": 7,
+      "25": 8,
+      "27": 10
+    }
   },
   {
     "id": "jarvis-march",
@@ -851,7 +1917,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Computational Geometry",
     "time_complexity": "O(N * H)",
     "space_complexity": "O(N)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    points = params.get(\"points\", [[0, 3], [1, 1], [2, 2], [4, 4], [0, 0]])\n    n = len(points)\n    if n < 3: return points\n    \n    def ccw(p1, p2, p3):\n        return (p2[0] - p1[0])*(p3[1] - p1[1]) - (p2[1] - p1[1])*(p3[0] - p1[0])\n        \n    hull = []\n    leftmost = 0\n    for i in range(1, n):\n        if points[i][0] < points[leftmost][0]:\n            leftmost = i\n            \n    p = leftmost\n    while True:\n        hull.append(points[p])\n        q = (p + 1) % n\n        for i in range(n):\n            if ccw(points[p], points[i], points[q]) > 0:\n                q = i\n        p = q\n        if p == leftmost:\n            break\n    return hull\n",
     "cpp_code": "void jarvisMarch(vector<Point>& points) {\n    int n = points.size();\n    if (n < 3) return;\n    vector<Point> hull;\n    int l = 0;\n    for (int i = 1; i < n; i++) if (points[i].x < points[l].x) l = i;\n    int p = l, q;\n    do {\n        hull.push_back(points[p]);\n        q = (p + 1) % n;\n        for (int i = 0; i < n; i++) {\n           if (orientation(points[p], points[i], points[q]) == 2) q = i;\n        }\n        p = q;\n    } while (p != l);\n}",
     "pseudocode": "leftmost = point with smallest x-coordinate\np = leftmost\ndo:\n    hull.add(p)\n    q = (p + 1) % n\n    for each point i:\n        if i is more counter-clockwise than q from p:\n            q = i\n    p = q\nwhile p != leftmost",
     "algorithm_desc": [
@@ -861,7 +1927,28 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "4. Add that point to the hull and make it the current point.",
       "5. Repeat until we return to the starting point.",
       "Key Property: O(nh) time where h is the number of hull points. Efficient when h is small."
-    ]
+    ],
+    "line_map": {
+      "4": 2,
+      "5": 3,
+      "10": 4,
+      "12": 6,
+      "16": 7,
+      "18": 9,
+      "19": 10,
+      "20": 11,
+      "21": 12,
+      "23": 14
+    },
+    "pseudo_line_map": {
+      "16": 2,
+      "18": 4,
+      "19": 5,
+      "20": 6,
+      "21": 7,
+      "22": 8,
+      "23": 9
+    }
   },
   {
     "id": "line-intersection",
@@ -869,7 +1956,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Computational Geometry",
     "time_complexity": "O(1)",
     "space_complexity": "O(1)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    p1, q1 = params.get(\"l1\", [[1, 1], [10, 1]])\n    p2, q2 = params.get(\"l2\", [[1, 2], [10, 2]])\n    points = [p1, q1, p2, q2]\n    left = p1\n    right = q1\n    A = p2\n    B = q2\n    \n    def on_segment(p, q, r):\n        if (q[0] <= max(p[0], r[0]) and q[0] >= min(p[0], r[0]) and\n            q[1] <= max(p[1], r[1]) and q[1] >= min(p[1], r[1])):\n            return True\n        return False\n        \n    def orientation(p, q, r):\n        val = (float(q[1] - p[1]) * (r[0] - q[0])) - (float(q[0] - p[0]) * (r[1] - q[1]))\n        if val > 0: return 1\n        elif val < 0: return 2\n        else: return 0\n        \n    o1 = orientation(p1, q1, p2)\n    o2 = orientation(p1, q1, q2)\n    o3 = orientation(p2, q2, p1)\n    o4 = orientation(p2, q2, q1)\n    \n    if o1 != o2 and o3 != o4:\n        return True\n        \n    if o1 == 0 and on_segment(p1, p2, q1): return True\n    if o2 == 0 and on_segment(p1, q2, q1): return True\n    if o3 == 0 and on_segment(p2, p1, q2): return True\n    if o4 == 0 and on_segment(p2, q1, q2): return True\n    \n    return False\n",
     "cpp_code": "bool doIntersect(Point p1, Point q1, Point p2, Point q2) {\n    int o1 = orientation(p1, q1, p2);\n    int o2 = orientation(p1, q1, q2);\n    int o3 = orientation(p2, q2, p1);\n    int o4 = orientation(p2, q2, q1);\n    if (o1 != o2 && o3 != o4) return true;\n    if (o1 == 0 && onSegment(p1, p2, q1)) return true;\n    if (o2 == 0 && onSegment(p1, q2, q1)) return true;\n    if (o3 == 0 && onSegment(p2, p1, q2)) return true;\n    if (o4 == 0 && onSegment(p2, q1, q2)) return true;\n    return false;\n}",
     "pseudocode": "Compute orientation of 4 combinations of points\nIf orientations differ, segments intersect\nAlso check for collinear overlap cases",
     "algorithm_desc": [
@@ -878,7 +1965,20 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. General case: segments intersect if o1 \u2260 o2 AND o3 \u2260 o4.",
       "4. Special cases: collinear points \u2014 check if one point lies on the other segment.",
       "Key Property: O(1) per pair using cross-product orientation tests."
-    ]
+    ],
+    "line_map": {
+      "23": 2,
+      "24": 3,
+      "25": 4,
+      "26": 5,
+      "28": 6,
+      "31": 7,
+      "32": 8,
+      "33": 9,
+      "34": 10,
+      "36": 11
+    },
+    "pseudo_line_map": {}
   },
   {
     "id": "point-in-polygon",
@@ -886,8 +1986,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Computational Geometry",
     "time_complexity": "O(N)",
     "space_complexity": "O(1)",
-    "code": "",
-    "cpp_code": "bool isInside(Point polygon[], int n, Point p) {\n    if (n < 3) return false;\n    Point extreme = {INF, p.y};\n    int count = 0, i = 0;\n    do {\n        int next = (i+1)%n;\n        if (doIntersect(polygon[i], polygon[next], p, extreme)) {\n            if (orientation(polygon[i], p, polygon[next]) == 0)\n                return onSegment(polygon[i], p, polygon[next]);\n            count++;\n        }\n        i = next;\n    } while (i != 0);\n    return count&1;\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    polygon = params.get(\"polygon\", [[0, 0], [10, 0], [10, 10], [0, 10]])\n    point = params.get(\"point\", [5, 5])\n    points = list(polygon) + [point]\n    hull = list(polygon)\n    C = point\n    n = len(polygon)\n    if n < 3: return False\n    \n    def on_segment(p, q, r):\n        if (q[0] <= max(p[0], r[0]) and q[0] >= min(p[0], r[0]) and\n            q[1] <= max(p[1], r[1]) and q[1] >= min(p[1], r[1])):\n            return True\n        return False\n        \n    def orientation(p, q, r):\n        val = (q[1] - p[1]) * (r[0] - q[0]) - (q[0] - p[0]) * (r[1] - q[1])\n        if val == 0: return 0\n        return 1 if val > 0 else 2\n        \n    def do_intersect(p1, q1, p2, q2):\n        o1 = orientation(p1, q1, p2)\n        o2 = orientation(p1, q1, q2)\n        o3 = orientation(p2, q2, p1)\n        o4 = orientation(p2, q2, q1)\n        if o1 != o2 and o3 != o4: return True\n        if o1 == 0 and on_segment(p1, p2, q1): return True\n        if o2 == 0 and on_segment(p1, q2, q1): return True\n        if o3 == 0 and on_segment(p2, p1, q2): return True\n        if o4 == 0 and on_segment(p2, q1, q2): return True\n        return False\n        \n    extreme = (10000, point[1])\n    count = 0\n    i = 0\n    while True:\n        next_i = (i + 1) % n\n        if do_intersect(polygon[i], polygon[next_i], point, extreme):\n            if orientation(polygon[i], point, polygon[next_i]) == 0:\n                return on_segment(polygon[i], point, polygon[next_i])\n            count += 1\n        i = next_i\n        if i == 0: break\n        \n    return count % 2 == 1\n",
+    "cpp_code": "bool isInside(Point polygon[], int n, Point p) {\n    if (n < 3) return false;\n    Point extreme = {INF, p.y};\n    int count = 0, i = 0;\n    do {\n        int next = (i+1)%n;\n        if (doIntersect(polygon[i], polygon[next], p, extreme)) {\n            if (orientation(polygon[i], point, polygon[next]) == 0)\n                return onSegment(polygon[i], point, polygon[next]);\n            count++;\n        }\n        i = next;\n    } while (i != 0);\n    return count&1;\n}",
     "pseudocode": "Draw a horizontal ray to infinity from the point\nCount intersections with polygon edges\nIf count is odd, point is inside; if even, outside",
     "algorithm_desc": [
       "1. Cast a horizontal ray from the point to the right.",
@@ -896,7 +1996,22 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "4. If the count is even, the point is outside.",
       "5. Handle edge cases: point on an edge, ray passing through a vertex.",
       "Key Property: O(n) where n is the number of polygon edges. Based on the Jordan Curve Theorem."
-    ]
+    ],
+    "line_map": {
+      "8": 1,
+      "9": 2,
+      "35": 3,
+      "36": 4,
+      "39": 6,
+      "40": 7,
+      "41": 8,
+      "42": 9,
+      "43": 10,
+      "44": 12,
+      "45": 13,
+      "47": 14
+    },
+    "pseudo_line_map": {}
   },
   {
     "id": "vertex-cover",
@@ -904,7 +2019,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "NP-Hard Algorithms",
     "time_complexity": "O(V + E)",
     "space_complexity": "O(V)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    visited = set()\n    cover = set()\n    edges = []\n    for u, neighbors in graph.items():\n        for v in neighbors:\n            if u < v:\n                edges.append((u, v))\n                \n    for u, v in edges:\n        if u not in visited and v not in visited:\n            visited.add(u)\n            visited.add(v)\n            cover.add(u)\n            cover.add(v)\n            \n    return list(cover)\n",
     "cpp_code": "void printVertexCover(vector<vector<int>>& graph, int V) {\n    vector<bool> visited(V, false);\n    for (int u = 0; u < V; u++) {\n        if (!visited[u]) {\n            for (int v : graph[u]) {\n                if (!visited[v]) {\n                    visited[v] = true;\n                    visited[u] = true;\n                    break;\n                }\n            }\n        }\n    }\n}",
     "pseudocode": "Initialize all vertices as not visited\nFor each edge (u, v):\n    If neither u nor v is visited:\n        Add both u and v to cover\n        Mark u and v as visited\nReturn cover",
     "algorithm_desc": [
@@ -914,7 +2029,23 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  a. Remove covered edges and recurse on the remaining graph.",
       "  b. Return the smaller cover found.",
       "Key Property: 2-approximation in O(V + E). Exact solution is O(2^k \u00d7 (V + E)) where k is cover size."
-    ]
+    ],
+    "line_map": {
+      "4": 2,
+      "8": 3,
+      "9": 4,
+      "12": 5,
+      "13": 6,
+      "15": 7,
+      "16": 8
+    },
+    "pseudo_line_map": {
+      "8": 2,
+      "9": 3,
+      "10": 4,
+      "13": 5,
+      "19": 6
+    }
   },
   {
     "id": "tsp",
@@ -922,7 +2053,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "NP-Hard Algorithms",
     "time_complexity": "O(N^2 * 2^N)",
     "space_complexity": "O(N * 2^N)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    nodes = list(graph.keys())\n    n = len(nodes)\n    if n == 0: return 0\n    \n    dist = [[float('inf')] * n for _ in range(n)]\n    for i in range(n):\n        for j in range(n):\n            if i == j: dist[i][j] = 0\n            elif nodes[j] in graph[nodes[i]]:\n                dist[i][j] = graph[nodes[i]][nodes[j]]\n                \n    dp = [[float('inf')] * n for _ in range(1 << n)]\n    dp[1][0] = 0\n    \n    for mask in range(1 << n):\n        for i in range(n):\n            if not (mask & (1 << i)):\n                continue\n            for j in range(n):\n                if mask & (1 << j) and i != j:\n                    dp[mask][i] = min(dp[mask][i], dp[mask ^ (1 << i)][j] + dist[j][i])\n                    \n    ans = float('inf')\n    for i in range(1, n):\n        ans = min(ans, dp[(1 << n) - 1][i] + dist[i][0])\n        \n    return ans if ans != float('inf') else -1\n",
     "cpp_code": "int tsp(vector<vector<int>>& dist) {\n    int n = dist.size();\n    int VISITED_ALL = (1 << n) - 1;\n    vector<vector<int>> dp(1 << n, vector<int>(n, INT_MAX));\n    dp[1][0] = 0;\n    for (int mask = 1; mask < (1 << n); mask++) {\n        for (int i = 0; i < n; i++) {\n            if ((mask & (1 << i)) == 0) continue;\n            for (int j = 0; j < n; j++) {\n                if ((mask & (1 << j)) != 0 && i != j && dp[mask ^ (1 << i)][j] != INT_MAX)\n                    dp[mask][i] = min(dp[mask][i], dp[mask ^ (1 << i)][j] + dist[j][i]);\n            }\n        }\n    }\n    int ans = INT_MAX;\n    for (int i = 1; i < n; i++) {\n        if (dp[VISITED_ALL][i] != INT_MAX && dist[i][0] != INT_MAX)\n            ans = min(ans, dp[VISITED_ALL][i] + dist[i][0]);\n    }\n    return ans;\n}",
     "pseudocode": "dp[mask][i] = min cost to visit nodes in mask, ending at i\nBase case: dp[1][0] = 0\nFor mask = 1 to 2^N - 1:\n    For i = 0 to N - 1:\n        If i is in mask:\n            For j = 0 to N - 1:\n                If j is in mask and j != i:\n                    dp[mask][i] = min(dp[mask][i], dp[mask - i][j] + dist[j][i])\nReturn min(dp[all_visited][i] + dist[i][0])",
     "algorithm_desc": [
@@ -934,7 +2065,32 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  c. Track the minimum total cost.",
       "  d. Backtrack and try the next city.",
       "Key Property: NP-hard. O(n!) brute force. Can be pruned with branch-and-bound."
-    ]
+    ],
+    "line_map": {
+      "15": 4,
+      "16": 5,
+      "18": 6,
+      "19": 7,
+      "20": 8,
+      "22": 9,
+      "23": 10,
+      "24": 11,
+      "26": 15,
+      "27": 16,
+      "28": 18,
+      "30": 20
+    },
+    "pseudo_line_map": {
+      "12": 1,
+      "16": 2,
+      "18": 3,
+      "19": 4,
+      "20": 5,
+      "22": 6,
+      "23": 7,
+      "24": 8,
+      "28": 9
+    }
   },
   {
     "id": "bucket-sort",
@@ -942,8 +2098,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Linear-Time Sorting",
     "time_complexity": "O(N + K)",
     "space_complexity": "O(N)",
-    "code": "",
-    "cpp_code": "void bucketSort(vector<float>& arr) {\n    int n = arr.size();\n    vector<vector<float>> b(n);\n    for (int i = 0; i < n; i++) {\n        int bi = n * arr[i];\n        b[bi].push_back(arr[i]);\n    }\n    for (int i = 0; i < n; i++) sort(b[i].begin(), b[i].end());\n    int index = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < b[i].size(); j++) arr[index++] = b[i][j];\n    }\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    arr = (params.get(\"arr\") if isinstance(params, dict) else params) or [42, 32, 23, 52, 25, 47, 51]\n    if not arr: return arr\n    min_val, max_val = min(arr), max(arr)\n    bucket_count = 5\n    bucket_range = max(1, (max_val - min_val) // bucket_count + 1)\n    buckets = [[] for _ in range(bucket_count)]\n    for num in arr:\n        idx = int((num - min_val) // bucket_range)\n        idx = min(idx, bucket_count - 1)\n        buckets[idx].append(num)\n    res = []\n    for b in buckets:\n        b.sort()\n        res.extend(b)\n    arr = res\n    return arr\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid bucketSort(float arr[],int n){\n\n    vector<vector<float>> bucket(n);\n\n    float max_ele = *(max_element(arr,arr+n)); \n    float min_ele = *(min_element(arr,arr+n));\n\n    float range = (max_ele - min_ele) / n;\n\n    for(int i = 0; i<n; i++){\n        int index = (arr[i] - min_ele) / range;\n        float diff = (arr[i] - min_ele) / range - index;\n        if(diff == 0 && arr[i] != min_ele){\n            bucket[index-1].push_back(arr[i]);\n        }\n        else{\n            bucket[index].push_back(arr[i]);\n        }\n    }\n\n    for(int i = 0; i<n; i++){\n        if(!bucket[i].empty()){\n            sort(bucket[i].begin(),bucket[i].end());\n        }\n    }\n\n    int k = 0;\n    for(int i = 0; i<bucket.size(); i++){\n        for(int j = 0; j<bucket[i].size(); j++){\n            arr[k++] = bucket[i][j];\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/bucket_sort.cpp",
     "pseudocode": "Create n empty buckets\nFor each element x in arr:\n    insert arr[i] into bucket[n * arr[i]]\nFor each bucket b:\n    sort b\nConcatenate all buckets into arr",
     "algorithm_desc": [
       "1. Create n empty buckets (lists) for values in range [0, 1).",
@@ -951,7 +2107,31 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. Sort each individual bucket (typically using insertion sort).",
       "4. Concatenate all sorted buckets in order to produce the final sorted array.",
       "Key Property: O(n + k) average time when input is uniformly distributed. Not comparison-based."
-    ]
+    ],
+    "line_map": {
+      "2": 20,
+      "3": 20,
+      "4": 20,
+      "5": 8,
+      "6": 8,
+      "7": 21,
+      "8": 17,
+      "9": 17,
+      "10": 8,
+      "11": 21,
+      "12": 8,
+      "13": 8,
+      "14": 17,
+      "15": 30,
+      "16": 8,
+      "17": 8,
+      "18": 8
+    },
+    "pseudo_line_map": {
+      "9": 2,
+      "14": 4,
+      "15": 5
+    }
   },
   {
     "id": "min-max-finding",
@@ -959,8 +2139,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Divide & Conquer",
     "time_complexity": "O(N)",
     "space_complexity": "O(log N)",
-    "code": "",
-    "cpp_code": "pair<int, int> getMinMax(vector<int>& arr, int low, int high) {\n    if (low == high) return {arr[low], arr[low]};\n    if (high == low + 1) {\n        if (arr[low] < arr[high]) return {arr[low], arr[high]};\n        else return {arr[high], arr[low]};\n    }\n    int mid = (low + high) / 2;\n    auto p1 = getMinMax(arr, low, mid);\n    auto p2 = getMinMax(arr, mid + 1, high);\n    return {min(p1.first, p2.first), max(p1.second, p2.second)};\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    arr = (params.get(\"arr\") if isinstance(params, dict) else params) or [5, 2, 8, 1, 9]\n    def get_min_max(low, high):\n        if low == high:\n            return arr[low], arr[low]\n        if high == low + 1:\n            if arr[low] < arr[high]:\n                return arr[low], arr[high]\n            else:\n                return arr[high], arr[low]\n        mid = (low + high) // 2\n        min1, max1 = get_min_max(low, mid)\n        min2, max2 = get_min_max(mid + 1, high)\n        return min(min1, min2), max(max1, max2)\n    if not arr: return 0, 0\n    return get_min_max(0, len(arr) - 1)\n",
+    "cpp_code": "#include<iostream>\nusing namespace std;\n\nstruct Pair{\n    int min;\n    int max;\n};\n\nPair findMinMax(int arr[],int low, int high){\n    Pair left,right,result;\n\n    if(low == high){\n        result.min = result.max = arr[high];\n        return result;\n    }\n\n    if(high == low+1){\n        if(arr[high] > arr[low]){\n            result.max = arr[high];\n            result.min = arr[low];\n        }\n        else{\n            result.min = arr[high];\n            result.max = arr[low];\n        }\n        return result;\n    }\n\n    int mid = (low + high) / 2;\n\n    left = findMinMax(arr,0,mid);\n    right = findMinMax(arr,mid+1,high);\n\n    result.min = min(left.min,right.min);\n    result.max = max(left.max,right.max);\n\n    return result;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Divide and Conquer/min_max.cpp",
     "pseudocode": "getMinMax(low, high):\n    if low == high: return (arr[low], arr[low])\n    if high == low + 1: return (min(arr[low], arr[high]), max(arr[low], arr[high]))\n    mid = (low + high) / 2\n    (min1, max1) = getMinMax(low, mid)\n    (min2, max2) = getMinMax(mid + 1, high)\n    return (min(min1, min2), max(max1, max2))",
     "algorithm_desc": [
       "1. Divide-and-conquer approach to find both the minimum and maximum of an array.",
@@ -969,7 +2149,33 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "4. Return the overall min (minimum of the two halves' minima) and max (maximum of the two halves' maxima).",
       "5. Base case: 1 element \u2192 it is both min and max. 2 elements \u2192 one comparison.",
       "Key Property: Uses only 3\u230an/2\u230b - 2 comparisons, better than the naive 2n - 3 comparisons."
-    ]
+    ],
+    "line_map": {
+      "2": 12,
+      "3": 17,
+      "4": 9,
+      "5": 12,
+      "6": 14,
+      "7": 17,
+      "8": 18,
+      "9": 9,
+      "11": 9,
+      "12": 29,
+      "13": 29,
+      "14": 32,
+      "15": 14,
+      "16": 18,
+      "17": 14
+    },
+    "pseudo_line_map": {
+      "5": 1,
+      "7": 2,
+      "8": 3,
+      "12": 4,
+      "13": 5,
+      "14": 6,
+      "15": 7
+    }
   },
   {
     "id": "median-finding",
@@ -977,7 +2183,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Divide & Conquer",
     "time_complexity": "O(N) avg",
     "space_complexity": "O(1)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    arr = (params.get(\"arr\") if isinstance(params, dict) else params) or [5, 2, 8, 1, 9]\n    k = params.get(\"k\", len(arr) // 2)\n    def quickselect(l, r, k_idx):\n        if l == r: return arr[l]\n        pivot = arr[r]\n        p_idx = l\n        for i in range(l, r):\n            if arr[i] <= pivot:\n                arr[i], arr[p_idx] = arr[p_idx], arr[i]\n                p_idx += 1\n        arr[p_idx], arr[r] = arr[r], arr[p_idx]\n        if p_idx == k_idx: return arr[p_idx]\n        elif p_idx < k_idx: return quickselect(p_idx + 1, r, k_idx)\n        else: return quickselect(l, p_idx - 1, k_idx)\n    if not arr: return 0\n    return quickselect(0, len(arr) - 1, k)\n",
     "cpp_code": "int quickselect(vector<int>& arr, int l, int r, int k) {\n    if (l == r) return arr[l];\n    int pivot = arr[r], p_idx = l;\n    for (int i = l; i < r; i++) {\n        if (arr[i] <= pivot) swap(arr[i], arr[p_idx++]);\n    }\n    swap(arr[p_idx], arr[r]);\n    if (p_idx == k) return arr[p_idx];\n    else if (p_idx < k) return quickselect(arr, p_idx + 1, r, k);\n    else return quickselect(arr, l, p_idx - 1, k);\n}",
     "pseudocode": "QuickSelect(l, r, k):\n    if l == r: return arr[l]\n    p_idx = Partition(arr, l, r)\n    if p_idx == k: return arr[p_idx]\n    else if p_idx < k: return QuickSelect(p_idx + 1, r, k)\n    else: return QuickSelect(l, p_idx - 1, k)",
     "algorithm_desc": [
@@ -989,7 +2195,26 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  d. If k is larger, recurse on the right partition.",
       "3. Average case: O(n). Worst case: O(n\u00b2) with bad pivots.",
       "Key Property: Median of Medians guarantees O(n) worst case by choosing a good pivot."
-    ]
+    ],
+    "line_map": {
+      "5": 1,
+      "6": 2,
+      "7": 3,
+      "9": 4,
+      "10": 5,
+      "13": 7,
+      "14": 8,
+      "15": 9,
+      "16": 10
+    },
+    "pseudo_line_map": {
+      "5": 1,
+      "6": 2,
+      "13": 3,
+      "14": 4,
+      "15": 5,
+      "16": 6
+    }
   },
   {
     "id": "karatsuba",
@@ -997,7 +2222,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Divide & Conquer",
     "time_complexity": "O(N^1.585)",
     "space_complexity": "O(N)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict):\n        params = {}\n    x = params.get(\"x\", 1234)\n    y = params.get(\"y\", 5678)\n    arr = [x, y]\n    def karatsuba(num1, num2):\n        if num1 < 10 or num2 < 10:\n            return num1 * num2\n        n = max(len(str(num1)), len(str(num2)))\n        m = n // 2\n        high1, low1 = num1 // (10**m), num1 % (10**m)\n        high2, low2 = num2 // (10**m), num2 % (10**m)\n        z0 = karatsuba(low1, low2)\n        z1 = karatsuba((low1 + high1), (low2 + high2))\n        z2 = karatsuba(high1, high2)\n        return (z2 * 10**(2*m)) + ((z1 - z2 - z0) * 10**m) + z0\n    res = karatsuba(x, y)\n    arr.append(res)\n    return res\n",
     "cpp_code": "long long karatsuba(long long x, long long y) {\n    if (x < 10 || y < 10) return x * y;\n    int n = max(to_string(x).length(), to_string(y).length());\n    int m = n / 2;\n    long long p = pow(10, m);\n    long long high1 = x / p, low1 = x % p;\n    long long high2 = y / p, low2 = y % p;\n    long long z0 = karatsuba(low1, low2);\n    long long z1 = karatsuba(low1 + high1, low2 + high2);\n    long long z2 = karatsuba(high1, high2);\n    return (z2 * pow(10, 2*m)) + ((z1 - z2 - z0) * p) + z0;\n}",
     "pseudocode": "Karatsuba(x, y):\n    if x < 10 or y < 10: return x * y\n    m = max_length(x, y) / 2\n    high1, low1 = split(x, m)\n    high2, low2 = split(y, m)\n    z0 = Karatsuba(low1, low2)\n    z1 = Karatsuba(low1 + high1, low2 + high2)\n    z2 = Karatsuba(high1, high2)\n    return z2 * 10^(2*m) + (z1 - z2 - z0) * 10^m + z0",
     "algorithm_desc": [
@@ -1009,7 +2234,27 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  c. z1 = (x0 + x1) * (y0 + y1) - z0 - z2",
       "4. Result = z2 * B\u00b2 + z1 * B + z0.",
       "Key Property: O(n^1.585) \u2014 reduces 4 recursive calls to 3 using the Gauss trick."
-    ]
+    ],
+    "line_map": {
+      "6": 1,
+      "11": 4,
+      "12": 6,
+      "13": 7,
+      "14": 8,
+      "15": 9,
+      "16": 10,
+      "17": 11
+    },
+    "pseudo_line_map": {
+      "6": 1,
+      "8": 2,
+      "12": 4,
+      "13": 5,
+      "14": 6,
+      "15": 7,
+      "16": 8,
+      "17": 9
+    }
   },
   {
     "id": "strassen-matrix",
@@ -1017,8 +2262,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Divide & Conquer",
     "time_complexity": "O(N^2.807)",
     "space_complexity": "O(N^2)",
-    "code": "",
-    "cpp_code": "// 2 x 2 Strassen Base Case\nvector<vector<int>> strassen2_2(vector<vector<int>>& A, vector<vector<int>>& B) {\n    int a=A[0][0], b=A[0][1], c=A[1][0], d=A[1][1];\n    int e=B[0][0], f=B[0][1], g=B[1][0], h=B[1][1];\n    int p1 = a*(f-h), p2 = (a+b)*h, p3 = (c+d)*e, p4 = d*(g-e);\n    int p5 = (a+d)*(e+h), p6 = (b-d)*(g+h), p7 = (a-c)*(e+f);\n    return {{\n        {p5 + p4 - p2 + p6, p1 + p2},\n        {p3 + p4, p1 + p5 - p3 - p7}\n    }};\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    A = params.get(\"A\", [[1, 2], [3, 4]])\n    B = params.get(\"B\", [[5, 6], [7, 8]])\n    a, b, c, d = A[0][0], A[0][1], A[1][0], A[1][1]\n    e, f, g, h = B[0][0], B[0][1], B[1][0], B[1][1]\n    p1 = a * (f - h)\n    p2 = (a + b) * h\n    p3 = (c + d) * e\n    p4 = d * (g - e)\n    p5 = (a + d) * (e + h)\n    p6 = (b - d) * (g + h)\n    p7 = (a - c) * (e + f)\n    c11 = p5 + p4 - p2 + p6\n    c12 = p1 + p2\n    c21 = p3 + p4\n    c22 = p1 + p5 - p3 - p7\n    grid = [[c11, c12], [c21, c22]]\n    return grid\n",
+    "cpp_code": "#include<iostream>\n#include<vector>\nusing namespace std;\n\nvector<vector<long long>> addMatrix(vector<vector<long long>> a, vector<vector<long long>> b){\n    int n = a.size();\n    vector<vector<long long>> c(n, vector<long long>(n, 0));\n    for(int i = 0; i < n; i++){\n        for(int j = 0; j < n; j++){\n            c[i][j] = a[i][j] + b[i][j];\n        }\n    }\n    return c;\n}\n\nvector<vector<long long>> subMatrix(vector<vector<long long>> a, vector<vector<long long>> b){\n    int n = a.size();\n    vector<vector<long long>> c(n, vector<long long>(n, 0));\n    for(int i = 0; i < n; i++){\n        for(int j = 0; j < n; j++){\n            c[i][j] = a[i][j] - b[i][j];\n        }\n    }\n    return c;\n}\n\nvector<vector<long long>> matrixMultiplicationStrassen(vector<vector<long long>> a, vector<vector<long long>> b){\n    int n = a.size();\n    if(n == 1){\n        return {{(long long)a[0][0] * b[0][0]}};\n    }\n\n    int k = n / 2;\n    vector<vector<long long>> a11(k, vector<long long>(k)), a12(k, vector<long long>(k)),\n                              a21(k, vector<long long>(k)), a22(k, vector<long long>(k));\n    vector<vector<long long>> b11(k, vector<long long>(k)), b12(k, vector<long long>(k)),\n                              b21(k, vector<long long>(k)), b22(k, vector<long long>(k));\n\n    for(int i = 0; i < k; i++){\n        for(int j = 0; j < k; j++){\n            a11[i][j] = a[i][j];\n            a12[i][j] = a[i][j + k];\n            a21[i][j] = a[i + k][j];\n            a22[i][j] = a[i + k][j + k];\n\n            b11[i][j] = b[i][j];\n            b12[i][j] = b[i][j + k];\n            b21[i][j] = b[i + k][j];\n            b22[i][j] = b[i + k][j + k];\n        }\n    }\n\n    vector<vector<long long>> m1 = matrixMultiplicationStrassen(addMatrix(a11, a22), addMatrix(b11, b22));\n    vector<vector<long long>> m2 = matrixMultiplicationStrassen(addMatrix(a21, a22), b11);\n    vector<vector<long long>> m3 = matrixMultiplicationStrassen(a11, subMatrix(b12, b22));\n    vector<vector<long long>> m4 = matrixMultiplicationStrassen(a22, subMatrix(b21, b11));\n    vector<vector<long long>> m5 = matrixMultiplicationStrassen(addMatrix(a11, a12), b22);\n    vector<vector<long long>> m6 = matrixMultiplicationStrassen(subMatrix(a21, a11), addMatrix(b11, b12));\n    vector<vector<long long>> m7 = matrixMultiplicationStrassen(subMatrix(a12, a22), addMatrix(b21, b22));\n\n    \n    vector<vector<long long>> c11 = addMatrix(subMatrix(addMatrix(m1, m4), m5), m7);\n    vector<vector<long long>> c12 = addMatrix(m3, m5);\n    vector<vector<long long>> c21 = addMatrix(m2, m4);\n    vector<vector<long long>> c22 = addMatrix(subMatrix(addMatrix(m1, m3), m2), m6);\n\n    vector<vector<long long>> c(n, vector<long long>(n, 0));\n    for(int i = 0; i < k; i++){\n        for(int j = 0; j < k; j++){\n            c[i][j] = c11[i][j];\n            c[i][j + k] = c12[i][j];\n            c[i + k][j] = c21[i][j];\n            c[i + k][j + k] = c22[i][j];\n        }\n    }\n\n    return c;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Matrix Multiplication/strassens_matrix_multiplication.cpp",
     "pseudocode": "Compute 7 products p1..p7 using matrix sub-blocks\nCombine products to form C11, C12, C21, C22\nReturn composite matrix C",
     "algorithm_desc": [
       "1. Strassen's algorithm multiplies two n\u00d7n matrices faster than the O(n\u00b3) standard method.",
@@ -1026,7 +2271,28 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. Compute 7 products (instead of 8) using clever additions/subtractions of submatrices.",
       "4. Combine the 7 products to form the four quadrants of the result matrix.",
       "Key Property: O(n^2.807) time. The reduction from 8 to 7 multiplications is the key insight."
-    ]
+    ],
+    "line_map": {
+      "2": 29,
+      "3": 29,
+      "4": 5,
+      "5": 10,
+      "6": 7,
+      "7": 5,
+      "8": 5,
+      "9": 7,
+      "10": 5,
+      "11": 5,
+      "12": 5,
+      "13": 10,
+      "14": 62,
+      "15": 63,
+      "16": 64,
+      "17": 65,
+      "18": 62,
+      "19": 13
+    },
+    "pseudo_line_map": {}
   },
   {
     "id": "quick-hull",
@@ -1034,8 +2300,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Divide & Conquer",
     "time_complexity": "O(N log N) avg",
     "space_complexity": "O(N)",
-    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    pts = params.get(\"points\") or params.get(\"pts\") or [[0, 3], [1, 1], [2, 2], [4, 4], [0, 0], [1, 2], [3, 1], [3, 3]]\n    if len(pts) < 3: return pts\n    hull = []\n    def side(A, B, P):\n        return (B[0] - A[0]) * (P[1] - A[1]) - (B[1] - A[1]) * (P[0] - A[0])\n    def distanceFromLine(A, B, P):\n        return abs(side(A, B, P))\n    def findHull(points, A, B):\n        if not points: return\n        farthest = 0\n        for i in range(1, len(points)):\n            if distanceFromLine(A, B, points[i]) > distanceFromLine(A, B, points[farthest]):\n                farthest = i\n        C = points[farthest]\n        if C not in hull: hull.append(C)\n        set1, set2 = [], []\n        for P in points:\n            if P[0] == C[0] and P[1] == C[1]: continue\n            if side(A, C, P) > 0: set1.append(P)\n            elif side(C, B, P) > 0: set2.append(P)\n        findHull(set1, A, C)\n        findHull(set2, C, B)\n    left = min(pts, key=lambda p: p[0])\n    right = max(pts, key=lambda p: p[0])\n    if left not in hull: hull.append(left)\n    if right not in hull: hull.append(right)\n    upper, lower = [], []\n    for P in pts:\n        val = side(left, right, P)\n        if val > 0: upper.append(P)\n        elif val < 0: lower.append(P)\n    findHull(upper, left, right)\n    findHull(lower, right, left)\n    return hull\n",
-    "cpp_code": "#include <iostream>\n#include <vector>\n#include <cmath>\n#include <algorithm>\nusing namespace std;\n\nstruct Point { int x; int y; };\n\nint side(Point A, Point B, Point P) {\n    return (B.x - A.x) * (P.y - A.y) - (B.y - A.y) * (P.x - A.x);\n}\n\nint distanceFromLine(Point A, Point B, Point P) {\n    return abs(side(A, B, P));\n}\n\nvoid findHull(vector<Point> points, Point A, Point B) {\n    if (points.empty()) return;\n    int farthest = 0;\n    for (int i = 1; i < points.size(); i++) {\n        if (distanceFromLine(A, B, points[i]) > distanceFromLine(A, B, points[farthest])) {\n            farthest = i;\n        }\n    }\n    Point C = points[farthest];\n    cout << \"( \" << C.x << \", \" << C.y << \" )\" << endl;\n\n    vector<Point> set1, set2;\n    for (Point P : points) {\n        if (P.x == C.x && P.y == C.y) continue;\n        if (side(A, C, P) > 0) set1.push_back(P);\n        else if (side(C, B, P) > 0) set2.push_back(P);\n    }\n    findHull(set1, A, C);\n    findHull(set2, C, B);\n}\n\nvoid quickHull(vector<Point> points) {\n    int n = points.size();\n    if (n < 3) return;\n    Point left = points[0], right = points[0];\n    for (Point P : points) {\n        if (P.x < left.x) left = P;\n        if (P.x > right.x) right = P;\n    }\n    vector<Point> upper, lower;\n    for (Point P : points) {\n        int value = side(left, right, P);\n        if (value > 0) upper.push_back(P);\n        else if (value < 0) lower.push_back(P);\n    }\n    findHull(upper, left, right);\n    findHull(lower, right, left);\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    pts = params.get(\"points\") or params.get(\"pts\") or [[0, 3], [1, 1], [2, 2], [4, 4], [0, 0], [1, 2], [3, 1], [3, 3]]\n    if len(pts) < 3: return pts\n    hull = []\n    def side(A, B, P):\n        return (B[0] - A[0]) * (P[1] - A[1]) - (B[1] - A[1]) * (P[0] - A[0])\n    def distanceFromLine(A, B, P):\n        return abs(side(A, B, P))\n    def findHull(points, A, B):\n        if not points: return\n        farthest = 0\n        for i in range(1, len(points)):\n            if distanceFromLine(A, B, points[i]) > distanceFromLine(A, B, points[farthest]):\n                farthest = i\n        C = points[farthest]\n        if C not in hull: hull.append(C)\n        set1, set2 = [], []\n        for P in points:\n            if P[0] == C[0] and P[1] == C[1]: continue\n            if side(A, C, P) > 0: set1.append(P)\n            elif side(C, B, P) > 0: set2.append(P)\n        findHull(set1, A, C)\n        findHull(set2, C, B)\n    left = min(pts, key=lambda p: (p[0], p[1]))\n    right = max(pts, key=lambda p: (p[0], p[1]))\n    if left not in hull: hull.append(left)\n    if right not in hull: hull.append(right)\n    upper, lower = [], []\n    for P in pts:\n        val = side(left, right, P)\n        if val > 0: upper.append(P)\n        elif val < 0: lower.append(P)\n    findHull(upper, left, right)\n    findHull(lower, right, left)\n    return hull\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<vector>\nusing namespace std;\n\nstruct Point{\n    int x;\n    int y;\n};\n\nint side(Point A,Point B,Point P){\n    return (B.x - A.x) * (P.y - A.y) - (B.y - A.y) * (P.x - A.x);\n}\n\nint distanceFromLine(Point A,Point B,Point P){\n    return abs(side(A,B,P));\n}\n\nvoid findHull(vector<Point> points,Point A,Point B){\n    if(points.empty()){\n        return;\n    }\n    int farthest = 0;\n    for(int i = 1; i<points.size(); i++){\n        if(distanceFromLine(A,B,points[i]) > distanceFromLine(A,B,points[farthest])){\n            farthest = i;\n        }\n    }\n    Point C = points[farthest];\n    cout << \"( \" << C.x << \", \" << C.y << \" )\" << endl;\n\n    vector<Point> set1;\n    vector<Point> set2;\n    for(Point P : points){\n        if(P.x == C.x && P.y == C.y){\n            continue;\n        }\n        if(side(A,C,P) > 0){\n            set1.push_back(P);\n        }\n        else if(side(C,B,P) > 0){\n            set2.push_back(P);\n        }\n    }\n    findHull(set1,A,C);\n    findHull(set2,C,B);\n}\n\nvoid quickHull(vector<Point> points){\n    int n = points.size();\n    if(n < 3){\n        cout << \"At least 3 points required.\" << endl;\n        return;\n    }\n    Point left = points[0];\n    Point right = points[0];\n    for(Point P : points){\n        if(P.x < left.x){\n            left = P;\n        }\n        if(P.x > right.x){\n            right = P;\n        }\n    }\n    vector<Point> upper;\n    vector<Point> lower;\n    for(Point P : points){\n        int value = side(left,right,P);\n        if(value > 0){\n            upper.push_back(P);\n        }\n        else if(value < 0){\n            lower.push_back(P);\n        }\n    }\n    cout << \"Convex Hull Points: \" << endl;\n    cout << \"( \" << left.x << \", \" << left.y << \" )\" << endl;\n    cout << \"( \" << right.x << \", \" << right.y << \" )\" << endl;\n    findHull(upper,left,right);\n    findHull(lower,right,left);\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Divide and Conquer/quick_hull.cpp",
     "pseudocode": "side(A, B, P) = (B.x - A.x)*(P.y - A.y) - (B.y - A.y)*(P.x - A.x)\nfindHull(points, A, B):\n    if points is empty: return\n    find point C in points with max distanceFromLine(A, B, C)\n    add C to hull\n    set1 = points where side(A, C, P) > 0\n    set2 = points where side(C, B, P) > 0\n    findHull(set1, A, C)\n    findHull(set2, C, B)\n\nquickHull(points):\n    left = min x point, right = max x point\n    upper = points where side(left, right, P) > 0\n    lower = points where side(left, right, P) < 0\n    findHull(upper, left, right)\n    findHull(lower, right, left)",
     "algorithm_desc": [
       "1. Find the points with minimum and maximum x-coordinates (leftmost and rightmost) as initial hull points.",
@@ -1043,7 +2309,57 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "3. For each subset, find the point C farthest from line AB.",
       "4. Add point C to the convex hull and recursively solve for points to the left of AC and CB.",
       "5. Combine the hull points to form the full convex polygon."
-    ]
+    ],
+    "line_map": {
+      "2": 20,
+      "3": 24,
+      "4": 51,
+      "5": 11,
+      "6": 11,
+      "7": 12,
+      "8": 15,
+      "9": 16,
+      "10": 19,
+      "11": 20,
+      "12": 23,
+      "13": 24,
+      "14": 25,
+      "16": 29,
+      "17": 35,
+      "18": 32,
+      "19": 34,
+      "20": 38,
+      "21": 38,
+      "22": 41,
+      "23": 45,
+      "24": 46,
+      "25": 55,
+      "26": 56,
+      "27": 58,
+      "28": 61,
+      "29": 65,
+      "30": 34,
+      "31": 68,
+      "32": 38,
+      "33": 38,
+      "34": 79,
+      "35": 80,
+      "36": 12
+    },
+    "pseudo_line_map": {
+      "6": 1,
+      "10": 2,
+      "11": 3,
+      "14": 4,
+      "17": 5,
+      "21": 6,
+      "22": 7,
+      "23": 8,
+      "24": 9,
+      "31": 13,
+      "34": 15,
+      "35": 16
+    }
   },
   {
     "id": "job-sequencing",
@@ -1051,8 +2367,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Greedy Algorithms",
     "time_complexity": "O(N^2)",
     "space_complexity": "O(N)",
-    "code": "",
-    "cpp_code": "void printJobScheduling(vector<Job>& arr) {\n    sort(arr.begin(), arr.end(), [](Job a, Job b){ return a.profit > b.profit; });\n    int n = arr.size();\n    vector<int> result(n, -1);\n    for (int i = 0; i < n; i++) {\n        for (int j = min(n, arr[i].dead) - 1; j >= 0; j--) {\n            if (result[j] == -1) {\n                result[j] = i;\n                break;\n            }\n        }\n    }\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    jobs = (params.get(\"jobs\") if isinstance(params, dict) else None) or [(\"a\", 2, 100), (\"b\", 1, 19), (\"c\", 2, 27)] # list of (id, deadline, profit)\n    jobs.sort(key=lambda x: x[2], reverse=True)\n    max_deadline = max(j[1] for j in jobs) if jobs else 0\n    arr = [-1] * max_deadline\n    total_profit = 0\n    for job in jobs:\n        j_id, deadline, profit = job\n        for slot in range(min(max_deadline, deadline) - 1, -1, -1):\n            if arr[slot] == -1:\n                arr[slot] = j_id\n                total_profit += profit\n                break\n    return arr\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<vector>\nusing namespace std;\n\nstruct Job{\n    char id;\n    int deadline;\n    int profit;\n};\n\nbool compare(Job a, Job b){\n    return a.profit > b.profit;\n}\n\nvoid jobScheduling(vector<Job> &jobs, int n){\n    sort(jobs.begin(),jobs.end(),compare);\n    vector<int> slot(n,-1);\n    for(int i = 0; i<n; i++){\n        for(int j = min(n,jobs[i].deadline) - 1; j >= 0; j--){\n            if(slot[j] == -1){\n                slot[j] = i;\n                break;\n            }\n        }\n    }\n    int totalProfit = 0;\n    cout << \"Scheduled Jobs: \";\n    for (int i = 0; i < n; i++) {\n        if (slot[i] != -1) {\n            cout << jobs[slot[i]].id << \" \";\n            totalProfit += jobs[slot[i]].profit;\n        }\n    }\n    cout << \"\\nTotal Profit: \" << totalProfit << endl;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Greedy/job_sequencing_with_deadline.cpp",
     "pseudocode": "Sort all jobs in decreasing order of profit\nInitialize result array slot with free time slots\nFor each job:\n    Find a free time slot before its deadline\n    If found, schedule job and mark slot as taken",
     "algorithm_desc": [
       "1. Sort jobs in decreasing order of profit.",
@@ -1062,7 +2378,24 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  b. If an empty slot is found, assign the job to that slot and add its profit.",
       "  c. If no slot is available, skip the job.",
       "Key Property: Greedy by profit. O(n\u00b2) with simple slot search, O(n log n) with disjoint set."
-    ]
+    ],
+    "line_map": {
+      "2": 21,
+      "3": 21,
+      "4": 17,
+      "5": 20,
+      "6": 18,
+      "7": 19,
+      "8": 20,
+      "9": 8,
+      "10": 20,
+      "11": 21,
+      "12": 18,
+      "13": 9,
+      "14": 23,
+      "15": 13
+    },
+    "pseudo_line_map": {}
   },
   {
     "id": "unbounded-knapsack",
@@ -1070,8 +2403,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Dynamic Programming",
     "time_complexity": "O(W * N)",
     "space_complexity": "O(W)",
-    "code": "",
-    "cpp_code": "int unboundedKnapsack(int W, vector<int>& val, vector<int>& wt) {\n    vector<int> dp(W + 1, 0);\n    for (int i = 1; i <= W; i++) {\n        for (int j = 0; j < val.size(); j++) {\n            if (wt[j] <= i) dp[i] = max(dp[i], dp[i - wt[j]] + val[j]);\n        }\n    }\n    return dp[W];\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    W = params.get(\"W\", 50)\n    wt = params.get(\"wt\", [10, 20, 30])\n    val = params.get(\"val\", [60, 100, 120])\n    n = len(val)\n    dp = [0] * (W + 1)\n    for i in range(1, W + 1):\n        for j in range(n):\n            if wt[j] <= i:\n                dp[i] = max(dp[i], dp[i - wt[j]] + val[j])\n    return dp[W]\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint val[1005],weight[1005];\nint dp[1005][1005];\n\nint unbounded_knapsack(int i,int max_weight){\n\n    if(i < 0 || max_weight <= 0){\n        return 0;\n    }\n    if(dp[i][max_weight] != -1){\n        return dp[i][max_weight];\n    }\n\n    if(weight[i] <= max_weight){\n        int op1 = unbounded_knapsack(i,max_weight - weight[i]) + val[i];\n        int op2 = unbounded_knapsack(i-1,max_weight);\n        dp[i][max_weight] = max(op1,op2);\n        return dp[i][max_weight];\n    }\n    else{\n        dp[i][max_weight] = unbounded_knapsack(i-1,max_weight);\n        return dp[i][max_weight];\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Dynamic Programming/unbounded_knapsack.cpp",
     "pseudocode": "dp[i] = max value for weight i\nfor i = 1 to W:\n    for j = 0 to n-1:\n        if wt[j] <= i:\n            dp[i] = max(dp[i], dp[i - wt[j]] + val[j])\nreturn dp[W]",
     "algorithm_desc": [
       "1. Unlike 0-1 knapsack, each item can be chosen multiple times.",
@@ -1080,7 +2413,27 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "4. For each capacity w from 1 to W:",
       "  a. For each item i: if wt[i] <= w, then dp[w] = max(dp[w], dp[w - wt[i]] + val[i]).",
       "Key Property: O(n \u00d7 W) time. The 1D array works because items are reusable."
-    ]
+    ],
+    "line_map": {
+      "2": 13,
+      "3": 11,
+      "4": 11,
+      "5": 8,
+      "6": 8,
+      "7": 16,
+      "8": 16,
+      "9": 11,
+      "10": 13,
+      "11": 23,
+      "12": 17
+    },
+    "pseudo_line_map": {
+      "8": 2,
+      "9": 3,
+      "10": 4,
+      "11": 5,
+      "12": 6
+    }
   },
   {
     "id": "max-sum-non-adjacent",
@@ -1088,7 +2441,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Dynamic Programming",
     "time_complexity": "O(N)",
     "space_complexity": "O(N)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    arr = (params.get(\"arr\") if isinstance(params, dict) else params) or [5, 2, 8, 1, 9]\n    n = len(arr)\n    if n == 0: return 0\n    if n == 1: return arr[0]\n    dp = [0] * n\n    dp[0] = arr[0]\n    dp[1] = max(arr[0], arr[1])\n    for i in range(2, n):\n        dp[i] = max(dp[i-1], dp[i-2] + arr[i])\n    return dp[n-1]\n",
     "cpp_code": "int findMaxSum(vector<int>& arr) {\n    int n = arr.size();\n    if (n == 0) return 0;\n    if (n == 1) return arr[0];\n    vector<int> dp(n);\n    dp[0] = arr[0];\n    dp[1] = max(arr[0], arr[1]);\n    for (int i = 2; i < n; i++) {\n        dp[i] = max(dp[i-1], dp[i-2] + arr[i]);\n    }\n    return dp[n-1];\n}",
     "pseudocode": "dp[0] = arr[0]\ndp[1] = max(arr[0], arr[1])\nfor i = 2 to n-1:\n    dp[i] = max(dp[i-1], dp[i-2] + arr[i])\nreturn dp[n-1]",
     "algorithm_desc": [
@@ -1100,7 +2453,25 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  c. excl = new_excl.",
       "4. Answer is max(incl, excl).",
       "Key Property: O(n) time, O(1) space. Also known as the House Robber problem."
-    ]
+    ],
+    "line_map": {
+      "4": 2,
+      "5": 3,
+      "6": 4,
+      "7": 5,
+      "8": 6,
+      "9": 7,
+      "10": 8,
+      "11": 9,
+      "12": 11
+    },
+    "pseudo_line_map": {
+      "8": 1,
+      "9": 2,
+      "10": 3,
+      "11": 4,
+      "12": 5
+    }
   },
   {
     "id": "matrix-chain-multiplication",
@@ -1108,8 +2479,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Dynamic Programming",
     "time_complexity": "O(N^3)",
     "space_complexity": "O(N^2)",
-    "code": "",
-    "cpp_code": "int matrixChainOrder(vector<int>& p) {\n    int n = p.size() - 1;\n    vector<vector<int>> dp(n + 1, vector<int>(n + 1, 0));\n    for (int L = 2; L <= n; L++) {\n        for (int i = 1; i <= n - L + 1; i++) {\n            int j = i + L - 1;\n            dp[i][j] = INT_MAX;\n            for (int k = i; k <= j - 1; k++) {\n                int q = dp[i][k] + dp[k+1][j] + p[i-1]*p[k]*p[j];\n                if (q < dp[i][j]) dp[i][j] = q;\n            }\n        }\n    }\n    return dp[1][n];\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    p = params.get(\"p\", [10, 20, 30, 40, 30])\n    n = len(p) - 1\n    dp = [[0] * (n + 1) for _ in range(n + 1)]\n    for L in range(2, n + 1):\n        for i in range(1, n - L + 2):\n            j = i + L - 1\n            dp[i][j] = float('inf')\n            for k in range(i, j):\n                q = dp[i][k] + dp[k+1][j] + p[i-1]*p[k]*p[j]\n                if q < dp[i][j]:\n                    dp[i][j] = q\n    return dp[1][n]\n",
+    "cpp_code": "#include <bits/stdc++.h>\nusing namespace std;\n\n// arr[] has size N; matrix i has dimensions arr[i-1] x arr[i], for i = 1..N-1\n// dp[i][j]    = min multiplications to compute matrices i..j\n// split[i][j] = k at which the optimal split for i..j happens\n\nlong long solve(int i, int j, const vector<int>& arr,\n                vector<vector<long long>>& dp, vector<vector<int>>& split)\n{\n    if (i >= j) return 0;\n    if (dp[i][j] != -1) return dp[i][j];\n\n    long long ans = LLONG_MAX;\n    for (int k = i; k < j; k++)\n    {\n        long long cost = solve(i, k, arr, dp, split)\n                       + solve(k + 1, j, arr, dp, split)\n                       + 1LL * arr[i - 1] * arr[k] * arr[j];\n        if (cost < ans)\n        {\n            ans = cost;\n            split[i][j] = k;\n        }\n    }\n    return dp[i][j] = ans;\n}\n\nvoid printParens(const vector<vector<int>>& split, int i, int j)\n{\n    if (i == j)\n    {\n        cout << \"A\" << i;\n        return;\n    }\n    cout << \"(\";\n    printParens(split, i, split[i][j]);\n    printParens(split, split[i][j] + 1, j);\n    cout << \")\";\n}\n\nvoid printTable(const vector<vector<long long>>& dp, int n)\n{\n    cout << \"DP table (rows = i, cols = j):\\n\";\n    cout << setw(6) << \" \";\n    for (int j = 1; j <= n; j++) cout << setw(10) << j;\n    cout << \"\\n\";\n    for (int i = 1; i <= n; i++)\n    {\n        cout << setw(6) << i;\n        for (int j = 1; j <= n; j++)\n        {\n            if (j < i) cout << setw(10) << \"-\";\n            else if (i == j) cout << setw(10) << 0;\n            else cout << setw(10) << dp[i][j];\n        }\n        cout << \"\\n\";\n    }\n}\n\n\n// Time: O(N^3), Space: O(N^2)\n\n// Source: mihrub/Data-Structures-and-Algorithms/Dynamic Programming/matrix_chain_multiplication.cpp",
     "pseudocode": "for L = 2 to n:\n    for i = 1 to n - L + 1:\n        j = i + L - 1\n        dp[i][j] = infinity\n        for k = i to j - 1:\n            cost = dp[i][k] + dp[k+1][j] + p[i-1]*p[k]*p[j]\n            dp[i][j] = min(dp[i][j], cost)\nreturn dp[1][n]",
     "algorithm_desc": [
       "1. Given dimensions p[0..n], matrix i has dimensions p[i-1] \u00d7 p[i].",
@@ -1118,7 +2489,32 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "4. For chain lengths L = 2 to n, for each i, j = i + L - 1:",
       "  a. Try every split point k from i to j-1: m[i][j] = min(m[i][k] + m[k+1][j] + p[i-1]*p[k]*p[j]).",
       "Key Property: O(n\u00b3) time. Determines optimal parenthesization, not the actual product."
-    ]
+    ],
+    "line_map": {
+      "2": 11,
+      "3": 46,
+      "4": 46,
+      "5": 46,
+      "6": 46,
+      "7": 48,
+      "8": 12,
+      "9": 12,
+      "10": 15,
+      "11": 12,
+      "12": 12,
+      "13": 12,
+      "14": 12
+    },
+    "pseudo_line_map": {
+      "6": 1,
+      "7": 2,
+      "8": 3,
+      "9": 4,
+      "10": 5,
+      "11": 6,
+      "13": 7,
+      "14": 8
+    }
   },
   {
     "id": "rat-in-a-maze",
@@ -1126,8 +2522,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Backtracking",
     "time_complexity": "O(2^(N^2))",
     "space_complexity": "O(N^2)",
-    "code": "",
-    "cpp_code": "bool solveMazeUtil(vector<vector<int>>& maze, int x, int y, vector<vector<int>>& sol) {\n    int n = maze.size();\n    if (x == n - 1 && y == n - 1 && maze[x][y] == 1) {\n        sol[x][y] = 1; return true;\n    }\n    if (x>=0 && x<n && y>=0 && y<n && maze[x][y] == 1) {\n        if (sol[x][y] == 1) return false;\n        sol[x][y] = 1;\n        if (solveMazeUtil(maze, x + 1, y, sol)) return true;\n        if (solveMazeUtil(maze, x, y + 1, sol)) return true;\n        sol[x][y] = 0; return false;\n    }\n    return false;\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    grid = params.get(\"grid\", [[1, 0, 0], [1, 1, 0], [0, 1, 1]])\n    n = len(grid)\n    board = [[0] * n for _ in range(n)]\n    def is_safe(x, y):\n        return 0 <= x < n and 0 <= y < n and grid[x][y] == 1\n    def solve_maze(x, y):\n        if x == n - 1 and y == n - 1 and grid[x][y] == 1:\n            board[x][y] = 1\n            return True\n        if is_safe(x, y):\n            if board[x][y] == 1: return False\n            board[x][y] = 1\n            if solve_maze(x + 1, y): return True\n            if solve_maze(x, y + 1): return True\n            board[x][y] = 0\n            return False\n        return False\n    solve_maze(0, 0)\n    return board\n",
+    "cpp_code": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid helper(vector<vector<int>> &mat,int r, int c, string path,vector<string> &ans , vector<vector<bool>> &visited){\n    int n = mat.size();\n    if(r < 0 || c < 0 || r>=n || c>=n || mat[r][c] == 0 || visited[r][c] == true){\n        return;\n    }\n    if(r == n-1 && c == n-1){\n        ans.push_back(path);\n        return;\n    }\n\n    visited[r][c] = true;\n\n    helper(mat,r-1,c,path+\"U\",ans,visited);\n    helper(mat,r,c+1,path+\"R\",ans,visited);\n    helper(mat,r+1,c,path+\"D\",ans,visited);\n    helper(mat,r,c-1,path+\"L\",ans,visited);\n\n    visited[r][c] = false;\n}\n\nvector<string>findPath(vector<vector<int>> &mat){\n    int n = mat.size();\n    string path = \"\";\n    vector<string> ans;\n    vector<vector<bool>> visited(n,vector<bool>(n,false));\n    helper(mat,0,0,path,ans,visited);\n    return ans;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Backtracking/Rat_in_a_Maze.cpp",
     "pseudocode": "solve(x, y):\n    if (x, y) is destination: mark sol[x][y]=1, return true\n    if (x, y) is valid:\n        mark sol[x][y] = 1\n        if solve(x+1, y) == true: return true\n        if solve(x, y+1) == true: return true\n        unmark sol[x][y] = 0\n    return false",
     "algorithm_desc": [
       "1. Start from the top-left cell (0, 0). Goal is to reach the bottom-right cell (n-1, n-1).",
@@ -1138,7 +2534,37 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  c. If the recursion fails, unmark the cell (backtrack).",
       "4. If the destination is reached, the path is found.",
       "Key Property: Backtracking algorithm. Explores all possible paths. O(4^(n\u00b2)) worst case."
-    ]
+    ],
+    "line_map": {
+      "2": 10,
+      "3": 10,
+      "4": 9,
+      "5": 10,
+      "6": 8,
+      "7": 11,
+      "8": 8,
+      "9": 13,
+      "10": 13,
+      "11": 11,
+      "12": 10,
+      "13": 13,
+      "14": 13,
+      "15": 13,
+      "16": 13,
+      "19": 11,
+      "20": 10,
+      "21": 11
+    },
+    "pseudo_line_map": {
+      "10": 1,
+      "12": 2,
+      "13": 3,
+      "14": 4,
+      "15": 5,
+      "16": 6,
+      "17": 7,
+      "18": 8
+    }
   },
   {
     "id": "hamiltonian-cycle",
@@ -1146,7 +2572,7 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Backtracking",
     "time_complexity": "O(N!)",
     "space_complexity": "O(N)",
-    "code": "",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    nodes = list(graph.keys())\n    n = len(nodes)\n    path = [-1] * n\n    path[0] = 0\n    def is_safe(v, pos):\n        if nodes[v] not in graph.get(nodes[path[pos - 1]], {}):\n            return False\n        if v in path:\n            return False\n        return True\n    def ham_cycle_util(pos):\n        if pos == n:\n            if nodes[path[0]] in graph.get(nodes[path[pos - 1]], {}):\n                return True\n            return False\n        for v in range(1, n):\n            if is_safe(v, pos):\n                path[pos] = v\n                if ham_cycle_util(pos + 1):\n                    return True\n                path[pos] = -1\n        return False\n    if ham_cycle_util(1):\n        return [nodes[p] for p in path] + [nodes[path[0]]]\n    return []\n",
     "cpp_code": "bool hamCycleUtil(vector<vector<int>>& graph, vector<int>& path, int pos) {\n    int V = graph.size();\n    if (pos == V) return graph[path[pos - 1]][path[0]] == 1;\n    for (int v = 1; v < V; v++) {\n        if (isSafe(v, graph, path, pos)) {\n            path[pos] = v;\n            if (hamCycleUtil(graph, path, pos + 1)) return true;\n            path[pos] = -1;\n        }\n    }\n    return false;\n}",
     "pseudocode": "path[0] = 0\nhamCycle(pos):\n    if pos == V: return true if edge(path[pos-1], path[0]) exists\n    for v = 1 to V-1:\n        if isSafe(v, pos):\n            path[pos] = v\n            if hamCycle(pos+1): return true\n            path[pos] = -1\n    return false",
     "algorithm_desc": [
@@ -1158,7 +2584,27 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  c. If all vertices are included and the last vertex is adjacent to the first, a cycle is found.",
       "  d. If recursion fails, remove the vertex (backtrack).",
       "Key Property: NP-complete. Backtracking with O(n!) worst-case exploration."
-    ]
+    ],
+    "line_map": {
+      "9": 1,
+      "16": 3,
+      "19": 4,
+      "20": 5,
+      "21": 6,
+      "22": 7,
+      "24": 8,
+      "28": 11
+    },
+    "pseudo_line_map": {
+      "7": 1,
+      "11": 3,
+      "19": 4,
+      "20": 5,
+      "21": 6,
+      "22": 7,
+      "24": 8,
+      "28": 9
+    }
   },
   {
     "id": "branch-and-bound-knapsack",
@@ -1166,9 +2612,9 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Branch and Bound",
     "time_complexity": "O(2^N)",
     "space_complexity": "O(N)",
-    "code": "",
-    "cpp_code": "struct Node {\n    int level, profit, weight;\n    float bound;\n};\nint knapsackBranchAndBound(int W, vector<Item>& arr, int n) {\n    sort(arr.begin(), arr.end(), cmp);\n    queue<Node> Q;\n    Node u, v;\n    u.level = -1; u.profit = u.weight = 0;\n    Q.push(u);\n    int maxProfit = 0;\n    while (!Q.empty()) {\n        u = Q.front(); Q.pop();\n        if (u.level == n - 1) continue;\n        v.level = u.level + 1;\n        v.weight = u.weight + arr[v.level].weight;\n        v.profit = u.profit + arr[v.level].value;\n        if (v.weight <= W && v.profit > maxProfit) maxProfit = v.profit;\n        v.bound = bound(v, n, W, arr);\n        if (v.bound > maxProfit) Q.push(v);\n        v.weight = u.weight; v.profit = u.profit;\n        v.bound = bound(v, n, W, arr);\n        if (v.bound > maxProfit) Q.push(v);\n    }\n    return maxProfit;\n}",
-    "pseudocode": "Queue Q; push root node with 0 profit and 0 weight\nWhile Q is not empty:\n    Pop node u\n    For each child v (include/exclude next item):\n        Calculate v.weight, v.profit, v.bound\n        If v.weight <= W and v.profit > max_profit: max_profit = v.profit\n        If v.bound > max_profit: Q.push(v)",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    W = params.get(\"W\", 50)\n    wt = params.get(\"wt\", [10, 20, 30])\n    val = params.get(\"val\", [60, 100, 120])\n    n = len(val)\n    items = sorted(list(zip(wt, val)), key=lambda x: x[1]/x[0], reverse=True)\n    arr = [0] * n\n    max_profit = 0\n    def bound(i, w, p):\n        if w >= W: return 0\n        p_bound = p\n        j = i\n        total_w = w\n        while j < n and total_w + items[j][0] <= W:\n            total_w += items[j][0]\n            p_bound += items[j][1]\n            j += 1\n        if j < n:\n            p_bound += (W - total_w) * (items[j][1] / items[j][0])\n        return p_bound\n    def knapsack_bb(i, w, p):\n        nonlocal max_profit\n        if w <= W and p > max_profit:\n            max_profit = p\n        if i == n: return\n        if bound(i, w, p) > max_profit:\n            knapsack_bb(i + 1, w + items[i][0], p + items[i][1])\n            knapsack_bb(i + 1, w, p)\n    knapsack_bb(0, 0, 0)\n    return max_profit\n",
+    "cpp_code": "struct Item { int weight; double value; };\n\ndouble bound(int i, int w, double p, int n, int W, vector<Item>& items) {\n    if (w >= W) return 0;\n    double p_bound = p;\n    int j = i, total_w = w;\n    while (j < n && total_w + items[j].weight <= W) {\n        total_w += items[j].weight;\n        p_bound += items[j].value;\n        j++;\n    }\n    if (j < n) p_bound += (W - total_w) * (items[j].value / (double)items[j].weight);\n    return p_bound;\n}\n\ndouble maxProfit = 0;\n\nvoid knapsackBB(int i, int w, double p, int n, int W, vector<Item>& items) {\n    if (w <= W && p > maxProfit) maxProfit = p;\n    if (i == n) return;\n    if (bound(i, w, p, n, W, items) > maxProfit) {\n        knapsackBB(i + 1, w + items[i].weight, p + items[i].value, n, W, items);\n        knapsackBB(i + 1, w, p, n, W, items);\n    }\n}",
+    "pseudocode": "procedure bound(i, w, p, items, W, n)\n    if w >= W then return 0\n    end if\n    pBound = p\n    j = i\n    totalWeight = w\n    while j < n and totalWeight + items[j].weight <= W do\n        totalWeight = totalWeight + items[j].weight\n        pBound = pBound + items[j].value\n        j = j + 1\n    end while\n    if j < n then\n        pBound = pBound + (W - totalWeight) * (items[j].value / items[j].weight)\n    end if\n    return pBound\nend procedure\n\nprocedure knapsackBB(i, w, p, items, W, n)\n    if w <= W and p > maxProfit then\n        maxProfit = p\n    end if\n    if i == n then return\n    end if\n    if bound(i, w, p, items, W, n) > maxProfit then\n        knapsackBB(i + 1, w + items[i].weight, p + items[i].value, items, W, n)\n        knapsackBB(i + 1, w, p, items, W, n)\n    end if\nend procedure",
     "algorithm_desc": [
       "1. Branch and Bound is an optimization of backtracking for maximization/minimization problems.",
       "2. Sort items by value-to-weight ratio in descending order.",
@@ -1178,7 +2624,46 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  c. If the upper bound is less than the current best solution, prune the branch.",
       "4. Track the maximum profit found across all explored branches.",
       "Key Property: Pruning dramatically reduces search space. Practical for medium-sized inputs."
-    ]
+    ],
+    "line_map": {
+      "10": 3,
+      "11": 4,
+      "12": 5,
+      "13": 6,
+      "15": 7,
+      "16": 8,
+      "17": 9,
+      "18": 10,
+      "20": 12,
+      "21": 13,
+      "22": 18,
+      "24": 19,
+      "26": 20,
+      "27": 21,
+      "28": 22,
+      "29": 23
+    },
+    "pseudo_line_map": {
+      "10": 1,
+      "11": 2,
+      "12": 4,
+      "13": 5,
+      "14": 6,
+      "15": 7,
+      "16": 8,
+      "17": 9,
+      "18": 10,
+      "19": 12,
+      "20": 13,
+      "21": 15,
+      "22": 18,
+      "24": 19,
+      "25": 20,
+      "26": 22,
+      "27": 24,
+      "28": 25,
+      "29": 26
+    }
   },
   {
     "id": "minimum-cut",
@@ -1186,8 +2671,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "Maximum Flow",
     "time_complexity": "O(V * E^2)",
     "space_complexity": "O(V)",
-    "code": "",
-    "cpp_code": "void minCut(vector<vector<int>>& graph, int s, int t) {\n    int u, v;\n    vector<vector<int>> rGraph = graph;\n    int parent[V];\n    while (bfs(rGraph, s, t, parent)) {\n        int path_flow = INT_MAX;\n        for (v = t; v != s; v = parent[v]) {\n            u = parent[v]; path_flow = min(path_flow, rGraph[u][v]);\n        }\n        for (v = t; v != s; v = parent[v]) {\n            u = parent[v]; rGraph[u][v] -= path_flow; rGraph[v][u] += path_flow;\n        }\n    }\n    bool visited[V]; memset(visited, false, sizeof(visited));\n    dfs(rGraph, s, visited);\n    for (int i = 0; i < V; i++) {\n        for (int j = 0; j < V; j++) {\n            if (visited[i] && !visited[j] && graph[i][j]) cout << i << \" - \" << j << endl;\n        }\n    }\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict):\n        params = {}\n    graph = params.get(\"graph\") or {\n        \"0\": {\"1\": 16, \"2\": 13},\n        \"1\": {\"2\": 10, \"3\": 12},\n        \"2\": {\"1\": 4, \"4\": 14},\n        \"3\": {\"2\": 9, \"5\": 20},\n        \"4\": {\"3\": 7, \"5\": 4},\n        \"5\": {}\n    }\n    source = params.get(\"source\", \"0\")\n    sink = params.get(\"sink\", \"5\")\n    residual = {}\n    for u in graph:\n        if u not in residual: residual[u] = {}\n        for v, cap in graph[u].items():\n            if v not in residual: residual[v] = {}\n            residual[u][v] = cap\n            residual[v].setdefault(u, 0)\n    def bfs():\n        visited = set([source])\n        queue = [source]\n        parent = {source: None}\n        while queue:\n            u = queue.pop(0)\n            for v, cap in residual[u].items():\n                if cap > 0 and v not in visited:\n                    visited.add(v); parent[v] = u; queue.append(v)\n                    if v == sink: return parent\n        return None\n    while True:\n        parent = bfs()\n        if not parent: break\n        path_flow = float('inf')\n        v = sink\n        while v != source:\n            u = parent[v]; path_flow = min(path_flow, residual[u][v]); v = u\n        v = sink\n        while v != source:\n            u = parent[v]; residual[u][v] -= path_flow; residual[v][u] += path_flow; v = u\n    visited = set()\n    q = [source]\n    visited.add(source)\n    while q:\n        u = q.pop(0)\n        for v, cap in residual[u].items():\n            if cap > 0 and v not in visited:\n                visited.add(v); q.append(v)\n    cut_edges = []\n    for u in visited:\n        for v in graph.get(u, {}):\n            if v not in visited:\n                cut_edges.append((u, v))\n    return cut_edges\n",
+    "cpp_code": "bool bfs(map<string, map<string, int>>& residual, string source, string sink, map<string, string>& parent) {\n    set<string> visited; visited.insert(source);\n    queue<string> q; q.push(source);\n    parent[source] = \"\";\n    while (!q.empty()) {\n        string u = q.front(); q.pop();\n        for (auto& kv : residual[u]) {\n            string v = kv.first; int cap = kv.second;\n            if (cap > 0 && !visited.count(v)) {\n                visited.insert(v); parent[v] = u; q.push(v);\n                if (v == sink) return true;\n            }\n        }\n    }\n    return false;\n}\n\nvector<pair<string, string>> minCut(map<string, map<string, int>>& graph, string source, string sink) {\n    map<string, map<string, int>> residual;\n    for (auto& uKv : graph) {\n        string u = uKv.first;\n        for (auto& vKv : uKv.second) {\n            string v = vKv.first; int cap = vKv.second;\n            residual[u][v] = cap;\n            if (!residual[v].count(u)) residual[v][u] = 0;\n        }\n    }\n    map<string, string> parent;\n    while (bfs(residual, source, sink, parent)) {\n        int path_flow = INT_MAX;\n        for (string v = sink; v != source; v = parent[v]) {\n            path_flow = min(path_flow, residual[parent[v]][v]);\n        }\n        for (string v = sink; v != source; v = parent[v]) {\n            residual[parent[v]][v] -= path_flow;\n            residual[v][parent[v]] += path_flow;\n        }\n    }\n    set<string> visited; visited.insert(source);\n    queue<string> q2; q2.push(source);\n    while (!q2.empty()) {\n        string u = q2.front(); q2.pop();\n        for (auto& kv : residual[u]) {\n            if (kv.second > 0 && !visited.count(kv.first)) { visited.insert(kv.first); q2.push(kv.first); }\n        }\n    }\n    vector<pair<string, string>> cut_edges;\n    for (auto& u : visited) {\n        for (auto& kv : graph[u]) {\n            if (!visited.count(kv.first)) cut_edges.push_back({u, kv.first});\n        }\n    }\n    return cut_edges;\n}",
     "pseudocode": "Run Edmonds-Karp to compute max flow residual graph\nFind all nodes reachable from source in residual graph (Set S)\nMinimum cut edges are (u, v) where u in S and v not in S",
     "algorithm_desc": [
       "1. A minimum cut partitions the graph into two sets S and T (source in S, sink in T) minimizing the total capacity of edges crossing the cut.",
@@ -1196,7 +2681,36 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "4. In the final residual graph, perform BFS/DFS from the source. Reachable vertices form S, the rest form T.",
       "5. Edges from S to T in the original graph constitute the minimum cut.",
       "Key Property: Direct consequence of max-flow computation. Same time complexity as the flow algorithm used."
-    ]
+    ],
+    "line_map": {
+      "22": 2,
+      "23": 3,
+      "24": 4,
+      "25": 5,
+      "26": 6,
+      "27": 7,
+      "28": 9,
+      "29": 10,
+      "30": 11,
+      "31": 15,
+      "33": 28,
+      "35": 30,
+      "36": 31,
+      "38": 32,
+      "39": 34,
+      "41": 36,
+      "42": 39,
+      "45": 41,
+      "46": 42,
+      "47": 43,
+      "48": 44,
+      "50": 47,
+      "51": 48,
+      "52": 49,
+      "53": 50,
+      "55": 53
+    },
+    "pseudo_line_map": {}
   },
   {
     "id": "clique-problem",
@@ -1204,8 +2718,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "NP-Hard Algorithms",
     "time_complexity": "O(3^(V/3))",
     "space_complexity": "O(V)",
-    "code": "",
-    "cpp_code": "void bronKerbosch(set<int>& R, set<int>& P, set<int>& X, vector<set<int>>& graph) {\n    if (P.empty() && X.empty()) {\n        // R is a maximal clique\n        return;\n    }\n    set<int> P_copy = P;\n    for (int v : P_copy) {\n        set<int> R_new = R; R_new.insert(v);\n        set<int> P_new, X_new;\n        set_intersection(P.begin(), P.end(), graph[v].begin(), graph[v].end(), inserter(P_new, P_new.begin()));\n        set_intersection(X.begin(), X.end(), graph[v].begin(), graph[v].end(), inserter(X_new, X_new.begin()));\n        bronKerbosch(R_new, P_new, X_new, graph);\n        P.erase(v); X.insert(v);\n    }\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    nodes = set(graph.keys())\n    max_clique = []\n    def bron_kerbosch(r, p, x):\n        nonlocal max_clique\n        if not p and not x:\n            if len(r) > len(max_clique):\n                max_clique = list(r)\n            return\n        for v in list(p):\n            neighbors = set(graph.get(v, {}).keys())\n            bron_kerbosch(r.union([v]), p.intersection(neighbors), x.intersection(neighbors))\n            p.remove(v)\n            x.add(v)\n    bron_kerbosch(set(), nodes, set())\n    return max_clique\n",
+    "cpp_code": "set<int> maxClique;\n\nvoid bronKerbosch(set<int>& R, set<int>& P, set<int>& X, vector<set<int>>& graph) {\n    if (P.empty() && X.empty()) {\n        if (R.size() > maxClique.size()) maxClique = R;\n        return;\n    }\n    set<int> P_copy = P;\n    for (int v : P_copy) {\n        set<int> R_new = R; R_new.insert(v);\n        set<int> P_new, X_new;\n        set_intersection(P.begin(), P.end(), graph[v].begin(), graph[v].end(), inserter(P_new, P_new.begin()));\n        set_intersection(X.begin(), X.end(), graph[v].begin(), graph[v].end(), inserter(X_new, X_new.begin()));\n        bronKerbosch(R_new, P_new, X_new, graph);\n        P.erase(v); X.insert(v);\n    }\n}",
     "pseudocode": "BronKerbosch(R, P, X):\n    if P and X are empty: report R as a maximal clique\n    for each vertex v in P:\n        BronKerbosch(R + {v}, P intersect N(v), X intersect N(v))\n        P = P - {v}\n        X = X + {v}",
     "algorithm_desc": [
       "1. A clique is a subset of vertices where every pair is connected by an edge.",
@@ -1216,7 +2730,23 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  c. Track the largest clique found.",
       "  d. Backtrack and try the next vertex.",
       "Key Property: NP-complete (decision version). Exponential worst case."
-    ]
+    ],
+    "line_map": {
+      "6": 3,
+      "8": 4,
+      "9": 5,
+      "11": 6,
+      "15": 12,
+      "16": 15
+    },
+    "pseudo_line_map": {
+      "6": 1,
+      "8": 2,
+      "12": 3,
+      "14": 4,
+      "15": 5,
+      "16": 6
+    }
   },
   {
     "id": "independent-set",
@@ -1224,8 +2754,8 @@ export const FALLBACK_ALGORITHMS: any[] = [
     "category": "NP-Hard Algorithms",
     "time_complexity": "O(2^V)",
     "space_complexity": "O(V)",
-    "code": "",
-    "cpp_code": "vector<int> maxIndependentSet(map<string, vector<string>>& graph) {\n    // Complement of Maximum Clique in Complement Graph\n    // Or brute force bitmask search for max independent set\n    return {};\n}",
+    "code": "def execute(params):\n    if not isinstance(params, dict): params = {}\n    graph = params.get(\"graph\") if (isinstance(params, dict) and isinstance(params.get(\"graph\"), dict)) else {\"0\": {\"1\": 10, \"2\": 3}, \"1\": {\"2\": 1}, \"2\": {}}\n    nodes = list(graph.keys())\n    n = len(nodes)\n    max_ind_set = []\n    def is_independent(subset):\n        for u in subset:\n            for v in subset:\n                if u != v and v in graph.get(u, {}):\n                    return False\n        return True\n    for mask in range(1 << n):\n        subset = [nodes[i] for i in range(n) if (mask & (1 << i))]\n        if is_independent(subset):\n            if len(subset) > len(max_ind_set):\n                max_ind_set = subset\n    return max_ind_set\n",
+    "cpp_code": "bool isIndependent(vector<string>& subset, map<string, vector<string>>& graph) {\n    for (auto& u : subset) {\n        for (auto& v : subset) {\n            if (u != v) {\n                for (auto& nb : graph[u]) {\n                    if (nb == v) return false;\n                }\n            }\n        }\n    }\n    return true;\n}\n\nvector<string> maxIndependentSet(map<string, vector<string>>& graph) {\n    vector<string> nodes;\n    for (auto& kv : graph) nodes.push_back(kv.first);\n    int n = nodes.size();\n    vector<string> maxIndSet;\n    for (int mask = 0; mask < (1 << n); mask++) {\n        vector<string> subset;\n        for (int i = 0; i < n; i++) {\n            if (mask & (1 << i)) subset.push_back(nodes[i]);\n        }\n        if (isIndependent(subset, graph)) {\n            if (subset.size() > maxIndSet.size()) maxIndSet = subset;\n        }\n    }\n    return maxIndSet;\n}",
     "pseudocode": "For each subset of vertices in G:\n    If no two vertices in subset share an edge:\n        If size(subset) > max_size:\n            max_size = size(subset)\nReturn largest independent set\n",
     "algorithm_desc": [
       "1. An independent set is a set of vertices where no two are adjacent.",
@@ -1235,6 +2765,23 @@ export const FALLBACK_ALGORITHMS: any[] = [
       "  b. Recurse on the remaining graph.",
       "  c. Track the largest set found.",
       "Key Property: On a graph with n vertices, |Max Independent Set| + |Min Vertex Cover| = n."
-    ]
+    ],
+    "line_map": {
+      "8": 2,
+      "9": 3,
+      "10": 4,
+      "12": 11,
+      "13": 19,
+      "14": 21,
+      "15": 22,
+      "16": 24,
+      "18": 28
+    },
+    "pseudo_line_map": {
+      "8": 1,
+      "15": 3,
+      "17": 4,
+      "18": 5
+    }
   }
 ];

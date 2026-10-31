@@ -2634,7 +2634,6 @@ Union(i, j):
     nodes = list(graph.keys())
     n = len(nodes)
     color = {node: 0 for node in nodes}
-    board = [[0] * n]
     
     def is_safe(v, c):
         for neighbor in graph[v]:
@@ -2648,11 +2647,9 @@ Union(i, j):
         for c in range(1, m + 1):
             if is_safe(v, c):
                 color[v] = c
-                board[0] = [color[node] for node in nodes]
                 if graph_coloring_util(v_idx + 1):
                     return True
                 color[v] = 0
-                board[0] = [color[node] for node in nodes]
         return False
         
     graph_coloring_util(0)
@@ -2675,7 +2672,7 @@ bool graphColoringUtil(vector<vector<int>>& graph, int m, vector<int>& color, in
     }
     return false;
 }""",
-        "line_map": {10: 1, 11: 2, 12: 3, 13: 5, 17: 8, 19: 9, 20: 10, 21: 11, 25: 13, 27: 16},
+        "line_map": {10: 2, 11: 3, 12: 3, 13: 5, 16: 8, 18: 9, 19: 10, 20: 11, 21: 12, 23: 13, 24: 16},
         "algorithm_desc": ['1. Try to color each vertex with one of m colors such that no two adjacent vertices share the same color.', '2. For each uncolored vertex, try colors 1 through m:', '  a. Check if the color is safe (no adjacent vertex has the same color).', '  b. If safe, assign the color and recursively color the next vertex.', '  c. If the recursive call fails, backtrack and try the next color.', '3. If no color works for a vertex, backtrack to the previous vertex.', 'Key Property: NP-complete for general graphs. Backtracking explores all possibilities.'],
         "pseudocode": """is_safe(v, c):
     for each neighbor of v:
@@ -2691,7 +2688,7 @@ solve(v_idx):
             if solve(v_idx + 1): return true
             color[v] = 0
     return false""",
-        "pseudo_line_map": {10: 1, 11: 2, 12: 3, 13: 4, 16: 6, 17: 7, 18: 8, 19: 9, 20: 10, 21: 11, 23: 12, 25: 13, 27: 14},
+        "pseudo_line_map": {10: 2, 11: 3, 13: 4, 16: 6, 17: 7, 18: 8, 19: 9, 20: 10, 21: 11, 23: 12, 24: 13},
     },
     {
         "id": "strongly-connected-components",
@@ -2932,16 +2929,27 @@ Update(p, value):
         "python_code": """def execute(params):
     if not isinstance(params, dict):
         params = {}
-    graph = params.get("graph") or {
-        "0": {"1": 16, "2": 13},
-        "1": {"2": 10, "3": 12},
-        "2": {"1": 4, "4": 14},
-        "3": {"2": 9, "5": 20},
-        "4": {"3": 7, "5": 4},
-        "5": {}
-    }
-    source = params.get("source") or params.get("start") or "0"
-    sink = params.get("sink") or params.get("target") or "5"
+    raw_graph = params.get("graph")
+    if isinstance(raw_graph, list):
+        graph = {}
+        for r in range(len(raw_graph)):
+            graph[str(r)] = {}
+            for c in range(len(raw_graph[r])):
+                if raw_graph[r][c] > 0:
+                    graph[str(r)][str(c)] = raw_graph[r][c]
+    elif isinstance(raw_graph, dict):
+        graph = raw_graph
+    else:
+        graph = {
+            "0": {"1": 16, "2": 13},
+            "1": {"2": 10, "3": 12},
+            "2": {"1": 4, "4": 14},
+            "3": {"2": 9, "5": 20},
+            "4": {"3": 7, "5": 4},
+            "5": {}
+        }
+    source = str(params.get("source") if params.get("source") is not None else (params.get("start") or "0"))
+    sink = str(params.get("sink") if params.get("sink") is not None else (params.get("target") or "5"))
     
     # Build residual graph
     residual = {}
@@ -3020,9 +3028,27 @@ Return MaxFlow""",
         "description": "Computes the maximum flow using BFS to find augmenting paths.",
         "python_code": """def execute(params):
     if not isinstance(params, dict): params = {}
-    graph = params.get("graph") if (isinstance(params, dict) and isinstance(params.get("graph"), dict)) else {"0": {"1": 10, "2": 3}, "1": {"2": 1}, "2": {}}
-    source = params.get("source") or params.get("start") or "0"
-    sink = params.get("sink") or params.get("target") or "5"
+    raw_graph = params.get("graph")
+    if isinstance(raw_graph, list):
+        graph = {}
+        for r in range(len(raw_graph)):
+            graph[str(r)] = {}
+            for c in range(len(raw_graph[r])):
+                if raw_graph[r][c] > 0:
+                    graph[str(r)][str(c)] = raw_graph[r][c]
+    elif isinstance(raw_graph, dict):
+        graph = raw_graph
+    else:
+        graph = {
+            "0": {"1": 16, "2": 13},
+            "1": {"2": 10, "3": 12},
+            "2": {"1": 4, "4": 14},
+            "3": {"2": 9, "5": 20},
+            "4": {"3": 7, "5": 4},
+            "5": {}
+        }
+    source = str(params.get("source") if params.get("source") is not None else (params.get("start") or "0"))
+    sink = str(params.get("sink") if params.get("sink") is not None else (params.get("target") or "5"))
     
     residual = {}
     for u in graph:
@@ -3043,28 +3069,26 @@ Return MaxFlow""",
                     visited.add(v)
                     parent[v] = u
                     queue.append(v)
-                    if v == sink: return parent
+                    if v == sink:
+                        return parent
         return None
         
     max_flow = 0
     while True:
         parent = bfs()
-        if not parent: break
-        
+        if not parent or sink not in parent:
+            break
         path_flow = float('inf')
-        v = sink
-        while v != source:
-            u = parent[v]
-            path_flow = min(path_flow, residual[u][v])
-            v = u
-            
+        s = sink
+        while s != source:
+            path_flow = min(path_flow, residual[parent[s]][s])
+            s = parent[s]
         v = sink
         while v != source:
             u = parent[v]
             residual[u][v] -= path_flow
             residual[v][u] += path_flow
-            v = u
-            
+            v = parent[v]
         max_flow += path_flow
         
     return max_flow
@@ -3334,9 +3358,13 @@ while p != leftmost""",
         "description": "Determines if two line segments intersect.",
         "python_code": """def execute(params):
     if not isinstance(params, dict): params = {}
-    arr = [1, 1, 10, 1]
     p1, q1 = params.get("l1", [[1, 1], [10, 1]])
     p2, q2 = params.get("l2", [[1, 2], [10, 2]])
+    points = [p1, q1, p2, q2]
+    left = p1
+    right = q1
+    A = p2
+    B = q2
     
     def on_segment(p, q, r):
         if (q[0] <= max(p[0], r[0]) and q[0] >= min(p[0], r[0]) and
@@ -3377,7 +3405,7 @@ while p != leftmost""",
     if (o4 == 0 && onSegment(p2, q1, q2)) return true;
     return false;
 }""",
-        "line_map": {4: 1, 19: 2, 20: 3, 21: 4, 22: 5, 24: 6, 27: 7, 28: 8, 29: 9, 30: 10, 32: 11},
+        "line_map": {23: 2, 24: 3, 25: 4, 26: 5, 28: 6, 31: 7, 32: 8, 33: 9, 34: 10, 36: 11},
         "algorithm_desc": ['1. Given two line segments (p1,q1) and (p2,q2), determine if they intersect.', '2. Compute orientations: o1 = orientation(p1, q1, p2), o2 = orientation(p1, q1, q2), o3 = orientation(p2, q2, p1), o4 = orientation(p2, q2, q1).', '3. General case: segments intersect if o1 ≠ o2 AND o3 ≠ o4.', '4. Special cases: collinear points — check if one point lies on the other segment.', 'Key Property: O(1) per pair using cross-product orientation tests.'],
         "pseudocode": """Compute orientation of 4 combinations of points
 If orientations differ, segments intersect
@@ -3392,9 +3420,11 @@ Also check for collinear overlap cases""",
         "description": "Determines whether a point lies inside a polygon using ray casting.",
         "python_code": """def execute(params):
     if not isinstance(params, dict): params = {}
-    arr = [0, 0, 10, 10]
     polygon = params.get("polygon", [[0, 0], [10, 0], [10, 10], [0, 10]])
-    point = params.get("point", [20, 20])
+    point = params.get("point", [5, 5])
+    points = list(polygon) + [point]
+    hull = list(polygon)
+    C = point
     n = len(polygon)
     if n < 3: return False
     
@@ -3442,15 +3472,15 @@ Also check for collinear overlap cases""",
     do {
         int next = (i+1)%n;
         if (doIntersect(polygon[i], polygon[next], p, extreme)) {
-            if (orientation(polygon[i], p, polygon[next]) == 0)
-                return onSegment(polygon[i], p, polygon[next]);
+            if (orientation(polygon[i], point, polygon[next]) == 0)
+                return onSegment(polygon[i], point, polygon[next]);
             count++;
         }
         i = next;
     } while (i != 0);
     return count&1;
 }""",
-        "line_map": {6: 1, 7: 2, 32: 3, 33: 4, 36: 6, 37: 7, 38: 8, 39: 9, 40: 10, 41: 12, 42: 13, 44: 14},
+        "line_map": {8: 1, 9: 2, 35: 3, 36: 4, 39: 6, 40: 7, 41: 8, 42: 9, 43: 10, 44: 12, 45: 13, 47: 14},
         "algorithm_desc": ['1. Cast a horizontal ray from the point to the right.', '2. Count the number of times the ray intersects the edges of the polygon.', '3. If the count is odd, the point is inside the polygon.', '4. If the count is even, the point is outside.', '5. Handle edge cases: point on an edge, ray passing through a vertex.', 'Key Property: O(n) where n is the number of polygon edges. Based on the Jordan Curve Theorem.'],
         "pseudocode": """Draw a horizontal ray to infinity from the point
 Count intersections with polygon edges
@@ -4614,4 +4644,764 @@ Return largest independent set
 ]
 
 
+# === MIHRUB DSA REPO SYNCHRONIZATION ===
+# This block guarantees that all matched algorithms strictly reflect the implementation
+# and line mapping from the official repository: https://github.com/mihrub/Data-Structures-and-Algorithms.git
+
+_DSA_CLEAN_CPP = {
+    "linear-search": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint linearSearch(int arr[], int n, int key){\n    for (int i = 0; i < n; i++){\n        if (arr[i] == key){\n            return i;\n        }\n    }\n    return -1;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Searching/linear_search.cpp",
+    "binary-search": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint binarySearch(int arr[], int n, int key){\n    int start = 0;\n    int end = n;\n\n    while (start <= end){\n        int mid = (start + end) / 2;\n\n        if (arr[mid] == key){\n            return mid;\n        }\n\n        else if (arr[mid] < key){\n            start = mid + 1;\n        }\n\n        else if (arr[mid] > key){\n            end = mid - 1;\n        }\n    }\n    return -1;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Searching/binary_search.cpp",
+    "bubble-sort": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid bubbleSort(int arr[], int n){\n    for(int i = 0; i<n-1; i++){\n        for(int j = 0; j<n-i-1; j++){\n            if(arr[j] > arr[j+1]){\n                swap(arr[j],arr[j+1]);\n            }\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/bubble_sort.cpp",
+    "quick-sort": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint partition(int arr[],int si,int ei){\n    int i = si-1;\n    int pivot = arr[ei];\n    for(int j = si; j<ei; j++){\n        if(arr[j] <= pivot){\n            i++;\n            swap(arr[i],arr[j]);\n        }\n    }\n    i++;\n    swap(arr[i],arr[ei]);\n    return i;\n}\n\nvoid quickSort(int arr[],int si,int ei){\n    if(si >= ei){\n        return;\n    }\n    int pivot_index = partition(arr,si,ei);\n    quickSort(arr,si,pivot_index-1);\n    quickSort(arr,pivot_index+1,ei);\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/quick_sort.cpp",
+    "merge-sort": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid merge(int arr[],int si,int mid,int ei){\n    vector<int> temp;\n    int i = si;\n    int j = mid + 1;\n    while(i <= mid && j <= ei){\n        if(arr[i] <= arr[j]){\n            temp.push_back(arr[i++]);\n        }\n        else{\n            temp.push_back(arr[j++]);\n        }\n    }\n    while(i <= mid){\n        temp.push_back(arr[i++]);\n    }\n    while(j <= ei){\n        temp.push_back(arr[j++]);\n    }\n    for(int idx = si,x = 0; idx <= ei; idx++){\n        arr[idx] = temp[x++];\n    }\n}\n\nvoid mergeSort(int arr[],int si,int ei){\n    if(si >= ei){\n        return;\n    }\n    int mid = si + (ei-si) / 2;\n    mergeSort(arr,si,mid);\n    mergeSort(arr,mid+1,ei);\n    merge(arr,si,mid,ei);\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/merge_sort.cpp",
+    "selection-sort": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid selectionSort(int arr[], int n){\n    for(int i = 0; i<n-1; i++){\n        int min_index = i;\n        for(int j = i+1; j<n; j++){\n            if(arr[j] < arr[min_index]){\n                min_index = j;\n            }\n        }\n        swap(arr[i],arr[min_index]);\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/selection_sort.cpp",
+    "insertion-sort": "#include <iostream>\n#include <algorithm>\n#include <cmath>\n#include <vector>\n#include <string>\nusing namespace std;\n\nvoid print_array(int arr[], int n){\n    for (int i = 0; i < n; i++){\n        cout << arr[i] << \" \";\n    }\n    cout << endl;\n}\n\nvoid insertionSort(int arr[], int n){\n    for (int i = 1; i < n; i++){\n        int j = i;\n        while (j && arr[j] < arr[j - 1]){\n            swap(arr[j], arr[j - 1]);\n            print_array(arr, n);\n            j--;\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/insertion_sort.cpp",
+    "counting-sort": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvector<int> countSort(vector<int> &vec, int n){\n\n    int m = *(max_element(vec.begin(),vec.end()));\n    vector<int> freq(m+1,0);\n\n    for(int i = 0; i<n; i++){\n        freq[vec[i]]++;\n    }\n\n    for(int i = 1; i<=m; i++){\n        freq[i] += freq[i-1];\n    }\n\n    vector<int> ans(n);\n\n    for(int i = n-1; i >= 0; i--){\n        ans[freq[vec[i]] - 1] = vec[i];\n        freq[vec[i]]--;\n    }\n\n    return ans;\n\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/count_sort.cpp",
+    "radix-sort": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid countSort(int arr[],int n, int exp){\n\n    int result[n];\n    int count[10] = {0};\n\n    for(int i = 0; i<n; i++){\n        count[(arr[i] / exp) % 10]++;\n    }\n\n    for(int i = 1;i<10; i++){\n        count[i] += count[i-1];\n    }\n\n    for(int i = n-1; i >= 0; i--){\n        int digit = (arr[i] / exp) % 10;\n        result[count[digit] - 1] = arr[i];\n        count[digit]--;\n    }\n\n    for(int i = 0; i<n; i++){\n        arr[i] = result[i];\n    }\n}\n\nvoid radixSort(int arr[],int n){\n    int m = *(max_element(arr,arr+n));\n    for(int exp = 1; m / exp > 0 ; exp *= 10){\n        countSort(arr,n,exp);\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/radix_sort.cpp",
+    "bucket-sort": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid bucketSort(float arr[],int n){\n\n    vector<vector<float>> bucket(n);\n\n    float max_ele = *(max_element(arr,arr+n)); \n    float min_ele = *(min_element(arr,arr+n));\n\n    float range = (max_ele - min_ele) / n;\n\n    for(int i = 0; i<n; i++){\n        int index = (arr[i] - min_ele) / range;\n        float diff = (arr[i] - min_ele) / range - index;\n        if(diff == 0 && arr[i] != min_ele){\n            bucket[index-1].push_back(arr[i]);\n        }\n        else{\n            bucket[index].push_back(arr[i]);\n        }\n    }\n\n    for(int i = 0; i<n; i++){\n        if(!bucket[i].empty()){\n            sort(bucket[i].begin(),bucket[i].end());\n        }\n    }\n\n    int k = 0;\n    for(int i = 0; i<bucket.size(); i++){\n        for(int j = 0; j<bucket[i].size(); j++){\n            arr[k++] = bucket[i][j];\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Sorting/bucket_sort.cpp",
+    "bfs": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\n#include<cstring>\n#include<queue>\nusing namespace std;\n\n// Time Complexity O(node + edge)   or   Time Complexity O(vertex + edge)\n// Space Complexity O(node)\n\nvoid breadth_first_search(vector<int> adjacency_list[],int edge){\n    bool visited[edge+1];\n    memset(visited,false,sizeof(visited));\n    queue<int> q;\n    q.push(0);\n    visited[0] = true;\n\n    while(!q.empty()){    // O(N)\n        int parent = q.front();\n        q.pop();\n        cout << parent << \" \";\n\n        for(int child : adjacency_list[parent]){   // O(E)\n            if(!visited[child]){\n                q.push(child);\n                visited[child] = true;\n            }\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Graph/breadth_first_search.cpp",
+    "dfs": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\n#include<cstring>\nusing namespace std;\n\nvector<int> adjacency_list[105];\nbool visited[1005];\n\nvoid depth_first_search(int source){\n    cout << source << \" \";\n    visited[source] = true;\n    for(int child : adjacency_list[source]){\n        if(!visited[child]){\n            depth_first_search(child);\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Graph/depth_first_search.cpp",
+    "dijkstra": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\n#include<queue>\n#include<cstring>\nusing namespace std;\n\nvector<pair<int,int>> adjacency_list[105];\nint dis[105];\n\nvoid dijkstra(int source){   // Time Complexity - O(V*E) for Dijkstra Naive Approach\n    queue<pair<int,int>> q;\n    q.push({source,0});\n    dis[source] = 0;\n    while(!q.empty()){\n        pair<int,int> par = q.front();\n        int par_node = par.first;\n        int par_dis = par.second;\n        q.pop();\n        for(auto child : adjacency_list[par_node]){\n            int child_node = child.first;\n            int child_dis = child.second;\n\n            if(par_dis + child_dis < dis[child_node]){\n                dis[child_node] = par_dis + child_dis;\n                q.push({child_node,dis[child_node]});\n            }\n        }\n    }\n\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Graph/dijkstra.cpp",
+    "bellman-ford": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nclass Edge{\npublic:\n    int a,b,c;\n    Edge(int a,int b,int c){\n        this->a = a;\n        this->b = b;\n        this->c = c;\n    }\n};\n\nint node,edge;\nvector<Edge> edge_list;\nint dis[1005];\n\nvoid bellman_ford(){   // Time Complexity = O(V*E)\n    for(int i = 0; i<node-1; i++){\n        for(auto it : edge_list){\n            int a = it.a;\n            int b = it.b;\n            int c = it.c;\n            if(dis[a] != INT_MAX && dis[a] + c < dis[b]){\n                dis[b] = dis[a] + c;\n            }\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Graph/bellman_ford_directed.cpp",
+    "floyd-warshall": "#include<iostream>\n#include<vector>\n#include<algorithm>\nusing namespace std;\n\nconst long long INF = 1e18;\n\nvoid floydWarshall(vector<vector<long long>>& adjacency_matrix, int node) {\n    for(int k = 0; k < node; k++){\n        for(int i = 0; i < node; i++){\n            if(adjacency_matrix[i][k] == INF){\n                continue;\n            }\n            for(int j = 0; j < node; j++){\n                if(adjacency_matrix[k][j] == INF){\n                    continue;\n                }\n                adjacency_matrix[i][j] = min(adjacency_matrix[i][j], adjacency_matrix[i][k] + adjacency_matrix[k][j]);\n                adjacency_matrix[i][j] = max(adjacency_matrix[i][j], -INF);\n            }\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Graph/floyd_warshall.cpp",
+    "kruskal": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\n#include<cstring>\nusing namespace std;\n\n// Minimum Spanning Tree - Kruskal's Algorithm\n\n\n\nint parent[1005];\nint group_size[1005];\n\nint find(int node){ \n    if(parent[node] == -1){\n        return node;\n    }\n    int leader = find(parent[node]);\n    parent[node] = leader;\n    return leader;\n}\n\nvoid dsu_union(int node1,int node2){\n    int leader1 = find(node1);\n    int leader2 = find(node2);\n    if(group_size[leader1] >= group_size[leader2]){\n        parent[leader2] = leader1;\n        group_size[leader1] += group_size[leader2];\n    }\n    else{\n        parent[leader1] = leader2;\n        group_size[leader2] += group_size[leader1];\n    }\n}\n\nclass Edge{\npublic:\n    int a,b,c;\n    Edge(int a,int b, int c){\n        this->a = a;\n        this->b = b;\n        this->c = c;\n    }\n};\n\nbool cmp(Edge l, Edge r){\n    return l.c < r.c;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Greedy/kruskals_minimum_spanning_tree.cpp",
+    "prim": "#include<iostream>\n#include<algorithm>\n#include<vector>\n#include<limits>\n#include<queue>\nusing namespace std;\n\nint primMST(int n,vector<vector<pair<int,int>>> &adj){\n    vector<int> key(n,INT_MAX);\n    vector<bool> inMST(n,false);\n    priority_queue<pair<int,int>,vector<pair<int,int>>,greater<pair<int,int>>> pq;\n    key[0] = 0;\n    pq.push({0,0});\n    int totalCost = 0;\n\n    while(!pq.empty()){\n        int u = pq.top().second;\n        pq.pop();\n        if(inMST[u]){\n            continue;\n        }\n        inMST[u] = true;\n        totalCost += key[u];\n\n        for(auto &[v,weight] : adj[u]){\n            if(!inMST[v] && weight < key[v]){\n                key[v] = weight;\n                pq.push({key[v],v});\n            }\n        }\n    }\n    return totalCost;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Greedy/prims_minimum_spanning_tree.cpp",
+    "fractional-knapsack": "#include<iostream>\n#include<algorithm>\n#include<vector>\nusing namespace std;\n\nbool comparator(const pair<int,int> &a, const pair<int,int> &b){\n    double a1 = (1.0 * a.first / a.second);\n    double b1 = (1.0 * b.first / b.second);\n    return a1 > b1;\n}\n\ndouble fractionalKnapsack(vector<pair<int,int>> &items, int k){\n    sort(items.begin(),items.end(),comparator);  // O(n logn)\n    double maxVal = 0.0;\n    for(auto &item : items){\n        int value = item.first;\n        int weight = item.second;\n        if(weight <= k){\n            maxVal += value;\n            k -= weight;\n        }\n        else{\n            maxVal += ((double) value / weight) * k;\n            break;\n        }\n    }\n    return maxVal;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Greedy/fractional_knapsack.cpp",
+    "huffman": "#include<iostream>\n#include<algorithm>\n#include<vector>\n#include<string>\n#include<unordered_map>\n#include<queue>\nusing namespace std;\n\nstruct Node{\n    char ch;\n    int freq;\n    Node *left;\n    Node *right;\n    Node(char ch, int freq, Node *l = nullptr, Node *r = nullptr){\n        this->ch = ch;\n        this->freq = freq;\n        this->left = l;\n        this->right = r;\n    }\n};\n\nstruct Compare{\n    bool operator()(Node *a, Node *b){\n        return a->freq > b->freq;\n    }\n};\n\nvoid generateCodes(Node *root, string code, unordered_map<char,string> &codes){\n    if(!root){\n        return;\n    }\n    if(!root->left && !root->right){\n        codes[root->ch] = code.empty() ? \"0\" : code;\n        return; \n    }\n    generateCodes(root->left,code + \"0\",codes);\n    generateCodes(root->right,code + \"1\",codes);\n}\n\nNode *buildHuffmanTree(vector<char> &chars, vector<int> &freq){\n    priority_queue<Node*,vector<Node*>,Compare> pq;\n    for(int i = 0; i<chars.size(); i++){\n        pq.push(new Node(chars[i],freq[i]));\n    }\n    while(pq.size() > 1){\n        Node *left = pq.top();\n        pq.pop();\n        Node *right = pq.top();\n        pq.pop();\n        Node *merged = new Node('\\0',left->freq + right->freq,left,right);\n        pq.push(merged); \n    }\n    return pq.top();\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Greedy/huffman_coding.cpp",
+    "job-sequencing": "#include<iostream>\n#include<algorithm>\n#include<vector>\nusing namespace std;\n\nstruct Job{\n    char id;\n    int deadline;\n    int profit;\n};\n\nbool compare(Job a, Job b){\n    return a.profit > b.profit;\n}\n\nvoid jobScheduling(vector<Job> &jobs, int n){\n    sort(jobs.begin(),jobs.end(),compare);\n    vector<int> slot(n,-1);\n    for(int i = 0; i<n; i++){\n        for(int j = min(n,jobs[i].deadline) - 1; j >= 0; j--){\n            if(slot[j] == -1){\n                slot[j] = i;\n                break;\n            }\n        }\n    }\n    int totalProfit = 0;\n    cout << \"Scheduled Jobs: \";\n    for (int i = 0; i < n; i++) {\n        if (slot[i] != -1) {\n            cout << jobs[slot[i]].id << \" \";\n            totalProfit += jobs[slot[i]].profit;\n        }\n    }\n    cout << \"\\nTotal Profit: \" << totalProfit << endl;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Greedy/job_sequencing_with_deadline.cpp",
+    "lcs": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\n#include<cstring>\nusing namespace std;\n\n// Longest Common Subsequence\n\n\nstring a,b;\nint dp[1005][1005];\n\nint lcs(int i,int j){\n\n    if(i<0 || j<0){\n        return 0;\n    }\n\n    if(dp[i][j] != -1){\n        return dp[i][j];\n    }\n\n    if(a[i] == b[j]){\n        return dp[i][j] = lcs(i-1,j-1) + 1;\n    }\n    else{\n        int op1 = lcs(i-1,j);\n        int op2 = lcs(i,j-1);\n        return dp[i][j] = max(op1,op2);\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Dynamic Programming/longest_common_subsequence.cpp",
+    "0-1-knapsack": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint knapsack01(int W, vector<int> weight, vector<int> value, vector<vector<int>> &dp){\n    int n = weight.size();\n    for(int i = 1; i<=n; i++){\n        for(int w = 0; w<=W; w++){\n            dp[i][w] = dp[i-1][w];\n            if(weight[i-1] <= w){\n                dp[i][w] = max(dp[i][w],dp[i-1][w-weight[i-1]] + value[i-1]);\n            }\n        }\n    }\n    return dp[n][W];\n}\n\nvector<int> reconstruct01(int W, vector<int> weight, vector<vector<int>> &dp){\n\n    int n = weight.size();\n    int w = W;\n    vector<int> chosen;\n\n    for(int i = n; i > 0 && w > 0 ; i--){\n        if(dp[i][w] != dp[i-1][w]){\n            chosen.push_back(i-1);\n            w -= weight[i-1];\n        }\n    }\n    reverse(chosen.begin(),chosen.end());\n    return chosen;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Dynamic Programming/knapsack_iterative.cpp",
+    "longest-increasing-subsequence": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint mapBase(char c) {\n    switch (c) {\n        case 'A': return 1;\n        case 'C': return 2;\n        case 'G': return 3;\n        case 'T': return 4;\n    }\n    return 0;\n}\n\nint lisTable(vector<int>& val, vector<int>& dp, vector<int>& parent) {\n    int n = val.size();\n    dp.assign(n, 1);\n    parent.assign(n, -1);\n    for(int i = 1; i < n; i++){\n        for(int j = 0; j < i; j++){\n            if (val[j] < val[i] && dp[j] + 1 > dp[i]) {\n                dp[i] = dp[j] + 1;\n                parent[i] = j;\n            }\n        }\n    }\n    return *max_element(dp.begin(), dp.end());\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Dynamic Programming/longest_increasing_subsequence.cpp",
+    "subset-sum": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint arr[1005];\n\nbool subset_sum(int i,int sum){  // O(2^N)\n\n    if(i<0){\n        if(sum == 0){\n            return true;\n        }\n        else{\n            return false;\n        }\n    }\n\n    if(sum >= arr[i]){\n        bool op1 = subset_sum(i-1,sum-arr[i]);\n        bool op2 = subset_sum(i-1,sum);\n        return op1 || op2;\n    }\n\n    else{\n        return subset_sum(i-1,sum);\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Dynamic Programming/subset_sum.cpp",
+    "unbounded-knapsack": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nint val[1005],weight[1005];\nint dp[1005][1005];\n\nint unbounded_knapsack(int i,int max_weight){\n\n    if(i < 0 || max_weight <= 0){\n        return 0;\n    }\n    if(dp[i][max_weight] != -1){\n        return dp[i][max_weight];\n    }\n\n    if(weight[i] <= max_weight){\n        int op1 = unbounded_knapsack(i,max_weight - weight[i]) + val[i];\n        int op2 = unbounded_knapsack(i-1,max_weight);\n        dp[i][max_weight] = max(op1,op2);\n        return dp[i][max_weight];\n    }\n    else{\n        dp[i][max_weight] = unbounded_knapsack(i-1,max_weight);\n        return dp[i][max_weight];\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Dynamic Programming/unbounded_knapsack.cpp",
+    "matrix-chain-multiplication": "#include <bits/stdc++.h>\nusing namespace std;\n\n// arr[] has size N; matrix i has dimensions arr[i-1] x arr[i], for i = 1..N-1\n// dp[i][j]    = min multiplications to compute matrices i..j\n// split[i][j] = k at which the optimal split for i..j happens\n\nlong long solve(int i, int j, const vector<int>& arr,\n                vector<vector<long long>>& dp, vector<vector<int>>& split)\n{\n    if (i >= j) return 0;\n    if (dp[i][j] != -1) return dp[i][j];\n\n    long long ans = LLONG_MAX;\n    for (int k = i; k < j; k++)\n    {\n        long long cost = solve(i, k, arr, dp, split)\n                       + solve(k + 1, j, arr, dp, split)\n                       + 1LL * arr[i - 1] * arr[k] * arr[j];\n        if (cost < ans)\n        {\n            ans = cost;\n            split[i][j] = k;\n        }\n    }\n    return dp[i][j] = ans;\n}\n\nvoid printParens(const vector<vector<int>>& split, int i, int j)\n{\n    if (i == j)\n    {\n        cout << \"A\" << i;\n        return;\n    }\n    cout << \"(\";\n    printParens(split, i, split[i][j]);\n    printParens(split, split[i][j] + 1, j);\n    cout << \")\";\n}\n\nvoid printTable(const vector<vector<long long>>& dp, int n)\n{\n    cout << \"DP table (rows = i, cols = j):\\n\";\n    cout << setw(6) << \" \";\n    for (int j = 1; j <= n; j++) cout << setw(10) << j;\n    cout << \"\\n\";\n    for (int i = 1; i <= n; i++)\n    {\n        cout << setw(6) << i;\n        for (int j = 1; j <= n; j++)\n        {\n            if (j < i) cout << setw(10) << \"-\";\n            else if (i == j) cout << setw(10) << 0;\n            else cout << setw(10) << dp[i][j];\n        }\n        cout << \"\\n\";\n    }\n}\n\n\n// Time: O(N^3), Space: O(N^2)\n\n// Source: mihrub/Data-Structures-and-Algorithms/Dynamic Programming/matrix_chain_multiplication.cpp",
+    "n-queens": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nbool isSafe(vector<string> &board, int row, int column, int n){   // O(n)\n    // Horizontal\n    for(int j = 0; j<n; j++){\n        if(board[row][j] == 'Q'){\n            return false;\n        }\n    }\n    // Vertical\n    for(int j = 0; j<n; j++){\n        if(board[j][column] == 'Q'){\n            return false;\n        }\n    }\n    // Left Diagonal\n    for(int i = row, j = column; i>=0 && j>=0; i--,j--){\n        if(board[i][j] == 'Q'){\n            return false;\n        }\n    }\n    // Right Diagonal\n    for(int i = row, j = column; i>=0 && j<n; i--,j++){\n        if(board[i][j] == 'Q'){\n            return false;\n        }\n    }\n    return true;\n}\n\nvoid nQueens(vector<string> &board, int row, int n, vector<vector<string>> &ans){   // O(n!)\n    if(row == n){\n        ans.push_back({board});\n        return;\n    }\n    for(int j = 0; j<n; j++){\n        if(isSafe(board,row,j,n)){\n            board[row][j] = 'Q';\n            nQueens(board,row+1,n,ans);\n            board[row][j] = '.';\n        }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Backtracking/N_Queens.cpp",
+    "rat-in-a-maze": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid helper(vector<vector<int>> &mat,int r, int c, string path,vector<string> &ans , vector<vector<bool>> &visited){\n    int n = mat.size();\n    if(r < 0 || c < 0 || r>=n || c>=n || mat[r][c] == 0 || visited[r][c] == true){\n        return;\n    }\n    if(r == n-1 && c == n-1){\n        ans.push_back(path);\n        return;\n    }\n\n    visited[r][c] = true;\n\n    helper(mat,r-1,c,path+\"U\",ans,visited);\n    helper(mat,r,c+1,path+\"R\",ans,visited);\n    helper(mat,r+1,c,path+\"D\",ans,visited);\n    helper(mat,r,c-1,path+\"L\",ans,visited);\n\n    visited[r][c] = false;\n}\n\nvector<string>findPath(vector<vector<int>> &mat){\n    int n = mat.size();\n    string path = \"\";\n    vector<string> ans;\n    vector<vector<bool>> visited(n,vector<bool>(n,false));\n    helper(mat,0,0,path,ans,visited);\n    return ans;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Backtracking/Rat_in_a_Maze.cpp",
+    "graph-coloring": "#include <bits/stdc++.h>\nusing namespace std;\n\nint V, m;\nvector<vector<int>> adj;\nvector<int> color;\n\nbool isSafe(int v, int c) {\n    for (int u = 0; u < V; u++)\n        if (adj[v][u] && color[u] == c) return false;\n    return true;\n}\n\nbool solve(int v) {\n    if (v == V) return true;\n    for (int c = 1; c <= m; c++) {\n        if (isSafe(v, c)) {\n            color[v] = c;\n            if (solve(v + 1)) return true;\n            color[v] = 0;   // backtrack\n        }\n    }\n    return false;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Backtracking/graph_coloring_decision.cpp",
+    "min-max-finding": "#include<iostream>\nusing namespace std;\n\nstruct Pair{\n    int min;\n    int max;\n};\n\nPair findMinMax(int arr[],int low, int high){\n    Pair left,right,result;\n\n    if(low == high){\n        result.min = result.max = arr[high];\n        return result;\n    }\n\n    if(high == low+1){\n        if(arr[high] > arr[low]){\n            result.max = arr[high];\n            result.min = arr[low];\n        }\n        else{\n            result.min = arr[high];\n            result.max = arr[low];\n        }\n        return result;\n    }\n\n    int mid = (low + high) / 2;\n\n    left = findMinMax(arr,0,mid);\n    right = findMinMax(arr,mid+1,high);\n\n    result.min = min(left.min,right.min);\n    result.max = max(left.max,right.max);\n\n    return result;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Divide and Conquer/min_max.cpp",
+    "graham-scan": "#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nstruct Point{\n    int x, y;\n};\n\nPoint pivot;\n\n// Returns:\n//  1  -> left turn / counterclockwise\n// -1  -> right turn / clockwise\n//  0  -> collinear\nint orientation(Point A, Point B, Point C){\n    long long value = (long long)(B.x - A.x) * (C.y - A.y) - (long long)(B.y - A.y) * (C.x - A.x);\n    if(value > 0)\n        return 1;\n    if(value < 0)\n        return -1;\n    return 0;\n}\n\n// Squared distance between two points\nlong long dist(Point A, Point B) {\n    long long dx = B.x - A.x;\n    long long dy = B.y - A.y;\n    return dx * dx + dy * dy;\n}\n\n// Compare points based on their angle from the pivot\nbool comparePoints(Point A, Point B){\n    int turn = orientation(pivot, A, B);\n    // Same angle\n    if (turn == 0)\n        return dist(pivot, A) < dist(pivot, B);\n    // Counterclockwise order\n    return turn > 0;\n}\n\n\nvoid grahamScan(vector<Point> points){\n    int n = points.size();\n    // At least 3 points are required\n    if(n < 3){\n        cout << \"Convex hull is not possible.\" << endl;\n        return;\n    }\n    int lowest = 0;\n    for (int i = 1; i<n; i++){\n        if(points[i].y < points[lowest].y || (points[i].y == points[lowest].y && points[i].x < points[lowest].x)){\n            lowest = i;\n        }\n    }\n    // Put pivot at index 0\n    swap(points[0], points[lowest]);\n    pivot = points[0];\n    sort(points.begin() + 1, points.end(), comparePoints);\n    vector<Point> filtered;\n    // Pivot is always included\n    filtered.push_back(points[0]);\n    for(int i = 1; i<n; i++){\n        // Skip points having the same angle\n        // Keep the farthest point\n        while(i < n - 1 && orientation(pivot, points[i],points[i + 1]) == 0){\n            i++;\n        }\n        filtered.push_back(points[i]);\n    }\n\n    if(filtered.size()<3){\n        cout << \"Convex hull is not possible.\" << endl;\n        return;\n    }\n\n    vector<Point> hull;\n    // First three points\n    hull.push_back(filtered[0]);\n    hull.push_back(filtered[1]);\n    hull.push_back(filtered[2]);\n\n    // Process remaining points\n    for(int i = 3; i<filtered.size(); i++){\n        // Remove points that make a right turn\n        // or are collinear\n        while(hull.size() >= 2 && orientation(hull[hull.size() - 2], hull[hull.size() - 1],filtered[i]) <= 0){\n            hull.pop_back();\n        }\n        // Add current point\n        hull.push_back(filtered[i]);\n    }\n\n    cout << \"Convex Hull Points:\" << endl;\n\n    for(Point P : hull){\n        cout << \"(\"<< P.x << \", \"<< P.y << \")\" << endl;\n    }\n\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Divide and Conquer/graham_scan.cpp",
+    "quick-hull": "#include<iostream>\n#include<algorithm>\n#include<vector>\nusing namespace std;\n\nstruct Point{\n    int x;\n    int y;\n};\n\nint side(Point A,Point B,Point P){\n    return (B.x - A.x) * (P.y - A.y) - (B.y - A.y) * (P.x - A.x);\n}\n\nint distanceFromLine(Point A,Point B,Point P){\n    return abs(side(A,B,P));\n}\n\nvoid findHull(vector<Point> points,Point A,Point B){\n    if(points.empty()){\n        return;\n    }\n    int farthest = 0;\n    for(int i = 1; i<points.size(); i++){\n        if(distanceFromLine(A,B,points[i]) > distanceFromLine(A,B,points[farthest])){\n            farthest = i;\n        }\n    }\n    Point C = points[farthest];\n    cout << \"( \" << C.x << \", \" << C.y << \" )\" << endl;\n\n    vector<Point> set1;\n    vector<Point> set2;\n    for(Point P : points){\n        if(P.x == C.x && P.y == C.y){\n            continue;\n        }\n        if(side(A,C,P) > 0){\n            set1.push_back(P);\n        }\n        else if(side(C,B,P) > 0){\n            set2.push_back(P);\n        }\n    }\n    findHull(set1,A,C);\n    findHull(set2,C,B);\n}\n\nvoid quickHull(vector<Point> points){\n    int n = points.size();\n    if(n < 3){\n        cout << \"At least 3 points required.\" << endl;\n        return;\n    }\n    Point left = points[0];\n    Point right = points[0];\n    for(Point P : points){\n        if(P.x < left.x){\n            left = P;\n        }\n        if(P.x > right.x){\n            right = P;\n        }\n    }\n    vector<Point> upper;\n    vector<Point> lower;\n    for(Point P : points){\n        int value = side(left,right,P);\n        if(value > 0){\n            upper.push_back(P);\n        }\n        else if(value < 0){\n            lower.push_back(P);\n        }\n    }\n    cout << \"Convex Hull Points: \" << endl;\n    cout << \"( \" << left.x << \", \" << left.y << \" )\" << endl;\n    cout << \"( \" << right.x << \", \" << right.y << \" )\" << endl;\n    findHull(upper,left,right);\n    findHull(lower,right,left);\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Divide and Conquer/quick_hull.cpp",
+    "strassen-matrix": "#include<iostream>\n#include<vector>\nusing namespace std;\n\nvector<vector<long long>> addMatrix(vector<vector<long long>> a, vector<vector<long long>> b){\n    int n = a.size();\n    vector<vector<long long>> c(n, vector<long long>(n, 0));\n    for(int i = 0; i < n; i++){\n        for(int j = 0; j < n; j++){\n            c[i][j] = a[i][j] + b[i][j];\n        }\n    }\n    return c;\n}\n\nvector<vector<long long>> subMatrix(vector<vector<long long>> a, vector<vector<long long>> b){\n    int n = a.size();\n    vector<vector<long long>> c(n, vector<long long>(n, 0));\n    for(int i = 0; i < n; i++){\n        for(int j = 0; j < n; j++){\n            c[i][j] = a[i][j] - b[i][j];\n        }\n    }\n    return c;\n}\n\nvector<vector<long long>> matrixMultiplicationStrassen(vector<vector<long long>> a, vector<vector<long long>> b){\n    int n = a.size();\n    if(n == 1){\n        return {{(long long)a[0][0] * b[0][0]}};\n    }\n\n    int k = n / 2;\n    vector<vector<long long>> a11(k, vector<long long>(k)), a12(k, vector<long long>(k)),\n                              a21(k, vector<long long>(k)), a22(k, vector<long long>(k));\n    vector<vector<long long>> b11(k, vector<long long>(k)), b12(k, vector<long long>(k)),\n                              b21(k, vector<long long>(k)), b22(k, vector<long long>(k));\n\n    for(int i = 0; i < k; i++){\n        for(int j = 0; j < k; j++){\n            a11[i][j] = a[i][j];\n            a12[i][j] = a[i][j + k];\n            a21[i][j] = a[i + k][j];\n            a22[i][j] = a[i + k][j + k];\n\n            b11[i][j] = b[i][j];\n            b12[i][j] = b[i][j + k];\n            b21[i][j] = b[i + k][j];\n            b22[i][j] = b[i + k][j + k];\n        }\n    }\n\n    vector<vector<long long>> m1 = matrixMultiplicationStrassen(addMatrix(a11, a22), addMatrix(b11, b22));\n    vector<vector<long long>> m2 = matrixMultiplicationStrassen(addMatrix(a21, a22), b11);\n    vector<vector<long long>> m3 = matrixMultiplicationStrassen(a11, subMatrix(b12, b22));\n    vector<vector<long long>> m4 = matrixMultiplicationStrassen(a22, subMatrix(b21, b11));\n    vector<vector<long long>> m5 = matrixMultiplicationStrassen(addMatrix(a11, a12), b22);\n    vector<vector<long long>> m6 = matrixMultiplicationStrassen(subMatrix(a21, a11), addMatrix(b11, b12));\n    vector<vector<long long>> m7 = matrixMultiplicationStrassen(subMatrix(a12, a22), addMatrix(b21, b22));\n\n    \n    vector<vector<long long>> c11 = addMatrix(subMatrix(addMatrix(m1, m4), m5), m7);\n    vector<vector<long long>> c12 = addMatrix(m3, m5);\n    vector<vector<long long>> c21 = addMatrix(m2, m4);\n    vector<vector<long long>> c22 = addMatrix(subMatrix(addMatrix(m1, m3), m2), m6);\n\n    vector<vector<long long>> c(n, vector<long long>(n, 0));\n    for(int i = 0; i < k; i++){\n        for(int j = 0; j < k; j++){\n            c[i][j] = c11[i][j];\n            c[i][j + k] = c12[i][j];\n            c[i + k][j] = c21[i][j];\n            c[i + k][j + k] = c22[i][j];\n        }\n    }\n\n    return c;\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Matrix Multiplication/strassens_matrix_multiplication.cpp",
+    "disjoint-set": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\n#include<cstring>\nusing namespace std;\n\nint parent[1005];\nint group_size[1005];\n\nint find(int node){   // O(logn)\n    if(parent[node] == -1){\n        return node;\n    }\n    int leader = find(parent[node]);\n    parent[node] = leader;\n    return leader;\n}\n\nvoid dsu_union(int node1,int node2){\n    int leader1 = find(node1);\n    int leader2 = find(node2);\n    if(group_size[leader1] >= group_size[leader2]){\n        parent[leader2] = leader1;\n        group_size[leader1] += group_size[leader2];\n    }\n    else{\n        parent[leader1] = leader2;\n        group_size[leader2] += group_size[leader1];\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Disjoint Set Union/union.cpp",
+    "heap-sort": "#include<iostream>\n#include<algorithm>\n#include<cmath>\n#include<vector>\n#include<string>\nusing namespace std;\n\nvoid insert(vector<int> &v, int val){\n    v.push_back(val);\n    int current_index = v.size() - 1;\n\n    while(current_index != 0){\n        int parent_index = (current_index - 1)/2;\n        if(v[current_index] > v[parent_index])\n            swap(v[current_index],v[parent_index]);\n        else    \n            break;\n        current_index = parent_index;        \n    }\n}\n\nvoid print(vector<int> v){\n    for(int a : v){\n        cout << a << \" \";\n    }\n    cout << endl;\n}\n\nvoid erase(vector<int> &v){\n    v[0] = v.back();\n    v.pop_back();\n    int current_index = 0;\n\n    while(true){\n\n    int left_child_index = 2 * current_index + 1;\n    int right_child_index = 2 * current_index + 2;\n\n    int left_value = INT_MIN;\n    int right_value = INT_MIN;\n\n    if(left_child_index < v.size()){\n        left_value = v[left_child_index];\n    }\n    if(right_child_index < v.size()){\n        right_value = v[right_child_index];\n    }\n\n    if(left_value >= right_value && left_value > v[current_index]){\n        swap(v[left_child_index],v[current_index]);\n        current_index = left_child_index;\n    }\n    else if(right_value > left_value && right_value > v[current_index]){\n        swap(v[right_child_index],v[current_index]);\n        current_index = right_child_index;\n    }\n    else{\n        break;\n    }\n    }\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Heap/delete_in_max_heap.cpp",
+    "pre-order-traversal": "#include<iostream>\n#include<vector>\nusing namespace std;\n\nclass Node{\npublic:\n    int data;\n    Node* left;\n    Node* right;\n\n    Node(int data){\n        this->data = data;\n        this->left = NULL;\n        this->right = NULL;\n    }\n};\n\nvoid pre_order(Node* root){\n    if(root == NULL){\n        return;\n    }\n    cout << root->data << \" \";\n    pre_order(root->left);\n    pre_order(root->right);\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Lab Work/preorder.cpp",
+    "in-order-traversal": "#include<iostream>\n#include<vector>\nusing namespace std;\n\nclass Node{\npublic:\n    int data;\n    Node* left;\n    Node* right;\n\n    Node(int data){\n        this->data = data;\n        this->left = NULL;\n        this->right = NULL;\n    }\n};\n\nvoid in_order(Node* root){\n    if(root == NULL){\n        return;\n    }\n    in_order(root->left);\n    cout << root->data << \" \";\n    in_order(root->right);\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Lab Work/in_order.cpp",
+    "post-order-traversal": "#include<iostream>\n#include<vector>\nusing namespace std;\n\nclass Node{\npublic:\n    int data;\n    Node* left;\n    Node* right;\n\n    Node(int data){\n        this->data = data;\n        this->left = NULL;\n        this->right = NULL;\n    }\n};\n\nvoid post_order(Node* root){\n    if(root == NULL){\n        return;\n    }\n    post_order(root->left);\n    post_order(root->right);\n    cout << root->data << \" \";\n}\n\n// Source: mihrub/Data-Structures-and-Algorithms/Lab Work/post_order.cpp"
+}
+
+_DSA_LINE_MAPS = {
+    "linear-search": {
+        "3": 10,
+        "6": 10,
+        "7": 8,
+        "8": 8,
+        "13": 9,
+        "14": 10,
+        "15": 11
+    },
+    "binary-search": {
+        "3": 15,
+        "6": 15,
+        "7": 8,
+        "8": 8,
+        "13": 9,
+        "14": 8,
+        "15": 12,
+        "16": 13,
+        "17": 15,
+        "18": 16
+    },
+    "lcs": {
+        "3": 17,
+        "4": 15,
+        "5": 15,
+        "6": 15,
+        "7": 15,
+        "8": 21,
+        "9": 21,
+        "10": 21,
+        "11": 21,
+        "12": 21,
+        "14": 21
+    },
+    "0-1-knapsack": {
+        "3": 13,
+        "4": 8,
+        "5": 8,
+        "6": 8,
+        "7": 9,
+        "8": 10,
+        "9": 10,
+        "10": 11,
+        "11": 13,
+        "12": 14,
+        "14": 12
+    },
+    "kruskal": {
+        "3": 17,
+        "4": 17,
+        "5": 17,
+        "6": 16,
+        "8": 13,
+        "9": 16,
+        "10": 17,
+        "11": 20,
+        "12": 18,
+        "14": 16,
+        "15": 16,
+        "16": 16,
+        "17": 13,
+        "19": 16,
+        "20": 16,
+        "21": 16,
+        "22": 16,
+        "23": 16,
+        "25": 16,
+        "26": 16,
+        "27": 16,
+        "28": 16,
+        "29": 17,
+        "30": 16,
+        "31": 16
+    },
+    "prim": {
+        "3": 19,
+        "4": 19,
+        "5": 19,
+        "6": 8,
+        "8": 8,
+        "9": 8,
+        "11": 16,
+        "12": 8,
+        "13": 8,
+        "14": 25,
+        "15": 25,
+        "16": 26,
+        "17": 8,
+        "18": 17,
+        "19": 25,
+        "21": 19,
+        "22": 8,
+        "23": 8
+    },
+    "dijkstra": {
+        "3": 26,
+        "4": 26,
+        "5": 26,
+        "6": 13,
+        "8": 13,
+        "9": 15,
+        "10": 13,
+        "11": 13,
+        "12": 13,
+        "14": 17,
+        "15": 13,
+        "16": 13,
+        "17": 13,
+        "18": 26,
+        "19": 13,
+        "20": 13,
+        "22": 26,
+        "24": 13,
+        "25": 26,
+        "26": 13,
+        "28": 13,
+        "29": 26,
+        "30": 13,
+        "31": 13
+    },
+    "bubble-sort": {
+        "3": 8,
+        "4": 9,
+        "5": 10,
+        "6": 11,
+        "7": 12
+    },
+    "counting-sort": {
+        "3": 8,
+        "4": 11,
+        "5": 28,
+        "6": 8,
+        "7": 11,
+        "9": 13,
+        "10": 13,
+        "11": 11,
+        "13": 17,
+        "14": 17,
+        "16": 11,
+        "17": 17,
+        "18": 13,
+        "19": 11,
+        "20": 11,
+        "22": 13,
+        "23": 13
+    },
+    "radix-sort": {
+        "3": 8,
+        "4": 13,
+        "5": 11,
+        "7": 13,
+        "8": 14,
+        "9": 11,
+        "11": 17,
+        "12": 18,
+        "14": 21,
+        "15": 13,
+        "16": 14,
+        "17": 14,
+        "18": 11,
+        "19": 17,
+        "21": 13,
+        "22": 14,
+        "25": 8,
+        "26": 8,
+        "27": 8,
+        "28": 8,
+        "29": 34,
+        "30": 34,
+        "31": 34,
+        "32": 14
+    },
+    "n-queens": {
+        "3": 28,
+        "4": 23,
+        "5": 12,
+        "6": 22,
+        "7": 23,
+        "8": 12,
+        "9": 28,
+        "10": 23,
+        "11": 12,
+        "12": 12,
+        "15": 37,
+        "16": 12,
+        "17": 10,
+        "18": 42,
+        "19": 44,
+        "20": 42,
+        "21": 12,
+        "22": 8,
+        "23": 12,
+        "26": 11,
+        "27": 37,
+        "28": 10,
+        "29": 36
+    },
+    "fractional-knapsack": {
+        "3": 18,
+        "4": 6,
+        "5": 6,
+        "6": 6,
+        "7": 13,
+        "9": 12,
+        "10": 15,
+        "11": 12,
+        "13": 13,
+        "15": 7,
+        "16": 7,
+        "18": 15,
+        "19": 23,
+        "20": 18,
+        "21": 17,
+        "22": 16,
+        "23": 7,
+        "25": 17,
+        "26": 16,
+        "27": 6,
+        "28": 7,
+        "29": 24
+    },
+    "huffman": {
+        "5": 29,
+        "6": 23,
+        "7": 14,
+        "9": 14,
+        "10": 42,
+        "12": 42,
+        "13": 42,
+        "15": 40,
+        "16": 45,
+        "17": 12,
+        "18": 13,
+        "20": 50,
+        "21": 14,
+        "22": 37,
+        "24": 50,
+        "26": 14
+    },
+    "bellman-ford": {
+        "3": 28,
+        "4": 28,
+        "5": 28,
+        "6": 11,
+        "8": 23,
+        "9": 23,
+        "10": 11,
+        "11": 11,
+        "13": 23,
+        "14": 23,
+        "15": 23,
+        "16": 28,
+        "17": 11,
+        "18": 11,
+        "20": 23,
+        "21": 23,
+        "22": 28,
+        "25": 23,
+        "26": 28,
+        "27": 11
+    },
+    "floyd-warshall": {
+        "3": 11,
+        "4": 11,
+        "5": 8,
+        "6": 8,
+        "8": 9,
+        "10": 10,
+        "11": 10,
+        "13": 10,
+        "14": 10,
+        "15": 9,
+        "16": 14,
+        "17": 18,
+        "19": 9,
+        "20": 10,
+        "21": 14,
+        "22": 11,
+        "23": 11,
+        "24": 18
+    },
+    "quick-sort": {
+        "3": 10,
+        "4": 9,
+        "5": 11,
+        "6": 12,
+        "7": 9,
+        "8": 14,
+        "9": 14,
+        "10": 19,
+        "13": 8,
+        "14": 12,
+        "15": 14,
+        "16": 27,
+        "17": 27,
+        "19": 27
+    },
+    "merge-sort": {
+        "3": 11,
+        "4": 8,
+        "5": 26,
+        "6": 26,
+        "7": 26,
+        "8": 13,
+        "9": 26,
+        "10": 11,
+        "11": 10,
+        "12": 11,
+        "13": 8,
+        "14": 12,
+        "15": 13,
+        "16": 13,
+        "17": 10,
+        "19": 13,
+        "20": 11,
+        "21": 11,
+        "22": 12,
+        "23": 13,
+        "24": 10,
+        "25": 11,
+        "26": 12,
+        "27": 13,
+        "28": 11,
+        "29": 11,
+        "32": 8,
+        "33": 13,
+        "34": 35,
+        "35": 8,
+        "36": 37,
+        "37": 8,
+        "39": 37
+    },
+    "insertion-sort": {
+        "2": 19,
+        "3": 19,
+        "4": 16,
+        "5": 10,
+        "6": 16,
+        "7": 18,
+        "8": 18,
+        "9": 18,
+        "10": 18
+    },
+    "selection-sort": {
+        "2": 16,
+        "3": 16,
+        "4": 9,
+        "5": 9,
+        "6": 11,
+        "7": 12,
+        "8": 11,
+        "9": 16
+    },
+    "bfs": {
+        "2": 26,
+        "3": 26,
+        "4": 26,
+        "5": 14,
+        "6": 16,
+        "7": 13,
+        "9": 20,
+        "10": 16,
+        "11": 13,
+        "12": 25,
+        "13": 26,
+        "14": 14,
+        "15": 16
+    },
+    "dfs": {
+        "2": 16,
+        "3": 16,
+        "4": 16,
+        "5": 10,
+        "6": 12,
+        "8": 12,
+        "9": 10,
+        "10": 12,
+        "11": 15,
+        "12": 16,
+        "13": 12,
+        "15": 12
+    },
+    "pre-order-traversal": {
+        "2": 19,
+        "3": 19,
+        "9": 19,
+        "10": 11,
+        "11": 11,
+        "13": 11,
+        "14": 11,
+        "15": 11,
+        "16": 11,
+        "17": 19,
+        "18": 11,
+        "20": 11
+    },
+    "in-order-traversal": {
+        "2": 19,
+        "3": 19,
+        "9": 19,
+        "10": 11,
+        "11": 11,
+        "13": 11,
+        "14": 11,
+        "15": 19,
+        "16": 19,
+        "18": 11,
+        "19": 11,
+        "20": 19,
+        "21": 11,
+        "23": 11,
+        "25": 11,
+        "26": 11,
+        "27": 19,
+        "28": 11,
+        "30": 11
+    },
+    "post-order-traversal": {
+        "2": 19,
+        "3": 19,
+        "9": 19,
+        "10": 11,
+        "11": 11,
+        "13": 11,
+        "14": 11,
+        "15": 11,
+        "16": 19,
+        "17": 11,
+        "18": 11,
+        "20": 11
+    },
+    "heap-sort": {
+        "2": 15,
+        "3": 53,
+        "4": 14,
+        "5": 8,
+        "6": 13,
+        "7": 13,
+        "8": 14,
+        "9": 8,
+        "10": 14,
+        "11": 8,
+        "12": 14,
+        "13": 15,
+        "14": 14,
+        "16": 8,
+        "17": 23,
+        "18": 14,
+        "19": 23,
+        "20": 15,
+        "21": 14
+    },
+    "longest-increasing-subsequence": {
+        "2": 24,
+        "3": 24,
+        "4": 19,
+        "5": 15,
+        "6": 20,
+        "7": 22,
+        "8": 23,
+        "9": 24,
+        "10": 24,
+        "11": 30
+    },
+    "subset-sum": {
+        "2": 12,
+        "3": 21,
+        "4": 13,
+        "5": 8,
+        "6": 22,
+        "7": 22,
+        "8": 12,
+        "9": 22,
+        "10": 22,
+        "11": 21,
+        "12": 22,
+        "14": 22,
+        "15": 14
+    },
+    "disjoint-set": {
+        "2": 13,
+        "3": 12,
+        "4": 9,
+        "5": 12,
+        "6": 12,
+        "7": 13,
+        "8": 12,
+        "9": 14,
+        "10": 12,
+        "11": 12,
+        "12": 12,
+        "13": 13,
+        "14": 13,
+        "16": 13,
+        "17": 12,
+        "19": 12,
+        "20": 13,
+        "21": 13,
+        "22": 12,
+        "23": 13,
+        "24": 13,
+        "25": 13,
+        "30": 14
+    },
+    "graph-coloring": {
+        "2": 10,
+        "3": 19,
+        "4": 4,
+        "5": 8,
+        "6": 8,
+        "7": 9,
+        "8": 9,
+        "10": 8,
+        "11": 9,
+        "12": 10,
+        "13": 10,
+        "14": 10,
+        "16": 8,
+        "17": 10,
+        "18": 8,
+        "19": 16,
+        "20": 10,
+        "21": 10,
+        "22": 9,
+        "23": 19,
+        "24": 10,
+        "29": 9,
+        "30": 10
+    },
+    "graham-scan": {
+        "4": 57,
+        "5": 57,
+        "6": 46,
+        "8": 16,
+        "9": 19,
+        "10": 18,
+        "11": 19,
+        "13": 16,
+        "14": 19,
+        "16": 16,
+        "17": 19,
+        "19": 57,
+        "20": 57,
+        "22": 47,
+        "23": 51,
+        "24": 87,
+        "25": 47,
+        "26": 47,
+        "27": 19
+    },
+    "bucket-sort": {
+        "2": 20,
+        "3": 20,
+        "4": 20,
+        "5": 8,
+        "6": 8,
+        "7": 21,
+        "8": 17,
+        "9": 17,
+        "10": 8,
+        "11": 21,
+        "12": 8,
+        "13": 8,
+        "14": 17,
+        "15": 30,
+        "16": 8,
+        "17": 8,
+        "18": 8
+    },
+    "min-max-finding": {
+        "2": 12,
+        "3": 17,
+        "4": 9,
+        "5": 12,
+        "6": 14,
+        "7": 17,
+        "8": 18,
+        "9": 9,
+        "11": 9,
+        "12": 29,
+        "13": 29,
+        "14": 32,
+        "15": 14,
+        "16": 18,
+        "17": 14
+    },
+    "strassen-matrix": {
+        "2": 29,
+        "3": 29,
+        "4": 5,
+        "5": 10,
+        "6": 7,
+        "7": 5,
+        "8": 5,
+        "9": 7,
+        "10": 5,
+        "11": 5,
+        "12": 5,
+        "13": 10,
+        "14": 62,
+        "15": 63,
+        "16": 64,
+        "17": 65,
+        "18": 62,
+        "19": 13
+    },
+    "quick-hull": {
+        "2": 20,
+        "3": 24,
+        "4": 51,
+        "5": 11,
+        "6": 11,
+        "7": 12,
+        "8": 15,
+        "9": 16,
+        "10": 19,
+        "11": 20,
+        "12": 23,
+        "13": 24,
+        "14": 25,
+        "16": 29,
+        "17": 35,
+        "18": 32,
+        "19": 34,
+        "20": 38,
+        "21": 38,
+        "22": 41,
+        "23": 45,
+        "24": 46,
+        "25": 55,
+        "26": 56,
+        "27": 58,
+        "28": 61,
+        "29": 65,
+        "30": 34,
+        "31": 68,
+        "32": 38,
+        "33": 38,
+        "34": 79,
+        "35": 80,
+        "36": 12
+    },
+    "job-sequencing": {
+        "2": 21,
+        "3": 21,
+        "4": 17,
+        "5": 20,
+        "6": 18,
+        "7": 19,
+        "8": 20,
+        "9": 8,
+        "10": 20,
+        "11": 21,
+        "12": 18,
+        "13": 9,
+        "14": 23,
+        "15": 13
+    },
+    "unbounded-knapsack": {
+        "2": 13,
+        "3": 11,
+        "4": 11,
+        "5": 8,
+        "6": 8,
+        "7": 16,
+        "8": 16,
+        "9": 11,
+        "10": 13,
+        "11": 23,
+        "12": 17
+    },
+    "matrix-chain-multiplication": {
+        "2": 11,
+        "3": 46,
+        "4": 46,
+        "5": 46,
+        "6": 46,
+        "7": 48,
+        "8": 12,
+        "9": 12,
+        "10": 15,
+        "11": 12,
+        "12": 12,
+        "13": 12,
+        "14": 12
+    },
+    "rat-in-a-maze": {
+        "2": 10,
+        "3": 10,
+        "4": 9,
+        "5": 10,
+        "6": 8,
+        "7": 11,
+        "8": 8,
+        "9": 13,
+        "10": 13,
+        "11": 11,
+        "12": 10,
+        "13": 13,
+        "14": 13,
+        "15": 13,
+        "16": 13,
+        "19": 11,
+        "20": 10,
+        "21": 11
+    }
+}
+
+for _algo in ALGORITHMS:
+    _aid = _algo.get("id")
+    if _aid in _DSA_CLEAN_CPP:
+        _algo["cpp_code"] = _DSA_CLEAN_CPP[_aid]
+        # Convert string line number keys to integer keys for tracer compatibility
+        _algo["line_map"] = {int(k): v for k, v in _DSA_LINE_MAPS[_aid].items()}
 

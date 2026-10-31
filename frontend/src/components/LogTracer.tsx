@@ -22,6 +22,8 @@ interface LogTracerProps {
   pseudoLineMap?: Record<string, number>
   cppCode?: string
   pseudocode?: string
+  pythonCode?: string
+  activeLineNo?: number
   onOpenCustomInput?: () => void
 }
 
@@ -35,6 +37,8 @@ export default function LogTracer({
   pseudoLineMap = {},
   cppCode = '',
   pseudocode = '',
+  pythonCode = '',
+  activeLineNo,
   onOpenCustomInput
 }: LogTracerProps) {
   const [isCollapsed, setIsCollapsed] = useState(false)
@@ -53,6 +57,7 @@ export default function LogTracer({
 
   const cppLines = cppCode ? cppCode.split('\n') : []
   const pseudoLines = pseudocode ? pseudocode.split('\n') : []
+  const pyLines = pythonCode ? pythonCode.split('\n') : []
 
   // Extract locals for current and previous step
   const currentLocals = currentStep?.call_stack?.length
@@ -91,62 +96,56 @@ export default function LogTracer({
 
   const formatVarVal = (val: any): string => {
     if (val === undefined || val === null) return '—'
+    if (typeof val === 'boolean') return val ? 'True' : 'False'
+    if (typeof val === 'number') return String(val)
+    if (typeof val === 'string') return `"${val}"`
     if (Array.isArray(val)) {
       if (val.length > 8) {
         return `[${val.slice(0, 7).join(',')},..]`
       }
       return JSON.stringify(val)
     }
-    if (typeof val === 'string') return `"${val}"`
+    if (typeof val === 'object') {
+      const entries = Object.entries(val)
+      if (entries.length <= 3) {
+        return `{${entries.map(([k, v]) => `${k}:${formatVarVal(v)}`).join(',')}}`
+      }
+      return `{..} (${entries.length})`
+    }
     return String(val)
   }
 
   // Format active line text and label
   const formatStepDetails = (s: TraceStep | null) => {
-    if (!s) return { desc: 'Ready', lineLabel: null }
+    if (!s) return { desc: 'Ready', lineLabel: null, rawCode: 'Ready' }
 
     let lineLabel: string | null = null
     let desc = s.description
+    let rawCode = ''
 
-    if (s.line_no) {
+    const mappedNo = activeLineNo ?? (s.line_no ? (
+      activeLang === 'cpp' ? (lineMap[String(s.line_no)] || s.line_no) :
+      activeLang === 'pseudocode' ? (pseudoLineMap[String(s.line_no)] || s.line_no) : s.line_no
+    ) : undefined)
+
+    if (mappedNo) {
       if (activeLang === 'cpp') {
-        const mappedCppLine = lineMap[String(s.line_no)]
-        const isPythonSetupLine = desc.includes('isinstance(') || desc.includes('params.get(') || desc.includes('def execute')
-
-        if (isPythonSetupLine) {
-          let fnDefLineIdx = cppLines.findIndex(l => l.includes('execute(') || l.includes('void ') || l.includes('int '))
-          const cppLine = fnDefLineIdx >= 0 ? fnDefLineIdx + 1 : 6
-          lineLabel = `C++ L${cppLine}`
-          const cppText = cppLines[cppLine - 1] ? cppLines[cppLine - 1].trim() : 'void execute()'
-          desc = `L${cppLine}: ${cppText}`
-        } else if (mappedCppLine) {
-          lineLabel = `C++ L${mappedCppLine}`
-          const isRawLineTrace = desc.startsWith(`L${s.line_no}`) || desc.includes('[execute]')
-          if (isRawLineTrace && cppLines[mappedCppLine - 1]) {
-            const cppText = cppLines[mappedCppLine - 1].trim()
-            if (cppText) {
-              desc = `L${mappedCppLine}: ${cppText}`
-            }
-          }
-        } else {
-          lineLabel = `L${s.line_no}`
-        }
+        lineLabel = `C++ L${mappedNo}`
+        rawCode = cppLines[mappedNo - 1]?.trim() || ''
       } else if (activeLang === 'pseudocode') {
-        const pseudoLine = pseudoLineMap[String(s.line_no)] || s.line_no
-        lineLabel = `Pseudo L${pseudoLine}`
-        const isRawLineTrace = desc.startsWith(`L${s.line_no}`) || desc.includes('[execute]')
-        if (isRawLineTrace && pseudoLines[pseudoLine - 1]) {
-          const pseudoText = pseudoLines[pseudoLine - 1].trim()
-          if (pseudoText) {
-            desc = `L${pseudoLine}: ${pseudoText}`
-          }
-        }
+        lineLabel = `Pseudo L${mappedNo}`
+        rawCode = pseudoLines[mappedNo - 1]?.trim() || ''
       } else {
-        lineLabel = `Py L${s.line_no}`
+        lineLabel = `Py L${mappedNo}`
+        rawCode = pyLines[mappedNo - 1]?.trim() || ''
       }
     }
 
-    return { desc, lineLabel }
+    if (!rawCode) {
+      rawCode = desc.startsWith(`L${s.line_no}`) ? desc : `L${s.line_no}: ${desc}`
+    }
+
+    return { desc, lineLabel, rawCode }
   }
 
   const currentDetails = formatStepDetails(currentStep)
@@ -210,7 +209,7 @@ export default function LogTracer({
                 {/* Code / Action Description Box */}
                 <div className="bg-black/60 px-1.5 py-0.5 rounded border border-amber-500/20 font-mono text-[10px] text-amber-200 leading-tight shrink-0 whitespace-normal break-words">
                   <span className="text-amber-400 font-bold mr-1 font-mono">&gt;</span>
-                  <span>{currentDetails.desc}</span>
+                  <span>{currentDetails.rawCode}</span>
                 </div>
 
                 {/* Notebook Explanation Note */}
