@@ -32,8 +32,19 @@ def test_complexity_endpoint():
     assert "data" in data
     assert len(data["data"]) > 0
 
-def test_tutor_status():
-    response = client.get("/api/tutor/status")
+def test_ai_tutor_endpoints_are_gone():
+    # Removed before launch: they spent the server's Gemini key for any caller.
+    assert client.get("/api/tutor/status").status_code == 404
+    assert client.post("/api/tutor/chat", json={"algorithm_id": "bubble-sort", "message": "hi"}).status_code == 404
+
+
+def test_oversized_custom_input_is_refused():
+    response = client.post("/api/trace", json={"algorithm_id": "bubble-sort", "input_data": list(range(10000))})
     assert response.status_code == 200
-    data = response.json()
-    assert "has_env_key" in data
+    assert "too large" in response.json()["error"]
+
+
+def test_cors_allows_reads_without_credentials():
+    response = client.options("/api/algorithms", headers={"Origin": "https://example.com", "Access-Control-Request-Method": "GET"})
+    assert response.headers.get("access-control-allow-origin") == "*"
+    assert "access-control-allow-credentials" not in response.headers

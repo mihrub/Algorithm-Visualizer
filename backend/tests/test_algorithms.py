@@ -140,8 +140,10 @@ def test_algorithm_execution(algo):
     code_str = algo.get("code") or algo.get("python_code", "")
     assert len(code_str) > 0, f"Algorithm {algo_id} has empty code"
     
-    inp = get_sample_input(algo_id, algo.get("category", ""))
-    tracer = Tracer(code_str, inp)
+    # Entries that carry their own input and view (the data-structure set)
+    # run exactly as the API runs them.
+    inp = algo["default_input"] if "default_input" in algo else get_sample_input(algo_id, algo.get("category", ""))
+    tracer = Tracer(code_str, inp, view=algo.get("view"), narration=algo.get("narration"))
     steps = tracer.run()
     assert isinstance(steps, list), f"Steps for {algo_id} should be a list"
     assert len(steps) > 0, f"Tracing {algo_id} produced no steps"
