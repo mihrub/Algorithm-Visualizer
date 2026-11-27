@@ -7,33 +7,26 @@
 ## 🏗️ High-Level System Architecture
 
 ```
-                                 ┌──────────────────────────────────────────────┐
-                                 │              React Frontend                  │
-                                 │           (Vite + Tailwind CSS)              │
-                                 └──────────────────────┬───────────────────────┘
-                                                        │
-                                    REST API HTTP Requests (fetch / axios)
-                                                        │
-                                                        ▼
-                                 ┌──────────────────────────────────────────────┐
-                                 │             FastAPI Backend                  │
-                                 │           (Python 3.11+ Uvicorn)             │
-                                 └──────────────────────┬───────────────────────┘
-                                                        │
-                                                        ▼
-                     ┌──────────────────────────────────┴──────────────────────────────────┐
-                     │                                                                     │
-                     ▼                                                                     ▼
-     ┌──────────────────────────────┐                                      ┌──────────────────────────────┐
-     │    Tracer Execution Engine   │                                      │     Gemini AI Client         │
-     │      (sys.settrace AST)      │                                      │      (google.genai SDK)      │
-     └───────────────┬──────────────┘                                      └──────────────┬───────────────┘
-                     │                                                                    │
-                     ▼                                                                    ▼
-     ┌──────────────────────────────┐                                      ┌──────────────────────────────┐
-     │ 65 Algorithm Registry        │                                      │ AI Key Ideas & Notes         │
-     │ (Python, C++, Pseudocode)    │                                      │ Contextual Chat Responses    │
-     └──────────────────────────────┘                                      └──────────────────────────────┘
+        ┌──────────────────────────────┐
+        │        React Frontend        │
+        │    (Vite + Tailwind CSS)     │
+        └──────────────┬───────────────┘
+                       │  REST (fetch): /api/algorithms, /api/trace, /api/complexity
+                       ▼
+        ┌──────────────────────────────┐
+        │        FastAPI Backend       │
+        │    (Python 3.12+, Uvicorn)   │
+        └──────────────┬───────────────┘
+                       ▼
+        ┌──────────────────────────────┐
+        │    Tracer Execution Engine   │
+        │      (sys.settrace AST)      │
+        └──────────────┬───────────────┘
+                       ▼
+        ┌──────────────────────────────┐
+        │    211 Algorithm Registry    │
+        │   (Python, C++, Pseudocode)  │
+        └──────────────────────────────┘
 ```
 
 ---
@@ -104,11 +97,9 @@ The visualization canvas dynamically picks a renderer based on `step.data_type`:
 
 ## 🧩 Key API Endpoints (`backend/app/main.py`)
 
-- `GET /api/algorithms`: Returns listing of all 65 registered algorithms with metadata.
+- `GET /api/algorithms`: Returns listing of all 211 registered algorithms with metadata.
 - `POST /api/trace`: Traces algorithm code execution against `input_data` and returns step trajectory JSON.
 - `GET /api/complexity/{algorithm_id}`: Runs empirical input scaling benchmark and computes Big-O theoretical curves.
-- `POST /api/tutor/chat`: Context-aware Gemini AI tutoring chat endpoint.
-- `GET /api/tutor/notes/{algorithm_id}`: Generates AI Key Ideas cheat sheet notes.
 
 ---
 
