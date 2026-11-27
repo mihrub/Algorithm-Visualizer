@@ -1,0 +1,2 @@
+# Backend dependencies, so `pip install -r requirements.txt` also works from the project root.
+-r backend/requirements.txt

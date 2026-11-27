@@ -1,21 +1,28 @@
-from fastapi import FastAPI, Header
+import json
+
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import List, Dict, Any, Optional
+from typing import Any
 
 app = FastAPI(title="Algorithm Visualizer API")
 
 # Configure CORS for local development & production deployments
 app.add_middleware(
     CORSMiddleware,
+    # A public, read-only API: no cookies or auth, so no credentials across origins.
     allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 from app.registry.algorithms import ALGORITHMS
 from app.tracer.engine import Tracer
+
+# Custom inputs are traced step by step; a page of numbers is plenty to watch.
+MAX_INPUT_CHARS = 20000
+
 
 class TraceRequest(BaseModel):
     algorithm_id: str
@@ -42,7 +49,9 @@ def get_algorithms():
             "category": a["category"],
             "time_complexity": a.get("time_complexity") or a.get("timeComplexity", "O(N)"),
             "space_complexity": a.get("space_complexity") or a.get("spaceComplexity", "O(1)"),
-            "algorithm_desc": get_desc(a)
+            "algorithm_desc": get_desc(a),
+            **({"default_input": a["default_input"]} if "default_input" in a else {}),
+            **({"source": a["source"]} if "source" in a else {}),
         }
         for a in ALGORITHMS
     ]
@@ -55,12 +64,14 @@ def trace_algorithm(req: TraceRequest):
 
     code_str = algo_def.get("code") or algo_def.get("python_code", "")
     input_data = req.input_data
+    if len(json.dumps(input_data, default=str)) > MAX_INPUT_CHARS:
+        return {"error": f"That input is too large to trace step by step (keep it under {MAX_INPUT_CHARS:,} characters).", "steps": []}
 
     # Auto-wrap input_data if algorithm expects a dict with 'arr' but received a raw list
     if isinstance(input_data, list) and ("params.get(" in code_str or "params.get(" in code_str.replace(" ", "")):
         input_data = {"arr": input_data}
 
-    tracer = Tracer(code_str, input_data)
+    tracer = Tracer(code_str, input_data, view=algo_def.get("view"), narration=algo_def.get("narration"))
     try:
         steps = tracer.run()
     except Exception as e:
@@ -115,12 +126,19 @@ def get_complexity(algorithm_id: str):
         # real time scales closer to O(n^4) than O(n^2). Floyd-Warshall
         # (O(n^3) natively) was the tightest: size=20 alone took 10s.
         sizes = [5, 8, 12, 16]
-        
+    # Entries with their own input generator (the data-structure set) say
+    # exactly how an input of size n looks, and which sizes stay traceable.
+    bench = algo_def.get("bench")
+    if callable(bench):
+        sizes = algo_def.get("bench_sizes") or [8, 16, 32, 64]
+
     data = []
-    
+
     for size in sizes:
         # Generate worst-case or random case based on algo to ensure clear curve
-        if cat == "Backtracking":
+        if callable(bench):
+            arr = bench(size)
+        elif cat == "Backtracking":
             if algorithm_id == "n-queens":
                 arr = {"board": [[0]*size for _ in range(size)], "n": size}
             elif algorithm_id == "sudoku":
@@ -282,10 +300,17 @@ def get_complexity(algorithm_id: str):
             # matters for line-heavy inputs like Sudoku, where even a modest
             # puzzle can take thousands of trace events before the operation
             # count actually shows growth across sizes.
-            tracer = Tracer(code_str, arr, record_steps=False, max_steps=40000)
+            tracer = Tracer(code_str, arr, record_steps=False, max_steps=40000,
+                            view=algo_def.get("view"), narration=None)
             tracer.run()
             empirical = tracer.comparisons + tracer.swaps
+            if callable(bench) and empirical == 0:
+                # A traversal compares and writes nothing: count executed lines instead.
+                empirical = tracer._line_events
         except Exception:
+            if callable(bench):
+                # Never draw an invented curve for the new entries.
+                return {"error": f"Benchmark failed at n = {size}", "data": []}
             empirical = size * size
         data.append({"size": size, "empirical": empirical})
         
@@ -327,51 +352,3 @@ def get_complexity(algorithm_id: str):
             d["theoretical"] = int(c * d["size"])
             
     return {"data": data}
-
-class ChatRequest(BaseModel):
-    algorithm_id: str
-    message: str
-    api_key: Optional[str] = None
-
-class VerifyKeyRequest(BaseModel):
-    api_key: str
-
-@app.get("/api/tutor/status")
-def tutor_status():
-    from app.ai.gemini_client import get_api_key
-    has_env_key = get_api_key() is not None
-    return {"has_env_key": has_env_key}
-
-@app.post("/api/tutor/verify")
-def verify_tutor_key(req: VerifyKeyRequest):
-    from app.ai.gemini_client import GeminiClient
-    client = GeminiClient()
-    valid, message = client.verify_key(req.api_key)
-    return {"valid": valid, "message": message}
-
-@app.post("/api/tutor/chat")
-def tutor_chat(req: ChatRequest, x_gemini_api_key: Optional[str] = Header(None, alias="X-Gemini-API-Key")):
-    algo_def = next((a for a in ALGORITHMS if a["id"] == req.algorithm_id), None)
-    if not algo_def:
-        return {"error": "Algorithm not found"}
-    
-    key = req.api_key or x_gemini_api_key
-    from app.ai.gemini_client import GeminiClient
-    client = GeminiClient()
-    code_str = algo_def.get("code") or algo_def.get("python_code") or ""
-    response_text = client.chat(algo_def["name"], code_str, req.message, api_key=key)
-    return {"response": response_text}
-
-@app.get("/api/tutor/notes/{algorithm_id}")
-def get_notes(algorithm_id: str, x_gemini_api_key: Optional[str] = Header(None, alias="X-Gemini-API-Key")):
-    algo_def = next((a for a in ALGORITHMS if a["id"] == algorithm_id), None)
-    if not algo_def:
-        return {"error": "Algorithm not found"}
-    
-    from app.ai.gemini_client import GeminiClient
-    client = GeminiClient()
-    code_str = algo_def.get("code") or algo_def.get("python_code") or ""
-    notes = client.draft_notes(algo_def["name"], code_str, api_key=x_gemini_api_key, algo_def=algo_def)
-    return {"notes": notes}
-
-
