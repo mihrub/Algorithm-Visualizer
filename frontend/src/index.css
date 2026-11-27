@@ -1,107 +1,307 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
-
 @import "tailwindcss";
 
-@theme {
-  --color-graphite: #10141A;
-  --color-panel: #1B212B;
-  --color-chalk: #E9EDF1;
-  --color-chalk-muted: rgba(233, 237, 241, 0.6);
-  --color-amber: #E8A23D;
-  --color-coral: #E2604F;
-  --color-teal: #4FB286;
-  --color-amber-dim: rgba(232, 162, 61, 0.12);
-  --color-coral-dim: rgba(226, 96, 79, 0.12);
-  --color-teal-dim: rgba(79, 178, 134, 0.12);
-  --color-token-border: rgba(233, 237, 241, 0.10);
-  --color-token-border-hover: rgba(233, 237, 241, 0.18);
+/* ─── Fonts (self-hosted variable fonts; one file per subset covers every weight) ─── */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-next-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'IBM Plex Sans', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+/* ─── World tokens: the engineering answer booklet ───────────────────────────
+   Light = the paper pad under lecture-hall projectors.
+   Dark  = ink-blue paper for studying at night.
+   Red is the examiner's pen and marks only the live step. */
+:root {
+  color-scheme: light;
+  --paper: #edf3e8;       /* graph-paper ground (stage) */
+  --sheet: #f7f9f4;       /* shell panels */
+  --surface: #ffffff;     /* cells, cards, inputs */
+  --grid: #d6e3cf;
+  --grid-major: #b9cfae;
+  --ink: #18214d;         /* blue-black ballpoint: text and strong rules */
+  --ink-2: #3b4572;       /* secondary text */
+  --pencil: #5c665f;      /* muted text, settled state */
+  --pencil-soft: #9aa49c; /* out-of-range outlines */
+  --rule: #d2dccb;        /* hairlines */
+  --rule-strong: #18214d;
+  --red: #c4122f;         /* examiner's pen: the live step */
+  --red-wash: #fbe7ea;
+  --hl: #f6e05a;          /* highlighter: comparisons */
+  --hl-ink: #18214d;
+  --ok: #157647;          /* resolved, sorted, visited */
+  --ok-wash: #e1f1e7;
+  --blue: #2350c8;        /* second marker: frontier, left half */
+  --blue-wash: #e5ebfa;
+  --orange: #a84d0c;      /* third marker: right half */
+  --orange-wash: #fbeadb;
+  --magenta: #a3246f;     /* extra markers for graph colouring */
+  --teal: #0b6f7a;
+  --focus: #2350c8;
+  --code-bg: #ffffff;
+  --overlay: rgba(24, 33, 77, 0.38);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #111938;
+  --sheet: #151e42;
+  --surface: #1b2550;
+  --grid: #1f2a58;
+  --grid-major: #2b3870;
+  --ink: #e9edf9;
+  --ink-2: #bcc4e2;
+  --pencil: #8f99bf;
+  --pencil-soft: #5a6596;
+  --rule: #2a3567;
+  --rule-strong: #c9d0ec;
+  --red: #ff6f73;
+  --red-wash: rgba(255, 111, 115, 0.16);
+  --hl: #6b5f1c;
+  --hl-ink: #fff6c4;
+  --ok: #63d698;
+  --ok-wash: rgba(99, 214, 152, 0.14);
+  --blue: #93abff;
+  --blue-wash: rgba(147, 171, 255, 0.16);
+  --orange: #ffb070;
+  --orange-wash: rgba(255, 176, 112, 0.15);
+  --magenta: #f58ac7;
+  --teal: #5ccfdb;
+  --focus: #93abff;
+  --code-bg: #182148;
+  --overlay: rgba(5, 8, 22, 0.6);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-surface: var(--surface);
+  --color-grid: var(--grid);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-pencil: var(--pencil);
+  --color-pencil-soft: var(--pencil-soft);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-red: var(--red);
+  --color-red-wash: var(--red-wash);
+  --color-hl: var(--hl);
+  --color-hl-ink: var(--hl-ink);
+  --color-ok: var(--ok);
+  --color-ok-wash: var(--ok-wash);
+  --color-blue: var(--blue);
+  --color-blue-wash: var(--blue-wash);
+  --color-orange: var(--orange);
+  --color-orange-wash: var(--orange-wash);
+
+  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", monospace;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
-  :root {
-    /* AlgoBench Design Tokens */
-    --graphite: #10141A;
-    --panel: #1B212B;
-    --chalk: #E9EDF1;
-    --chalk-muted: rgba(233, 237, 241, 0.6);
-    --signal-amber: #E8A23D;
-    --signal-coral: #E2604F;
-    --signal-teal: #4FB286;
-
-    /* Borders */
-    --border: rgba(233, 237, 241, 0.10);
-    --border-hover: rgba(233, 237, 241, 0.18);
-
-    /* Spacing base = 8px */
-    --sp-1: 4px;
-    --sp-2: 8px;
-    --sp-3: 12px;
-    --sp-4: 16px;
-    --sp-5: 20px;
-    --sp-6: 24px;
-    --sp-8: 32px;
-    --sp-10: 40px;
-    --sp-12: 48px;
-    --sp-16: 64px;
-
-    /* Radius */
-    --radius-sm: 6px;
-    --radius-md: 8px;
-  }
-
-  * {
-    box-sizing: border-box;
-  }
+  html, body, #root { height: 100%; }
 
   body {
-    background-color: var(--graphite);
-    color: var(--chalk);
-    font-family: 'IBM Plex Sans', sans-serif;
+    margin: 0;
+    background: var(--sheet);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    margin: 0;
-    padding: 0;
+    text-rendering: optimizeLegibility;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
+  h1, h2, h3, h4 { text-wrap: balance; }
 
-  /* Selection */
-  ::selection {
-    background: rgba(232, 162, 61, 0.3);
-    color: var(--chalk);
-  }
-}
+  /* Values, indices and counts line up in columns. */
+  .font-mono, code, kbd, pre { font-variant-numeric: tabular-nums slashed-zero; }
 
-@layer utilities {
-  .border-token { border-color: var(--border); }
-  .border-token-hover { border-color: var(--border-hover); }
+  ::selection { background: var(--hl); color: var(--hl-ink); }
 
-  /* Scrollbar */
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 4px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(233, 237, 241, 0.1);
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
     border-radius: 4px;
   }
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(233, 237, 241, 0.2);
+
+  button, [role="tab"], [role="button"], select, label { -webkit-tap-highlight-color: transparent; }
+  button:disabled { cursor: not-allowed; }
+
+  /* Scrollbars carry the pencil, not the browser default. */
+  * { scrollbar-width: thin; scrollbar-color: var(--pencil-soft) transparent; }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb {
+    background: var(--pencil-soft);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-thumb:hover { background-color: var(--pencil); }
+
+  a { text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+}
+
+@layer components {
+  /* Graph paper: 20px minor squares, a heavier rule every 100px. */
+  .graph-paper {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    background-position: -1px -1px;
   }
 
-  /* Tab underline */
-  .tab-active {
-    border-bottom: 2px solid var(--signal-amber);
-    color: var(--chalk);
+  /* Shared control vocabulary */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    height: 34px; padding: 0 0.75rem;
+    border: 1.5px solid var(--rule); border-radius: 6px;
+    background: var(--surface); color: var(--ink);
+    font-weight: 600; font-size: 14px; line-height: 1;
+    white-space: nowrap;
+    transition: border-color 150ms var(--ease-out-quint), background-color 150ms var(--ease-out-quint), transform 160ms var(--ease-out-quint);
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; }
+  .btn[aria-pressed="true"], .btn.is-on { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+  .btn-icon { width: 34px; padding: 0; }
+  .btn-primary { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+  .btn-ghost { background: transparent; border-color: transparent; }
+  /* Hover only where a pointer can hover, so taps on touch screens never leave a stuck state. */
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not(:disabled) { border-color: var(--ink-2); }
+    .btn-primary:hover:not(:disabled) { background: var(--ink-2); border-color: var(--ink-2); }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface); border-color: var(--rule); }
+    .seg > button:not([aria-pressed="true"]):not([aria-selected="true"]):hover { background: var(--surface); }
+    .field:hover { border-color: var(--pencil-soft); }
+  }
+  .seg > button:active { transform: scale(0.97); }
+
+  .seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 6px; overflow: hidden; }
+  .seg > button {
+    height: 31px; padding: 0 0.85rem; font-weight: 700; font-size: 14px; color: var(--ink);
+    transition: background-color 150ms var(--ease-out-quint), color 150ms var(--ease-out-quint);
+  }
+  .seg > button + button { border-left: 1.5px solid var(--ink); }
+  .seg > button[aria-pressed="true"], .seg > button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+
+  .field {
+    width: 100%; height: 36px; padding: 0 0.7rem;
+    border: 1.5px solid var(--rule); border-radius: 6px;
+    background: var(--surface); color: var(--ink);
+    font: inherit; font-size: 14px;
+    transition: border-color 150ms var(--ease-out-quint);
+  }
+  .field::placeholder { color: var(--pencil); }
+  .field:focus { outline: none; border-color: var(--ink); }
+
+  .kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.5rem; height: 1.5rem; padding: 0 0.35rem;
+    border: 1.5px solid var(--rule); border-bottom-width: 2.5px; border-radius: 5px;
+    background: var(--surface); color: var(--ink);
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+  }
+
+  .plate {
+    display: inline-flex; align-items: baseline; gap: 0.4rem;
+    height: 28px; padding: 0 0.55rem; align-items: center;
+    border: 1.5px solid var(--rule); border-radius: 5px; background: var(--surface);
+    font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--ink);
+    white-space: nowrap;
+  }
+  .plate > .plate-k { font-family: var(--font-sans); font-weight: 500; color: var(--pencil); font-size: 12.5px; }
+
+  .label-caps {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--pencil);
+  }
+
+  /* Legend swatch: declared before the cell states so they recolour it. */
+  .swatch { width: 14px; height: 14px; border: 2px solid var(--ink); background: var(--surface); flex-shrink: 0; }
+
+  /* ─── Visualizer cells ─── */
+  .cell {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--ink); background: var(--surface); color: var(--ink);
+    font-family: var(--font-mono); font-weight: 700;
+    transition: background-color 180ms var(--ease-out-quint), border-color 180ms var(--ease-out-quint), color 180ms var(--ease-out-quint), opacity 180ms var(--ease-out-quint);
+  }
+  .cell--compare { background: var(--hl); color: var(--hl-ink); }
+  .cell--write { background: var(--red-wash); border-color: var(--red); color: var(--red); }
+  .cell--done { background: var(--ok-wash); border-color: var(--ok); color: var(--ok); }
+  .cell--key { background: var(--ink); color: var(--surface); }
+  /* Queued / child / in progress: pencilled in, not inked yet. */
+  .cell--a { border-style: dashed; }
+  .cell--dim { background: transparent; border-color: var(--pencil-soft); border-style: dashed; color: var(--pencil); }
+  .cell--muted { border-color: var(--rule); color: var(--pencil); }
+
+  .ptr { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ink-2); line-height: 1; white-space: nowrap; }
+  .ptr--live { color: var(--red); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 13px; color: var(--ink-2); }
+  .legend > span { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+  /* The red-pen ring: drawn on, not faded in. */
+  .pen-ring { pointer-events: none; overflow: visible; }
+  .pen-ring path, .pen-ring ellipse {
+    fill: none; stroke: var(--red); stroke-width: 2.75; stroke-linecap: round;
+    stroke-dasharray: 1; stroke-dashoffset: 0;
+    animation: pen-draw 180ms var(--ease-out-quint) both;
+  }
+  /* Held arrow keys and fast playback step faster than the stroke can draw: show the mark at once. */
+  [data-fast-steps] .pen-ring path { animation: none; }
+  @keyframes pen-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+  /* Monaco: the live line is underlined in red pen. */
+  .live-line { background: var(--red-wash); }
+  .live-line-text { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  .monaco-editor .line-numbers.live-line-number { color: var(--red) !important; font-weight: 700; }
+}
+
+/* Dialogs rise from just below their resting place; never from scale 0. */
+.dialog-in { animation: dialog-in 200ms var(--ease-out-quint) both; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.985); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
 }

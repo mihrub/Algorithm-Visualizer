@@ -1,61 +1,43 @@
-import { X, Keyboard } from 'lucide-react'
+import Dialog from './Dialog'
 
-interface HelpShortcutsModalProps {
-  isOpen: boolean
-  onClose: () => void
-}
+const GROUPS: [string, [string[], string][]][] = [
+  ['Playback', [
+    [['Space'], 'Play or pause'],
+    [['←', '→'], 'Previous or next step'],
+    [['Home', 'End'], 'First or last step'],
+  ]],
+  ['Panels', [
+    [['C'], 'Code'],
+    [['V'], 'Variables, input and call stack'],
+    [['E'], 'Notes and measured growth'],
+    [['Q'], 'Quiz'],
+  ]],
+  ['Workbench', [
+    [['/'], 'Search algorithms'],
+    [['B'], 'Show or hide the algorithm list'],
+    [['?'], 'This list'],
+    [['Esc'], 'Close a dialog'],
+  ]],
+]
 
-export default function HelpShortcutsModal({ isOpen, onClose }: HelpShortcutsModalProps) {
-  if (!isOpen) return null
-
-  const shortcuts = [
-    { key: "Space", action: "Toggle Play / Pause execution" },
-    { key: "←", action: "Step Backward 1 step" },
-    { key: "→", action: "Step Forward 1 step" },
-    { key: "C", action: "Switch to Code tab (Monaco editor)" },
-    { key: "E", action: "Switch to Explanation tab" },
-    { key: "V", action: "Switch to Variables Tracker tab" },
-    { key: "O", action: "Switch to Complexity Chart tab" },
-    { key: "Q", action: "Switch to Practice Quiz tab" },
-    { key: "B", action: "Toggle Algorithms Sidebar" },
-  ]
-
+export default function HelpShortcutsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-panel border border-token rounded-xl max-w-md w-full overflow-hidden shadow-2xl flex flex-col">
-        {/* Header */}
-        <div className="px-5 py-3 border-b border-token flex items-center justify-between bg-graphite/50">
-          <div className="flex items-center gap-2 text-chalk font-display font-semibold text-sm">
-            <Keyboard size={16} className="text-amber" />
-            <span>Keyboard Shortcuts</span>
-          </div>
-          <button onClick={onClose} className="text-chalk-muted hover:text-chalk transition-colors">
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Shortcuts List */}
-        <div className="p-5 flex flex-col gap-2 font-mono text-xs">
-          {shortcuts.map((s, idx) => (
-            <div key={idx} className="flex items-center justify-between py-1 border-b border-token/50 last:border-0">
-              <kbd className="bg-graphite border border-token text-amber px-2 py-0.5 rounded font-bold">
-                {s.key}
-              </kbd>
-              <span className="text-chalk-muted font-sans text-xs">{s.action}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Footer */}
-        <div className="px-5 py-2.5 border-t border-token bg-graphite/40 flex justify-end">
-          <button
-            onClick={onClose}
-            className="px-4 py-1 bg-amber text-graphite font-semibold text-xs rounded hover:opacity-90 transition-opacity font-mono"
-          >
-            Got it
-          </button>
-        </div>
+    <Dialog open={open} onClose={onClose} title="Keyboard shortcuts" width="max-w-md">
+      <div className="flex flex-col gap-5">
+        {GROUPS.map(([name, rows]) => (
+          <section key={name}>
+            <h3 className="label-caps mb-1.5">{name}</h3>
+            <dl>
+              {rows.map(([keys, what]) => (
+                <div key={what} className="flex items-center justify-between gap-4 border-b border-rule py-2 last:border-0">
+                  <dt className="text-[15px] text-ink">{what}</dt>
+                  <dd className="flex gap-1">{keys.map(k => <kbd key={k} className="kbd">{k}</kbd>)}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
       </div>
-    </div>
+    </Dialog>
   )
 }

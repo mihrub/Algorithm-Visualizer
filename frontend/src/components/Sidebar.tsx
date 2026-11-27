@@ -1,245 +1,151 @@
-import { useState, useMemo, useRef, useEffect } from 'react'
-import { ChevronDown, Search, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, forwardRef } from 'react'
+import { ChevronDown, Search, X } from 'lucide-react'
+import type { Algorithm, CatalogGroup } from '../lib/algo'
+import { ringPath } from '../player/viz/shared'
 
-interface Algorithm {
-  id: string
-  name: string
-  category: string
-  time_complexity: Record<string, string>
-}
-
-interface SidebarProps {
-  algorithms: Algorithm[]
+interface Props {
+  catalog: CatalogGroup[]
+  total: number
   selectedIds: string[]
-  onSelect: (algo: Algorithm) => void
   mode: 'visualize' | 'compare'
-  sidebarWidth: number
-  onWidthChange: (width: number) => void
-  isCollapsed: boolean
-  onToggleCollapse: () => void
+  onSelect: (a: Algorithm) => void
 }
 
-// Group algorithms by category
-function groupByCategory(algos: Algorithm[]): Record<string, Algorithm[]> {
-  const groups: Record<string, Algorithm[]> = {}
-  for (const algo of algos) {
-    if (!groups[algo.category]) groups[algo.category] = []
-    groups[algo.category].push(algo)
-  }
-  return groups
-}
+/** The question list: numbered sections of numbered algorithms. Only the
+ *  section you are in starts open, so 200-odd entries stay a short table of
+ *  contents; searching opens every match. */
+const Sidebar = forwardRef<HTMLInputElement, Props>(function Sidebar({ catalog, total, selectedIds, mode, onSelect }, searchRef) {
+  const [q, setQ] = useState('')
+  // Sections the reader opened or closed by hand; the rest follow the selection.
+  const [toggled, setToggled] = useState<Record<string, boolean>>({})
+  const navRef = useRef<HTMLElement>(null)
+  const selKey = selectedIds.join('|')
+  const activeCats = useMemo(
+    () => new Set(catalog.filter(g => g.items.some(it => selectedIds.includes(it.algo.id))).map(g => g.category)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [catalog, selKey],
+  )
 
-export default function Sidebar({
-  algorithms,
-  selectedIds,
-  onSelect,
-  mode,
-  sidebarWidth,
-  onWidthChange,
-  isCollapsed,
-  onToggleCollapse
-}: SidebarProps) {
-  const [searchTerm, setSearchTerm] = useState('')
-  const isDraggingRef = useRef(false)
+  const groups = useMemo(() => {
+    const term = q.trim().toLowerCase()
+    if (!term) return catalog
+    return catalog
+      .map(g => ({ ...g, items: g.items.filter(it => it.algo.name.toLowerCase().includes(term) || g.category.toLowerCase().includes(term) || it.index === term) }))
+      .filter(g => g.items.length)
+  }, [catalog, q])
 
-  const filteredAlgos = useMemo(() => {
-    if (!searchTerm.trim()) return algorithms
-    const q = searchTerm.toLowerCase()
-    return algorithms.filter(a =>
-      a.name.toLowerCase().includes(q) || a.category.toLowerCase().includes(q)
-    )
-  }, [algorithms, searchTerm])
+  const searching = q.trim() !== ''
+  const isOpen = (cat: string) => searching || (toggled[cat] ?? activeCats.has(cat))
+  const toggle = (cat: string) => setToggled(prev => ({ ...prev, [cat]: !isOpen(cat) }))
 
-  const groups = groupByCategory(filteredAlgos)
-  const [openCategories, setOpenCategories] = useState<Set<string>>(() => new Set(Object.keys(groups)))
-
-  const toggleCategory = (cat: string) => {
-    setOpenCategories(prev => {
-      const next = new Set(prev)
-      if (next.has(cat)) next.delete(cat)
-      else next.add(cat)
+  // A new selection reopens its own section, even one closed by hand earlier.
+  useEffect(() => {
+    setToggled(prev => {
+      const next = { ...prev }
+      activeCats.forEach(c => { delete next[c] })
       return next
     })
-  }
+  }, [activeCats])
 
-  // Handle Drag Resizing
+  // Keep the selected entry in view (deep links land deep in the list).
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isDraggingRef.current) return
-      const newWidth = Math.max(48, Math.min(420, e.clientX))
-      onWidthChange(newWidth)
-    }
-
-    const handleMouseUp = () => {
-      if (isDraggingRef.current) {
-        isDraggingRef.current = false
-        document.body.style.cursor = 'default'
-        document.body.style.userSelect = 'auto'
-      }
-    }
-
-    window.addEventListener('mousemove', handleMouseMove)
-    window.addEventListener('mouseup', handleMouseUp)
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
-      window.removeEventListener('mouseup', handleMouseUp)
-    }
-  }, [onWidthChange])
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    e.preventDefault()
-    isDraggingRef.current = true
-    document.body.style.cursor = 'col-resize'
-    document.body.style.userSelect = 'none'
-  }
-
-  const handleExpand = () => {
-    onToggleCollapse()
-    if (sidebarWidth < 120) {
-      onWidthChange(240)
-    }
-  }
-
-  const handleCollapse = () => {
-    onToggleCollapse()
-    onWidthChange(44)
-  }
-
-  // Render Collapsed Sidebar Icon-Bar (44px)
-  if (isCollapsed || sidebarWidth <= 60) {
-    return (
-      <aside
-        style={{ width: '44px' }}
-        onClick={handleExpand}
-        title="Click to expand sidebar"
-        className="shrink-0 h-full bg-panel border-r border-token flex flex-col items-center py-3 select-none relative z-30 overflow-hidden cursor-pointer hover:bg-graphite/50 transition-colors group"
-      >
-        <button
-          onClick={(e) => { e.stopPropagation(); handleExpand(); }}
-          className="p-1.5 text-chalk-muted group-hover:text-amber bg-graphite border border-token group-hover:border-amber rounded transition-colors mb-4 shrink-0"
-          title="Expand Sidebar"
-        >
-          <PanelLeftOpen size={16} />
-        </button>
-
-        <div className="flex-1 flex flex-col items-center justify-center gap-2 text-[10px] font-mono text-chalk-muted/60 group-hover:text-amber/80 [writing-mode:vertical-lr] rotate-180 select-none tracking-widest transition-colors">
-          <span>ALGORITHMS</span>
-        </div>
-      </aside>
-    )
-  }
+    navRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [selKey])
 
   return (
-    <aside
-      style={{ width: `${sidebarWidth}px` }}
-      className="shrink-0 h-full bg-panel border-r border-token flex flex-col select-none relative z-30 overflow-hidden"
-    >
-      {/* Search Input & Collapse Button */}
-      <div className="p-2 border-b border-token flex items-center gap-1.5 bg-graphite/40 shrink-0">
-        <div className="flex-1 flex items-center gap-1.5 bg-graphite border border-token rounded px-2 py-1 text-xs text-chalk-muted focus-within:border-amber transition-colors">
-          <Search size={13} className="shrink-0 text-chalk-muted/70" />
+    <aside className="flex h-full min-h-0 flex-col bg-sheet" aria-label="Algorithms">
+      <div className="shrink-0 border-b-[1.5px] border-rule p-3">
+        <label className="relative block">
+          <span className="sr-only">Search algorithms</span>
+          <Search size={16} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-pencil" />
           <input
-            type="text"
-            placeholder="Search..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-transparent text-chalk outline-none text-xs placeholder:text-chalk-muted/50 font-sans"
+            ref={searchRef}
+            type="search"
+            value={q}
+            onChange={e => setQ(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Escape') { setQ(''); (e.target as HTMLInputElement).blur() } }}
+            placeholder={`Search ${total} algorithms`}
+            className="field pl-8 pr-14"
           />
-          {searchTerm && (
-            <button
-              onClick={() => setSearchTerm('')}
-              className="text-[10px] text-chalk-muted hover:text-chalk font-mono"
-            >
-              ✕
+          {q ? (
+            <button type="button" onClick={() => setQ('')} className="absolute right-1.5 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded text-pencil hover:text-ink" aria-label="Clear search">
+              <X size={15} />
             </button>
+          ) : (
+            <kbd className="kbd pointer-events-none absolute right-2 top-1/2 -translate-y-1/2">/</kbd>
           )}
-        </div>
-
-        {/* Minimize Sidebar Button */}
-        <button
-          onClick={handleCollapse}
-          className="p-1 text-chalk-muted hover:text-amber transition-colors rounded hover:bg-graphite shrink-0"
-          title="Minimize Sidebar (more screen space)"
-        >
-          <PanelLeftClose size={15} />
-        </button>
-      </div>
-
-      {/* Categories Header */}
-      <div className="px-3 pt-2 pb-1 flex justify-between items-center shrink-0 border-b border-white/5 bg-panel">
-        <span className="text-chalk-muted text-[10px] font-mono uppercase tracking-wider">Algorithms</span>
+        </label>
         {mode === 'compare' && (
-          <span className="text-amber text-[10px] font-mono bg-amber-dim px-1.5 py-0.5 rounded">
-            {selectedIds.length}/2 selected
-          </span>
+          <p className="mt-2 text-[13px] text-ink-2">
+            Pick two to compare. <span className="font-mono font-bold">{selectedIds.length}/2</span> chosen.
+          </p>
         )}
       </div>
 
-      {/* Category Groups */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar py-1">
-        {Object.keys(groups).length === 0 ? (
-          <div className="p-4 text-xs text-chalk-muted text-center font-mono">No matches found</div>
-        ) : (
-          Object.entries(groups).map(([category, algos]) => {
-            const isOpen = openCategories.has(category) || searchTerm.trim().length > 0
-            return (
-              <div key={category} className="mb-0.5">
-                {/* Category Header */}
+      <nav ref={navRef} className="min-h-0 flex-1 overflow-y-auto py-2">
+        {groups.length === 0 && <p className="px-4 py-6 text-[14px] text-pencil">No algorithm matches “{q}”.</p>}
+        {groups.map(g => {
+          const open = isOpen(g.category)
+          return (
+            <section key={g.category} className="mb-1">
+              <h2>
                 <button
-                  onClick={() => toggleCategory(category)}
-                  className="w-full flex items-center justify-between px-3 py-1.5 text-chalk-muted hover:text-chalk transition-colors group"
+                  type="button"
+                  onClick={() => toggle(g.category)}
+                  aria-expanded={open}
+                  className="flex w-full items-center gap-2 px-4 py-2 text-left text-ink hover:bg-surface"
                 >
-                  <span className="text-xs font-medium truncate pr-1">{category}</span>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <span className="text-[10px] font-mono text-chalk-muted/60">
-                      {algos.length}
-                    </span>
-                    <ChevronDown
-                      size={12}
-                      className={`transition-transform duration-200 text-chalk-muted/60 ${isOpen ? 'rotate-0' : '-rotate-90'}`}
-                    />
-                  </div>
+                  <span className="w-6 shrink-0 font-mono text-[12px] font-bold text-pencil">{g.number}</span>
+                  <span className="flex-1 truncate text-[13px] font-bold uppercase tracking-[0.06em]">{g.category}</span>
+                  <span className="font-mono text-[12px] text-pencil">{g.items.length}</span>
+                  <ChevronDown size={15} className={`text-pencil transition-transform duration-200 ${open ? '' : '-rotate-90'}`} />
                 </button>
-
-                {/* Algorithm Items */}
-                {isOpen && (
-                  <div className="flex flex-col pl-2">
-                    {algos.map(algo => {
-                      const isActive = selectedIds.includes(algo.id)
-                      return (
+              </h2>
+              {open && (
+                <ul>
+                  {g.items.map(({ algo, index }) => {
+                    const sel = selectedIds.indexOf(algo.id)
+                    const active = sel !== -1
+                    return (
+                      <li key={algo.id}>
                         <button
-                          key={algo.id}
+                          type="button"
                           onClick={() => onSelect(algo)}
-                          title={algo.name}
-                          className={`w-full text-left px-3 py-1 text-[12px] transition-colors relative flex items-center justify-between group rounded-sm
-                            ${isActive
-                              ? 'text-amber bg-amber-dim font-medium'
-                              : 'text-chalk-muted hover:text-chalk hover:bg-graphite/60'
-                            }`}
+                          aria-current={active && mode === 'visualize' ? 'true' : undefined}
+                          aria-pressed={mode === 'compare' ? active : undefined}
+                          className={`group flex w-full items-baseline gap-2 px-4 py-[7px] text-left text-[14.5px] leading-snug transition-colors duration-150 ${active ? 'bg-surface font-bold text-ink' : 'text-ink-2 hover:bg-surface hover:text-ink'}`}
                         >
-                          <span className="truncate">{algo.name}</span>
-                          {isActive && mode === 'compare' && (
-                            <span className="text-[9px] font-mono text-amber shrink-0 ml-1">✓</span>
+                          <span className={`relative ml-1 w-10 shrink-0 font-mono text-[12px] ${active ? 'font-bold text-red' : 'text-pencil'}`}>
+                            {index}
+                            {active && mode === 'visualize' && <IndexRing text={index} />}
+                          </span>
+                          <span className="min-w-0 flex-1">{algo.name}</span>
+                          {mode === 'compare' && active && (
+                            <span className="grid size-5 shrink-0 place-items-center self-center rounded bg-ink font-mono text-[11px] font-bold text-surface">{sel === 0 ? 'A' : 'B'}</span>
                           )}
                         </button>
-                      )
-                    })}
-                  </div>
-                )}
-              </div>
-            )
-          })
-        )}
-      </div>
-
-      {/* Resizer Handle */}
-      <div
-        onMouseDown={handleMouseDown}
-        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-amber/60 transition-colors z-40"
-        title="Drag to resize sidebar"
-      />
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </section>
+          )
+        })}
+      </nav>
     </aside>
+  )
+})
+
+/** The red-pen ring round the selected number, sized to it ("2.1" or "15.31"). */
+function IndexRing({ text }: { text: string }) {
+  const half = (text.length * 7.2) / 2
+  const rx = half + 6.5, cx = half + 7, w = 2 * cx + 2
+  return (
+    <svg className="pointer-events-none absolute left-[-7px] top-[-7px] overflow-visible" width={w} height="28" viewBox={`0 0 ${w} 28`} aria-hidden>
+      <path d={ringPath(cx, 14, rx, 11.5)} fill="none" stroke="var(--red)" strokeWidth="1.75" strokeLinecap="round" />
+    </svg>
   )
 }
 
-
+export default Sidebar

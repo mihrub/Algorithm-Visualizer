@@ -1,85 +1,54 @@
-interface CompareMetricsPanelProps {
-  algos: { id: string; name: string; category: string; time_complexity?: any; space_complexity?: string }[]
-  traces: Record<string, any>
-  currentStepIdx: number
-}
+import type { Algorithm, Trace } from '../lib/algo'
+import { complexityOf } from '../lib/algo'
 
-export default function CompareMetricsPanel({ algos, traces, currentStepIdx }: CompareMetricsPanelProps) {
+/** Two algorithms on one timeline: counts at the current step, and which one is cheaper. */
+export default function CompareMetricsPanel({ algos, traces, index }: { algos: Algorithm[]; traces: Record<string, Trace>; index: number }) {
   if (algos.length < 2) return null
-
-  const getStepData = (algoId: string) => {
-    const trace = traces[algoId]
-    if (!trace?.steps?.length) return null
-    const idx = Math.min(currentStepIdx, trace.steps.length - 1)
-    return trace.steps[idx]
-  }
-
-  const metrics = algos.map(algo => {
-    const step = getStepData(algo.id)
-    const trace = traces[algo.id]
-    const totalSteps = trace?.steps?.length || 0
-    const tc = algo.time_complexity || (algo as any).timeComplexity
-    const avgComplexity = typeof tc === 'object' ? (tc?.avg || '?') : (tc || '?')
-    
-    return {
-      name: algo.name,
-      comparisons: step?.comparisons ?? 0,
-      swaps: step?.swaps ?? 0,
-      totalSteps,
-      currentStep: step ? Math.min(currentStepIdx, totalSteps - 1) + 1 : 0,
-      complexity: avgComplexity,
-      spaceComplexity: algo.space_complexity || (algo as any).spaceComplexity || '?',
-    }
+  const m = algos.map(a => {
+    const steps = traces[a.id]?.steps || []
+    const s = steps[Math.min(index, steps.length - 1)]
+    const c = complexityOf(a)
+    return { name: a.name, total: steps.length, at: s ? Math.min(index, steps.length - 1) + 1 : 0, cmp: s?.comparisons ?? 0, wr: s?.swaps ?? 0, avg: c.avg, space: c.space, done: index >= steps.length - 1 }
   })
+  const lower = (a: number, b: number, i: number) => (a === b ? false : i === 0 ? a < b : b < a)
 
-  // Determine "winner" on each metric
-  const fewerSteps = metrics[0].totalSteps <= metrics[1].totalSteps ? 0 : 1
-  const fewerComparisons = metrics[0].comparisons <= metrics[1].comparisons ? 0 : 1
-  const fewerSwaps = metrics[0].swaps <= metrics[1].swaps ? 0 : 1
+  const rows: { label: string; v: (x: typeof m[0]) => string; better?: (i: number) => boolean }[] = [
+    { label: 'Steps', v: x => `${x.at} / ${x.total}${x.done ? ' · done' : ''}`, better: i => lower(m[0].total, m[1].total, i) },
+    { label: 'Comparisons', v: x => String(x.cmp), better: i => lower(m[0].cmp, m[1].cmp, i) },
+    { label: 'Writes', v: x => String(x.wr), better: i => lower(m[0].wr, m[1].wr, i) },
+    { label: 'Average time', v: x => x.avg },
+    { label: 'Extra space', v: x => x.space },
+  ]
 
   return (
-    <div className="w-full bg-panel border-t" style={{ borderColor: 'var(--border)' }}>
-      {/* Metrics grid */}
-      <div className="grid grid-cols-2 divide-x" style={{ borderColor: 'var(--border)' }}>
-        {metrics.map((m, idx) => (
-          <div key={idx} className="px-5 py-3">
-            <h4 className="font-display text-sm text-chalk mb-2">{m.name}</h4>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-              <MetricRow 
-                label="Steps" 
-                value={`${m.currentStep} / ${m.totalSteps}`}
-                highlight={fewerSteps === idx}
-              />
-              <MetricRow 
-                label="Time" 
-                value={m.complexity}
-                highlight={false}
-              />
-              <MetricRow 
-                label="Comparisons" 
-                value={String(m.comparisons)}
-                highlight={fewerComparisons === idx}
-              />
-              <MetricRow 
-                label="Swaps" 
-                value={String(m.swaps)}
-                highlight={fewerSwaps === idx}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function MetricRow({ label, value, highlight }: { label: string; value: string; highlight: boolean }) {
-  return (
-    <div className="flex items-center justify-between">
-      <span className="text-[11px] text-chalk-muted font-mono">{label}</span>
-      <span className={`text-[12px] font-mono font-medium ${highlight ? 'text-teal' : 'text-chalk'}`}>
-        {value}
-      </span>
-    </div>
+    <section aria-label="Comparison" className="shrink-0 overflow-x-auto border-t-[1.5px] border-rule bg-surface px-4 py-3 sm:px-5">
+      <table className="w-full min-w-[520px] border-collapse text-[14px]">
+        <thead>
+          <tr className="border-b-[1.5px] border-rule-strong text-left">
+            <th className="w-40 py-1.5 font-semibold text-pencil">On this step</th>
+            {m.map((x, i) => (
+              <th key={x.name} className="py-1.5 font-bold text-ink">
+                <span className="mr-2 inline-grid size-5 place-items-center rounded bg-ink align-[-3px] font-mono text-[11px] text-surface">{i === 0 ? 'A' : 'B'}</span>{x.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(r => (
+            <tr key={r.label} className="border-b border-rule last:border-0">
+              <th scope="row" className="py-1.5 text-left font-semibold text-pencil">{r.label}</th>
+              {m.map((x, i) => {
+                const win = r.better?.(i)
+                return (
+                  <td key={i} className={`py-1.5 font-mono ${win ? 'font-bold text-ok' : 'text-ink'}`}>
+                    {r.v(x)}{win && <span className="ml-2 font-sans text-[12px] font-semibold">fewer</span>}
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   )
 }
